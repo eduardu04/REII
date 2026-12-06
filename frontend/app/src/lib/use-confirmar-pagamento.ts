@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { lerSaldoAntes } from "./creditos-guardados";
+import { lerSaldoAntes, limparSaldoAntes } from "./creditos-guardados";
 import type { Creditos } from "./tipos";
 import { useApi } from "./use-api";
 
@@ -41,6 +41,7 @@ export function useConfirmarPagamento(ativo: boolean, aoConfirmar: () => void): 
       if (saldo !== null) {
         base ??= saldo;
         if (saldo !== base) {
+          limparSaldoAntes();
           setResultado({ estado: "confirmado", saldo });
           refs.current.aoConfirmar();
           return;

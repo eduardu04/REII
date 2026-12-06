@@ -31,6 +31,11 @@ export function limparVoltar(): void {
   escrever(CHAVE_VOLTAR, null);
 }
 
+/** Depois de confirmar o pagamento: o saldo de referência deixa de valer (uma nova visita parte da 1.ª leitura). */
+export function limparSaldoAntes(): void {
+  escrever(CHAVE_SALDO, null);
+}
+
 export function lerSaldoAntes(): number | null {
   const n = Number(ler(CHAVE_SALDO));
   return ler(CHAVE_SALDO) === null || Number.isNaN(n) ? null : n;

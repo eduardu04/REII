@@ -112,7 +112,7 @@ const FAIXA_EXEMPLO = (
 function ConchaVisivel({ children }: { children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   const pathname = usePathname();
-  const aEsperar = useEntradaNoOnboarding(pathname);
+  useEntradaNoOnboarding(pathname);
   // O onboarding ocupa o ecrã todo, sem barra lateral (como no PDF).
   if (pathname === "/onboarding") {
     return (
@@ -150,7 +150,7 @@ function ConchaVisivel({ children }: { children: ReactNode }) {
         {MODO_EXEMPLO ? FAIXA_EXEMPLO : null}
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
           <AAcordarGlobal />
-          {aEsperar ? <p role="status" className="text-sm text-ink-2">A carregar…</p> : children}
+          {children}
         </main>
       </div>
     </div>
