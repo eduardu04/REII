@@ -18,3 +18,9 @@ export const REGIMES_IRS: { valor: RegimeIRS; texto: string; ajuda: string }[] =
 ];
 
 export const HORIZONTES = [3, 5, 10, 15] as const;
+
+/** RF02/NF05: com menos de 5 contributos válidos na freguesia, a estimativa usa a referência do INE. */
+export const TEXTO_DADOS_INSUFICIENTES = "Dados insuficientes: menos de 5 contributos nesta freguesia; mostramos a referência do INE";
+
+/** RF02/NF05: contributos válidos, do mesmo tipo e freguesia, precisos para a estimativa deixar de usar só o INE. */
+export const LIMIAR_CONTRIBUTOS = 5;

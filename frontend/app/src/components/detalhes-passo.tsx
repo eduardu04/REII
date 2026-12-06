@@ -6,41 +6,11 @@ import { BlocoExplicacao } from "./bloco-explicacao";
 import { ComparacaoEstrategias, ListaAvisos, RendaEquilibrio, TabelaCenarios } from "./blocos-resultado";
 import { CLASSE_BOTAO_SECUNDARIO } from "./campos";
 import { ComAnalise } from "./com-analise";
-import { TEXTO_DADOS_INSUFICIENTES } from "./estimativa-passo";
-import { Fonte } from "./fonte";
+import { CartaoEstimativa } from "./cartao-estimativa";
 import { Perguntas } from "./perguntas";
 import { ResumoImovel } from "./resumo-imovel";
 import { SeparadoresDetalhes } from "./separadores-detalhes";
 import { formatarData, formatarEuros, formatarEurosM2, formatarEurosMes } from "@/lib/formato";
-import type { Estimativa, Intervalo } from "@/lib/tipos";
-
-function CartaoEstimativa({ cor, titulo, intervalo, medida, insuficiente, fonte }: {
-  cor: "sell" | "rent";
-  titulo: string;
-  intervalo: Intervalo | null;
-  medida: (v: number) => string;
-  insuficiente: boolean;
-  fonte: Estimativa["fonte_venda"];
-}) {
-  const estilo = cor === "sell" ? "border-sell/20 bg-sell-soft text-sell" : "border-rent/20 bg-rent-soft text-rent";
-  return (
-    <div className={`rounded-xl border p-4 ${estilo}`}>
-      <h3 className="text-sm font-bold">{titulo}</h3>
-      {intervalo ? (
-        <>
-          <p className="mt-2 text-xl font-extrabold tracking-tight">{medida(intervalo.mediana)}</p>
-          <p className="mt-1 text-xs text-ink-2">
-            Entre {medida(intervalo.minimo)} e {medida(intervalo.maximo)} · {formatarEurosM2(intervalo.eur_m2)}
-          </p>
-        </>
-      ) : (
-        <p className="mt-2 text-sm text-ink-2">Sem estimativa para esta freguesia.</p>
-      )}
-      {insuficiente ? <p className="mt-2 text-xs text-ink-2">{TEXTO_DADOS_INSUFICIENTES}</p> : null}
-      <Fonte fonte={fonte} className="mt-2" />
-    </div>
-  );
-}
 
 /** Passo ⑥: visão detalhada da análise e «Pergunte sobre esta análise». */
 export function DetalhesPasso() {
@@ -60,8 +30,8 @@ export function DetalhesPasso() {
                 <section className="rounded-xl border border-line bg-background p-5">
                   <h2 className="text-base font-bold">Estimativa de mercado</h2>
                   <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                    <CartaoEstimativa cor="sell" titulo="Venda" intervalo={est.venda} medida={formatarEuros} insuficiente={est.dados_insuficientes_venda} fonte={est.fonte_venda} />
-                    <CartaoEstimativa cor="rent" titulo="Arrendamento" intervalo={est.renda} medida={formatarEurosMes} insuficiente={est.dados_insuficientes_renda} fonte={est.fonte_renda} />
+                    <CartaoEstimativa compacto cor="sell" titulo="Venda" intervalo={est.venda} medida={formatarEuros} porM2={formatarEurosM2} insuficiente={est.dados_insuficientes_venda} vazio="Sem estimativa para esta freguesia." fonte={est.fonte_venda} />
+                    <CartaoEstimativa compacto cor="rent" titulo="Arrendamento" intervalo={est.renda} medida={formatarEurosMes} porM2={formatarEurosM2} insuficiente={est.dados_insuficientes_renda} vazio="Sem estimativa para esta freguesia." fonte={est.fonte_renda} />
                   </div>
                 </section>
                 <ComparacaoEstrategias resultado={analise.resultado} />

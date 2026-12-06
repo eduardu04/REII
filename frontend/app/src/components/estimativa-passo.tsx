@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
+import { CartaoEstimativa } from "@/components/cartao-estimativa";
 import { AvisoInformativo } from "@/components/aviso-informativo";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "@/components/campos";
 import { Fonte } from "@/components/fonte";
@@ -14,44 +15,8 @@ import { CreditosInsuficientes, ErroApi } from "@/lib/api";
 import { formatarEuros, formatarEurosCentimos, formatarEurosM2, formatarEurosMes, formatarPercentagem } from "@/lib/formato";
 import { usePressupostosGuardados } from "@/lib/pressupostos-guardados";
 import { useSaldo } from "@/lib/saldo";
-import { CUSTO_ANALISE, type Analise, type Creditos, type Estimativa, type Imovel, type Intervalo, type Pressupostos } from "@/lib/tipos";
+import { CUSTO_ANALISE, type Analise, type Creditos, type Estimativa, type Imovel, type Pressupostos } from "@/lib/tipos";
 import { useApi, useDados } from "@/lib/use-api";
-
-export const TEXTO_DADOS_INSUFICIENTES = "Dados insuficientes: menos de 5 contributos nesta freguesia; mostramos a referência do INE";
-
-function CartaoValor({ cor, titulo, rotulo, intervalo, medida, porM2, insuficiente, comparaveis, vazio }: {
-  cor: "sell" | "rent";
-  titulo: string;
-  rotulo: string;
-  intervalo: Intervalo | null;
-  medida: (v: number) => string;
-  porM2: (v: number) => string;
-  insuficiente: boolean;
-  comparaveis: number;
-  vazio: string;
-}) {
-  const estilo = cor === "sell" ? "border-sell/20 bg-sell-soft text-sell" : "border-rent/20 bg-rent-soft text-rent";
-  return (
-    <section className={`rounded-xl border p-5 ${estilo}`}>
-      <h2 className="text-sm font-bold">{titulo}</h2>
-      {intervalo ? (
-        <>
-          <p className="mt-4 text-xs text-ink-2">{rotulo}</p>
-          <p className="mt-1 text-2xl font-extrabold tracking-tight">{medida(intervalo.mediana)}</p>
-          <p className="mt-2 text-sm text-ink-2">
-            Entre {medida(intervalo.minimo)} e {medida(intervalo.maximo)}
-          </p>
-          <p className="mt-1 text-sm text-ink-2">{porM2(intervalo.eur_m2)}</p>
-          <p className="mt-4 rounded-lg bg-background/70 px-3 py-2 text-xs text-ink-2">
-            {insuficiente ? TEXTO_DADOS_INSUFICIENTES : `Com base em ${comparaveis} contributos da freguesia.`}
-          </p>
-        </>
-      ) : (
-        <p className="mt-4 text-sm text-ink-2">{vazio}</p>
-      )}
-    </section>
-  );
-}
 
 function Linha({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
   return (
@@ -109,6 +74,7 @@ export function EstimativaPasso() {
             router.push(`/analises/${nova.id}`);
             return;
           }
+          if (creditos.saldo !== anterior.saldo) recarregarSaldo(); // o débito aconteceu: a barra lateral tem de o mostrar (m17)
           if (creditos.saldo === anterior.saldo) {
             setErro(`${e.message} Verificámos: não foi criada nenhuma análise e não gastou créditos.`);
           } else {
@@ -152,7 +118,7 @@ export function EstimativaPasso() {
         <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <CartaoValor
+              <CartaoEstimativa
                 cor="sell"
                 titulo="Venda"
                 rotulo="Valor estimado hoje"
@@ -163,7 +129,7 @@ export function EstimativaPasso() {
                 comparaveis={est.comparaveis_venda}
                 vazio="Sem estimativa de venda para esta freguesia."
               />
-              <CartaoValor
+              <CartaoEstimativa
                 cor="rent"
                 titulo="Arrendamento"
                 rotulo="Renda mensal estimada"

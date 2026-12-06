@@ -13,7 +13,7 @@ export function TabelaFluxos({ resultado }: { resultado: Resultado }) {
   return (
     <section className="rounded-xl border border-line bg-background p-5">
       <h2 className="text-base font-bold">Fluxos de caixa por ano</h2>
-      <p className="mb-3 mt-1 text-xs text-ink-3">Ano 0 é hoje. Arrendar inclui a venda no último ano.</p>
+      <p className="mb-3 mt-1 text-xs text-ink-3">Ano 0 é hoje. Vender: recebe-se o valor líquido e não há mais fluxos. Arrendar: deixa de o receber (negativo no ano 0) e depois entra o fluxo de cada ano, com a venda no último.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -62,9 +62,9 @@ function BlocoMaisValia({ titulo, mv }: { titulo: string; mv: MaisValia | null }
   );
 }
 
-/** Impostos estimados. Um valor nulo é «Não estimado», com os avisos do resultado a dizer porquê. */
-export function BlocoFiscal({ fiscal, resultado }: { fiscal: DetalheFiscal; resultado: Resultado }) {
-  const avisos = avisosVisiveis(resultado);
+/** Impostos estimados. Um valor nulo é «Não estimado», com os avisos do resultado a dizer porquê (`semAvisos`: quando a página já os lista). */
+export function BlocoFiscal({ fiscal, resultado, semAvisos = false }: { fiscal: DetalheFiscal; resultado: Resultado; semAvisos?: boolean }) {
+  const avisos = semAvisos ? [] : avisosVisiveis(resultado);
   return (
     <section className="rounded-xl border border-line bg-background p-5">
       <h2 className="text-base font-bold">Impostos</h2>

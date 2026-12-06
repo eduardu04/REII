@@ -37,11 +37,11 @@ export function Perguntas({ analise }: { analise: Analise }) {
     setAEsperar(true);
     const id = ++contador.current;
     setTrocas((t) => [...t, { id, pergunta, resposta: undefined }]);
-    setTexto("");
     const atualizar = (parcial: Partial<Troca>) => setTrocas((t) => t.map((x) => (x.id === id ? { ...x, ...parcial } : x)));
     try {
       const r = await chamar<{ resposta: string | null }>(`/api/analises/${analise.id}/perguntas`, { metodo: "POST", corpo: { pergunta }, repetir: true });
       atualizar({ resposta: r.resposta });
+      setTexto((atual) => (atual.trim() === pergunta ? "" : atual)); // limpa só se correu bem (m16) e se não escreveu outra coisa entretanto
     } catch (e) {
       atualizar({ resposta: null, erro: e instanceof ErroApi ? e.message : RESPOSTA_INDISPONIVEL });
     } finally {

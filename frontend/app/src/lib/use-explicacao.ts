@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ErroApi } from "./api";
 import type { Analise, RespostaExplicacao } from "./tipos";
 import { useApi } from "./use-api";
@@ -34,6 +34,11 @@ interface Resposta {
  */
 export function useExplicacao(analise: Analise | null) {
   const chamar = useApi();
+  // `chamar` pode mudar de identidade (o `getToken` do Clerk): fora das dependências, para não repetir o POST (m15)
+  const chamarRef = useRef(chamar);
+  useEffect(() => {
+    chamarRef.current = chamar;
+  }, [chamar]);
   const [resposta, setResposta] = useState<Resposta | null>(null);
   const [tentativa, setTentativa] = useState(0);
   const id = analise?.id ?? null;
@@ -42,7 +47,7 @@ export function useExplicacao(analise: Analise | null) {
   useEffect(() => {
     if (id === null || guardada !== null) return;
     let cancelado = false;
-    pedirExplicacao(chamar, id)
+    pedirExplicacao(chamarRef.current, id)
       .then((r) => {
         if (!cancelado) setResposta({ id, tentativa, texto: r.explicacao, erro: null });
       })
@@ -54,7 +59,7 @@ export function useExplicacao(analise: Analise | null) {
     return () => {
       cancelado = true;
     };
-  }, [chamar, id, guardada, tentativa]);
+  }, [id, guardada, tentativa]);
 
   const atual = resposta && resposta.id === id && resposta.tentativa === tentativa ? resposta : null;
   const texto = guardada ?? atual?.texto ?? null;

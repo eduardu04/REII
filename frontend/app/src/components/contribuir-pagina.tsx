@@ -2,10 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { Campo, Cartao, CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO, CLASSE_ENTRADA, EntradaNumero } from "@/components/campos";
-import { TEXTO_DADOS_INSUFICIENTES } from "@/components/estimativa-passo";
 import { formatarEurosCentimos, formatarEurosM2, formatarNumero, hojeISO } from "@/lib/formato";
 import { lerNumero } from "@/lib/numeros";
-import { TIPOLOGIAS } from "@/lib/rotulos";
+import { TEXTO_DADOS_INSUFICIENTES, TIPOLOGIAS } from "@/lib/rotulos";
 import type { ContributoCriado, ContributoIn, EstimativaZona, Origem, Tipologia, TipoContributo } from "@/lib/tipos";
 import { useApi, useDados } from "@/lib/use-api";
 import { inicioValidade, soErros, validarData, validarNumero, type Erros } from "@/lib/validacao";
