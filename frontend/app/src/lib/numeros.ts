@@ -4,8 +4,10 @@
 export function lerNumero(texto: string): number | null {
   const limpo = texto.replace(/[\s  ]/g, "");
   if (limpo === "") return null;
-  // com vírgula, os pontos são separadores de milhares; sem vírgula, um ponto único é o decimal
-  const normal = limpo.includes(",") ? limpo.replace(/\./g, "").replace(",", ".") : limpo;
+  // com vírgula, os pontos são separadores de milhares; sem vírgula, «372.000» também (grupos de 3 dígitos);
+  // senão um ponto é o decimal («6.15»)
+  const milhares = limpo.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(limpo);
+  const normal = milhares ? limpo.replace(/\./g, "").replace(",", ".") : limpo;
   return /^-?\d+(\.\d+)?$/.test(normal) ? Number(normal) : Number.NaN;
 }
 

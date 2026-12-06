@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { AvisoInformativo } from "@/components/aviso-informativo";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "@/components/campos";
 import { Fonte } from "@/components/fonte";
@@ -12,7 +12,7 @@ import { ResumoImovel } from "@/components/resumo-imovel";
 import { SemDadosDeMercado } from "@/components/sem-dados";
 import { CreditosInsuficientes, ErroApi } from "@/lib/api";
 import { formatarEuros, formatarEurosCentimos, formatarEurosM2, formatarEurosMes, formatarPercentagem } from "@/lib/formato";
-import { lerPressupostosGuardados } from "@/lib/pressupostos-guardados";
+import { usePressupostosGuardados } from "@/lib/pressupostos-guardados";
 import { CUSTO_ANALISE, type Analise, type Creditos, type Estimativa, type Imovel, type Intervalo, type Pressupostos } from "@/lib/tipos";
 import { useApi, useDados } from "@/lib/use-api";
 
@@ -69,8 +69,8 @@ export function EstimativaPasso() {
   const chamar = useApi();
   const imovel = useDados<Imovel>(`/api/imoveis/${id}`);
   const estimativa = useDados<Estimativa>(`/api/imoveis/${id}/estimativa`);
-  const guardados = useMemo(() => (typeof window === "undefined" ? null : lerPressupostosGuardados(id)), [id]);
-  const daApi = useDados<Pressupostos>(guardados ? null : `/api/imoveis/${id}/pressupostos`);
+  const guardados = usePressupostosGuardados(id); // undefined até ler o sessionStorage (depois de montar)
+  const daApi = useDados<Pressupostos>(guardados === null ? `/api/imoveis/${id}/pressupostos` : null);
   const pressupostos = guardados ?? daApi.dados;
 
   const [aCalcular, setACalcular] = useState(false);
@@ -192,7 +192,7 @@ export function EstimativaPasso() {
               <Link href={`/imoveis/${id}/pressupostos`} className={CLASSE_BOTAO_SECUNDARIO}>
                 ← Anterior
               </Link>
-              <button type="button" onClick={calcular} disabled={aCalcular || (!pressupostos && daApi.aCarregar)} className={CLASSE_BOTAO_PRIMARIO}>
+              <button type="button" onClick={calcular} disabled={aCalcular || !pressupostos} className={CLASSE_BOTAO_PRIMARIO}>
                 {aCalcular ? "A calcular…" : `Calcular análise (${CUSTO_ANALISE} créditos)`}
               </button>
             </div>

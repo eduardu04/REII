@@ -1,13 +1,12 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useMemo } from "react";
 import { Passos } from "@/components/passos";
 import { PressupostosForm } from "@/components/pressupostos-form";
 import { ResumoImovel } from "@/components/resumo-imovel";
 import { SemDadosDeMercado } from "@/components/sem-dados";
 import { ErroApi } from "@/lib/api";
-import { guardarPressupostos, lerPressupostosGuardados } from "@/lib/pressupostos-guardados";
+import { guardarPressupostos, usePressupostosGuardados } from "@/lib/pressupostos-guardados";
 import type { Imovel, Pressupostos } from "@/lib/tipos";
 import { useDados } from "@/lib/use-api";
 
@@ -18,8 +17,8 @@ export function PressupostosPasso() {
   const imovel = useDados<Imovel>(`/api/imoveis/${id}`);
   const pressupostos = useDados<Pressupostos>(`/api/imoveis/${id}/pressupostos`);
   // os já editados (ao voltar de ③) ganham aos da API
-  const guardados = useMemo(() => (typeof window === "undefined" ? null : lerPressupostosGuardados(id)), [id]);
-  const inicial = pressupostos.dados ? (guardados ?? pressupostos.dados) : null;
+  const guardados = usePressupostosGuardados(id); // undefined até ler o sessionStorage (depois de montar)
+  const inicial = pressupostos.dados && guardados !== undefined ? (guardados ?? pressupostos.dados) : null;
   const erro = pressupostos.erro ?? imovel.erro;
 
   return (
