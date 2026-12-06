@@ -90,6 +90,7 @@ def test_checkout_devolve_url(cliente, stripe_configurado, monkeypatch):
     assert r.json() == {"url": "https://checkout.stripe.com/c/pay/cs_test_abc"}
     p = chamadas[0]
     assert p["mode"] == "payment"
+    assert p["payment_method_types"] == ["card"]
     assert p["api_key"] == CHAVE_TESTE
     assert p["client_reference_id"] == UTILIZADOR
     assert p["metadata"] == {"pacote_id": "familia"}
@@ -187,3 +188,13 @@ def test_chave_de_teste_arranca(monkeypatch):
             assert c.get("/health").status_code == 200
     finally:
         get_settings.cache_clear()
+
+
+def test_checkout_urls_sem_barra_a_mais(cliente, monkeypatch, stripe_configurado):
+    monkeypatch.setenv("APP_URL", "http://app.teste/")
+    get_settings.cache_clear()
+    chamadas = []
+    monkeypatch.setattr("stripe.checkout.Session.create", lambda **p: chamadas.append(p) or {"url": "https://x"})
+    assert cliente.post("/api/creditos/checkout", json={"pacote_id": "uma"}).status_code == 200
+    assert chamadas[0]["success_url"] == "http://app.teste/creditos?estado=sucesso"
+    assert chamadas[0]["cancel_url"] == "http://app.teste/creditos?estado=cancelado"

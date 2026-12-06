@@ -5,6 +5,7 @@ from typing import Literal
 
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from app.auth import utilizador_atual
@@ -48,10 +49,12 @@ def criar_checkout(pedido: PedidoCheckout, uid: str = Depends(utilizador_atual))
     if not s.stripe_secret_key:
         raise HTTPException(503, PAGAMENTOS_NAO_CONFIGURADOS)
     pacote = next(p for p in PACOTES if p.id == pedido.pacote_id)
+    app_url = s.app_url.rstrip("/")
     try:
         sessao = stripe.checkout.Session.create(
             api_key=s.stripe_secret_key,
             mode="payment",
+            payment_method_types=["card"],
             line_items=[
                 {
                     "quantity": 1,
@@ -64,8 +67,8 @@ def criar_checkout(pedido: PedidoCheckout, uid: str = Depends(utilizador_atual))
             ],
             client_reference_id=uid,
             metadata={"pacote_id": pacote.id},
-            success_url=f"{s.app_url}/creditos?estado=sucesso",
-            cancel_url=f"{s.app_url}/creditos?estado=cancelado",
+            success_url=f"{app_url}/creditos?estado=sucesso",
+            cancel_url=f"{app_url}/creditos?estado=cancelado",
         )
     except stripe.StripeError:
         logger.exception("Falha a criar a sessão de checkout do Stripe")
@@ -101,5 +104,6 @@ async def webhook_stripe(request: Request, repo: Repo = Depends(get_repo)) -> di
         return {"recebido": True}
 
     # Os créditos vêm sempre de PACOTES; a sessão só se credita uma vez (o Stripe reenvia eventos).
-    repo.creditar_pagamento(sessao["id"], uid, pacote.id, pacote.creditos)
+    # (o endpoint é `async` por causa de `request.body()`: a chamada bloqueante ao repo vai para um fio)
+    await run_in_threadpool(repo.creditar_pagamento, sessao["id"], uid, pacote.id, pacote.creditos)
     return {"recebido": True}
