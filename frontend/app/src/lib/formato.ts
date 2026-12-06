@@ -42,5 +42,11 @@ export function formatarMesAno(iso: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? VAZIO : mesAno.format(d);
 }
 
-/** Data de hoje em AAAA-MM-DD (o formato que a API pede). */
-export const hojeISO = () => new Date().toISOString().slice(0, 10);
+/** Uma data como AAAA-MM-DD no fuso do utilizador (o formato que a API pede). */
+export function paraISO(d: Date): string {
+  const dois = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+}
+
+/** Data de hoje em AAAA-MM-DD, no fuso local (não em UTC). */
+export const hojeISO = () => paraISO(new Date());

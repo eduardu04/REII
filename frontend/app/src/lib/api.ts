@@ -113,9 +113,32 @@ export async function api<T>(caminho: string, opcoes: OpcoesApi): Promise<T> {
   }
 }
 
+const CHAVE_401 = "reii:redirecionamentos-401";
+const JANELA_401_MS = 30_000;
+const MAX_401_SEGUIDOS = 3;
+export const MSG_SESSAO_NAO_ACEITE = "A sessão não foi aceite pelo servidor. Saia e entre de novo; se repetir, avise a equipa.";
+
+/** Regista um redireccionamento por 401 e diz se já vão demasiados nos últimos 30 s (protege de um ciclo /entrar ↔ app). */
+function excedeuRedireccionamentos(): boolean {
+  try {
+    const agora = Date.now();
+    const antes = JSON.parse(sessionStorage.getItem(CHAVE_401) ?? "[]") as number[];
+    const recentes = antes.filter((t) => agora - t < JANELA_401_MS);
+    if (recentes.length + 1 >= MAX_401_SEGUIDOS) return true;
+    sessionStorage.setItem(CHAVE_401, JSON.stringify([...recentes, agora]));
+  } catch {
+    // sem sessionStorage: segue sem proteção
+  }
+  return false;
+}
+
 async function tratar<T>(res: Response): Promise<T> {
   if (res.status === 401) {
     if (typeof window === "undefined") throw new ErroApi(401, "Sessão terminada.");
+    // já em /entrar, ou a 3.ª vez em 30 s: não voltar a redirecionar
+    if (window.location.pathname.startsWith("/entrar") || excedeuRedireccionamentos()) {
+      throw new ErroApi(401, MSG_SESSAO_NAO_ACEITE);
+    }
     const rota = window.location.pathname + window.location.search;
     // navegação completa de propósito: deita fora o estado do cliente e leva a página nova ao servidor
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
