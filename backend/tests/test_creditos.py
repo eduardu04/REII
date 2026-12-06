@@ -173,9 +173,8 @@ def test_chave_live_recusada(monkeypatch):
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_live_chave_falsa")
     get_settings.cache_clear()
     try:
-        with pytest.raises(RuntimeError, match="sk_test_"):
-            with TestClient(app):
-                pass
+        with pytest.raises(RuntimeError, match="sk_test_"), TestClient(app):
+            pass
     finally:
         get_settings.cache_clear()
 

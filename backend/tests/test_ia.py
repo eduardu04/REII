@@ -1,20 +1,20 @@
 """Agente Explicação (Tarefa 9): sempre com um cliente falso, nunca a rede."""
 
 import json
-from uuid import uuid4
 from types import SimpleNamespace
+from uuid import uuid4
 
 import anthropic
 import httpx
 import pytest
+from conftest import UTILIZADOR
+from test_api import criar_imovel, dar_creditos, pedir_analise, pressupostos
 
 from app import ia
 from app.auth import utilizador_atual
 from app.deps import cliente_ia
 from app.main import app
 from app.schemas import CUSTO_ANALISE, Analise
-from conftest import UTILIZADOR
-from test_api import criar_imovel, dar_creditos, pedir_analise, pressupostos
 
 
 class ClienteFalso:

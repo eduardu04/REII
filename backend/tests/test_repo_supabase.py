@@ -1,6 +1,6 @@
 """Testes do SupabaseRepo com um cliente falso (sem rede)."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -197,7 +197,7 @@ def _analise() -> Analise:
             }
         ),
         explicacao="Texto da explicação.",
-        criado_em=datetime(2026, 12, 6, 10, 0, tzinfo=timezone.utc),
+        criado_em=datetime(2026, 12, 6, 10, 0, tzinfo=UTC),
     )
 
 

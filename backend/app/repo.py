@@ -1,6 +1,6 @@
 """Repositório: contrato (`Repo`) e implementação em memória (`MemoryRepo`)."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Protocol
 from uuid import UUID, uuid4
 
@@ -130,7 +130,7 @@ class MemoryRepo(Repo):
 
     # Imóveis e contributos
     def criar_imovel(self, uid: str, dados: ImovelIn) -> Imovel:
-        imovel = Imovel(**dados.model_dump(), id=uuid4(), criado_em=datetime.now(timezone.utc))
+        imovel = Imovel(**dados.model_dump(), id=uuid4(), criado_em=datetime.now(UTC))
         self._imoveis.setdefault(uid, []).append(imovel)
         return imovel
 

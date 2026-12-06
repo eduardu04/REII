@@ -13,10 +13,10 @@ def _imovel(area: float) -> ImovelIn:
 
 
 def _contributo(**extra) -> dict:
-    base = dict(
-        zona_id=uuid4(), tipo="renda", valor=900, area_m2=80,
-        tipologia="T2", data_ref=date.today(),
-    )
+    base = {
+        "zona_id": uuid4(), "tipo": "renda", "valor": 900, "area_m2": 80,
+        "tipologia": "T2", "data_ref": date.today(),
+    }
     return base | extra
 
 
@@ -67,9 +67,9 @@ def test_memoryrepo_pagamento_duas_vezes_credita_uma(repo):
 
 
 def test_pressupostos_origem_limitada():
-    base = dict(
-        valor_venda=300000, renda_mensal=1200, manutencao_anual=500, taxa_desconto=0.04, valorizacao_anual=0.02
-    )
+    base = {
+        "valor_venda": 300000, "renda_mensal": 1200, "manutencao_anual": 500, "taxa_desconto": 0.04, "valorizacao_anual": 0.02
+    }
     Pressupostos(**base, origem={f"c{i}": "x" * 200 for i in range(20)})
     with pytest.raises(ValidationError, match="20"):
         Pressupostos(**base, origem={f"c{i}": "x" for i in range(21)})
@@ -78,7 +78,7 @@ def test_pressupostos_origem_limitada():
 
 
 def test_pressupostos_tetos_de_valor():
-    base = dict(manutencao_anual=500, taxa_desconto=0.04, valorizacao_anual=0.02)
+    base = {"manutencao_anual": 500, "taxa_desconto": 0.04, "valorizacao_anual": 0.02}
     Pressupostos(valor_venda=100_000_000, renda_mensal=1_000_000, **base)
     with pytest.raises(ValidationError):
         Pressupostos(valor_venda=100_000_001, renda_mensal=1200, **base)

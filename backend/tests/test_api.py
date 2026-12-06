@@ -7,12 +7,12 @@ from uuid import uuid4
 
 import httpx
 import pytest
+from conftest import RENDA_A, UTILIZADOR, VENDA_A, ZONA_A, ZONA_B, ZONA_C
 
 from app.auth import utilizador_atual
 from app.deps import obter_bpstat
 from app.main import app
 from app.schemas import CUSTO_ANALISE, ContributoIn, ImovelIn, Ponto
-from conftest import RENDA_A, UTILIZADOR, VENDA_A, ZONA_A, ZONA_B, ZONA_C
 
 HOJE = date.today()
 AREA = 88.0
@@ -513,9 +513,8 @@ def test_falha_a_gravar_depois_do_debito_regista_para_devolver_creditos(cliente,
         raise ConnectionError("BD em baixo")
 
     monkeypatch.setattr(repo, "criar_analise", falha)
-    with caplog.at_level("ERROR", logger="app.routers.analises"):
-        with pytest.raises(ConnectionError):
-            pedir_analise(cliente, imovel["id"], p)
+    with caplog.at_level("ERROR", logger="app.routers.analises"), pytest.raises(ConnectionError):
+        pedir_analise(cliente, imovel["id"], p)
     [registo] = [r for r in caplog.records if r.levelname == "ERROR"]
     texto = registo.getMessage()
     assert UTILIZADOR in texto and str(CUSTO_ANALISE) in texto and "ConnectionError" in texto

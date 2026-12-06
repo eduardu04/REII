@@ -1,15 +1,20 @@
 """Importação do INE e da BPstat. Nenhum teste usa a rede: as fixtures são cortes de respostas reais."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 import httpx
 import pytest
 
 from app.fontes.bpstat import URL_BPSTAT, ler_bpstat, taxa_atual
-from datetime import date
-
-from app.fontes.ine import LinhaINE, ler_ine, periodo_ordenavel, periodos_venda, url_xurl
+from app.fontes.ine import (
+    LinhaINE,
+    ler_ine,
+    periodo_ordenavel,
+    periodos_venda,
+    url_xurl,
+)
 from app.repo import MemoryRepo
 from app.schemas import Ponto
 from scripts import importar_bpstat, importar_ine
@@ -57,7 +62,7 @@ def test_ine_venda_so_categoria_total():
     ajuda = next(l for l in linhas if l.geocod == "1A0110601")
     totais = {
         r["geocod"]: float(r["valor"])
-        for r in list(resposta[0]["Dados"].values())[0]
+        for r in next(iter(resposta[0]["Dados"].values()))
         if r.get("dim_3_t") == "Total"
     }
     assert ajuda.valor == totais["1A0110601"]

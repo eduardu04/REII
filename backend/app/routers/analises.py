@@ -2,7 +2,7 @@
 
 import logging
 import threading
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -41,7 +41,7 @@ def reiniciar_limites() -> None:
 
 def _contar_pergunta(uid: str, mensagem: str = LIMITE_PERGUNTAS) -> None:
     """R47: teto diário de pedidos à IA por utilizador (UTC), partilhado por perguntas e explicações. 429 ao passar."""
-    hoje = datetime.now(timezone.utc).date()
+    hoje = datetime.now(UTC).date()
     with _trinco:
         dia, n = _perguntas.get(uid, (hoje, 0))
         if dia != hoje:
@@ -107,7 +107,7 @@ def criar_analise(
         estimativa=est,
         resultado=resultado,
         explicacao=None,
-        criado_em=datetime.now(timezone.utc),
+        criado_em=datetime.now(UTC),
     )
     try:
         return repo.criar_analise(uid, analise)

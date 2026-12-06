@@ -6,10 +6,22 @@ from uuid import UUID
 
 from fastapi import HTTPException
 
-from app.estimate import contributo_valido, estimar_imovel, estimar_zona, inicio_validade
+from app.estimate import (
+    contributo_valido,
+    estimar_imovel,
+    estimar_zona,
+    inicio_validade,
+)
 from app.fiscal import PARAMETROS_2026
 from app.repo import Repo
-from app.schemas import ContributoIn, Estimativa, EstimativaZona, Imovel, TipoContributo, ValorPraticado
+from app.schemas import (
+    ContributoIn,
+    Estimativa,
+    EstimativaZona,
+    Imovel,
+    TipoContributo,
+    ValorPraticado,
+)
 
 ANO_PARAMETROS = 2026
 

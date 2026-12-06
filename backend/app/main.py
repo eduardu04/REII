@@ -11,7 +11,6 @@ from app.erros import erro_de_validacao
 from app.routers import analises, contributos, creditos, imoveis, perfil, zonas
 
 
-
 def origem_permitida(settings) -> str:
     """R46: a origem do frontend (CORS) é `FRONTEND_ORIGIN`, ou `APP_URL` (que já tem a de desenvolvimento)."""
     return settings.frontend_origin or settings.app_url

@@ -24,7 +24,9 @@ def _validar_data_ref(data_ref: date) -> None:
     """Regra das datas de mercado (R42): nem no futuro nem com mais de 24 meses."""
     if data_ref > date.today():
         raise ValueError("data_ref não pode estar no futuro")
-    from app.estimate import inicio_validade  # import local: estimate importa este módulo
+    from app.estimate import (
+        inicio_validade,  # import local: estimate importa este módulo
+    )
 
     if data_ref < inicio_validade(date.today()):
         raise ValueError("data_ref não pode ter mais de 24 meses")

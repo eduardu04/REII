@@ -86,7 +86,7 @@ def explicar(
         return None
     try:
         return _pedir(cliente, json.dumps(_dados(resultado, pressupostos, estimativa), ensure_ascii=False))
-    except Exception as erro:  # nunca pode falhar a análise: regista só o tipo, não o conteúdo
+    except Exception as erro:  # noqa: BLE001  # nunca pode falhar a análise: regista só o tipo, não o conteúdo
         _regista_erro("Explicação indisponível", erro)
         return None
 
@@ -104,6 +104,6 @@ def responder(pergunta: str, analise: Analise, cliente=None) -> str | None:
             + pergunta
         )
         return _pedir(cliente, conteudo)
-    except Exception as erro:
+    except Exception as erro:  # noqa: BLE001  (NF10: a IA nunca deita abaixo o pedido)
         _regista_erro("Resposta indisponível", erro)
         return None
