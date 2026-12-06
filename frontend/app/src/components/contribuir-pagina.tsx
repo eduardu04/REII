@@ -2,10 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { Campo, Cartao, CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO, CLASSE_ENTRADA, EntradaNumero } from "@/components/campos";
-import { formatarEurosCentimos, formatarEurosM2, formatarNumero, hojeISO } from "@/lib/formato";
+import { Fonte } from "@/components/fonte";
+import { formatarEurosM2, formatarNumero, formatarRendaM2, hojeISO } from "@/lib/formato";
 import { lerNumero } from "@/lib/numeros";
 import { TEXTO_DADOS_INSUFICIENTES, TIPOLOGIAS } from "@/lib/rotulos";
-import type { ContributoCriado, ContributoIn, EstimativaZona, Origem, Tipologia, TipoContributo } from "@/lib/tipos";
+import type { ContributoCriado, ContributoIn, EstimativaZona, Fonte as FonteDados, Origem, Tipologia, TipoContributo } from "@/lib/tipos";
 import { useApi, useDados } from "@/lib/use-api";
 import { inicioValidade, soErros, validarData, validarNumero, type Erros } from "@/lib/validacao";
 import type { Zona } from "@/lib/zona";
@@ -62,13 +63,14 @@ function paraContributoIn(f: Formulario): ContributoIn {
   };
 }
 
-function Linha({ rotulo, eurM2, comparaveis, insuficiente, renda }: { rotulo: string; eurM2: number | null; comparaveis: number; insuficiente: boolean; renda?: boolean }) {
+function Linha({ rotulo, eurM2, comparaveis, insuficiente, fonte, renda }: { rotulo: string; eurM2: number | null; comparaveis: number; insuficiente: boolean; fonte: FonteDados; renda?: boolean }) {
   return (
     <div className="border-b border-line py-3 last:border-0">
       <p className="text-xs text-ink-2">{rotulo}</p>
-      <p className="text-lg font-extrabold">{renda ? (eurM2 === null ? "—" : `${formatarEurosCentimos(eurM2)}/m²·mês`) : formatarEurosM2(eurM2)}</p>
+      <p className="text-lg font-extrabold">{renda ? formatarRendaM2(eurM2) : formatarEurosM2(eurM2)}</p>
       <p className="text-xs text-ink-2">{formatarNumero(comparaveis)} comparáveis</p>
       {insuficiente ? <p className="mt-1 text-xs font-semibold text-sell">{TEXTO_DADOS_INSUFICIENTES}</p> : null}
+      <Fonte fonte={fonte} className="mt-1" />
     </div>
   );
 }
@@ -77,8 +79,8 @@ function ColunaEstimativa({ titulo, estimativa }: { titulo: string; estimativa: 
   return (
     <section aria-label={titulo} className="rounded-xl border border-line bg-background p-5">
       <h3 className="text-sm font-bold">{titulo}</h3>
-      <Linha rotulo="Venda" eurM2={estimativa.venda_eur_m2} comparaveis={estimativa.comparaveis_venda} insuficiente={estimativa.dados_insuficientes_venda} />
-      <Linha rotulo="Renda" renda eurM2={estimativa.renda_eur_m2} comparaveis={estimativa.comparaveis_renda} insuficiente={estimativa.dados_insuficientes_renda} />
+      <Linha rotulo="Venda" eurM2={estimativa.venda_eur_m2} comparaveis={estimativa.comparaveis_venda} insuficiente={estimativa.dados_insuficientes_venda} fonte={estimativa.fonte_venda} />
+      <Linha rotulo="Renda" renda eurM2={estimativa.renda_eur_m2} comparaveis={estimativa.comparaveis_renda} insuficiente={estimativa.dados_insuficientes_renda} fonte={estimativa.fonte_renda} />
     </section>
   );
 }

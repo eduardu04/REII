@@ -1,3 +1,5 @@
+import { textoSimplesDaIA } from "@/lib/texto-ia";
+
 /** A explicação da IA: o texto, «A preparar a explicação…» ou «Explicação indisponível.» (com «Tentar de novo»). */
 export function Explicacao({
   texto,
@@ -13,9 +15,14 @@ export function Explicacao({
   if (texto) {
     return (
       <div className="space-y-3 text-sm leading-relaxed text-ink">
-        {texto.split(/\n{2,}/).map((paragrafo, i) => (
-          <p key={i}>{paragrafo}</p>
-        ))}
+        {textoSimplesDaIA(texto)
+          .split(/\n\s*\n/)
+          .filter((paragrafo) => paragrafo.trim())
+          .map((paragrafo, i) => (
+            <p key={i} className="whitespace-pre-line">
+              {paragrafo}
+            </p>
+          ))}
       </div>
     );
   }

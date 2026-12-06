@@ -16,6 +16,17 @@ export function textoNumero(n: number | null | undefined): string {
   return n == null ? "" : String(n).replace(".", ",");
 }
 
+/** Casas decimais com que um valor da API aparece num campo: euros às unidades, percentagens a 2 casas. */
+export const casasDoCampo = (unidade: string): number => (unidade === "%" ? 2 : 0);
+
+/**
+ * Número → texto de campo, arredondado para o ecrã («389988,375» → «389988»; 7,12836451 % → «7,13»).
+ * Só serve para mostrar: se o utilizador não mexer no campo, segue para a API o valor original.
+ */
+export function textoArredondado(n: number | null | undefined, casas: number): string {
+  return n == null ? "" : textoNumero(Number(n.toFixed(casas)));
+}
+
 /** Fração da API → percentagem do campo (0.0615 → 6.15), sem ruído de vírgula flutuante. */
 export const fracaoParaPercentagem = (f: number): number => Number((f * 100).toPrecision(10));
 

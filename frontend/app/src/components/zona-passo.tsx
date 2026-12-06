@@ -8,10 +8,10 @@ import { Fonte } from "./fonte";
 import { GraficoSerie } from "./grafico-serie";
 import { ResumoImovel } from "./resumo-imovel";
 import { SeparadoresDetalhes } from "./separadores-detalhes";
-import { formatarData, formatarEurosCentimos, formatarEurosM2, formatarPercentagem } from "@/lib/formato";
+import { formatarData, formatarEurosM2, formatarPercentagem, formatarRendaM2 } from "@/lib/formato";
 import type { Imovel } from "@/lib/tipos";
 import { useDados } from "@/lib/use-api";
-import type { ZonaComEstimativa } from "@/lib/zona";
+import { fonteDaSerie, type ZonaComEstimativa } from "@/lib/zona";
 
 function Indicador({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
@@ -48,7 +48,7 @@ function DadosDaZona({ imovel }: { imovel: Imovel }) {
           <Fonte fonte={est.fonte_venda} className="mt-3" />
         </Indicador>
         <Indicador titulo="Renda na freguesia">
-          <p className="mt-3 text-2xl font-extrabold tracking-tight">{est.renda_eur_m2 === null ? "Sem dados" : `${formatarEurosCentimos(est.renda_eur_m2)}/m² por mês`}</p>
+          <p className="mt-3 text-2xl font-extrabold tracking-tight">{est.renda_eur_m2 === null ? "Sem dados" : formatarRendaM2(est.renda_eur_m2)}</p>
           <Fonte fonte={est.fonte_renda} className="mt-3" />
         </Indicador>
         <Indicador titulo="Valorização anual média">
@@ -63,7 +63,7 @@ function DadosDaZona({ imovel }: { imovel: Imovel }) {
           <>
             <p className="mb-3 mt-1 text-xs text-ink-3">Euros por metro quadrado, por período (série do INE).</p>
             <GraficoSerie pontos={est.serie_venda} descricao="Gráfico da evolução do preço de venda por metro quadrado na freguesia" />
-            {est.dados_insuficientes_venda ? <Fonte fonte={est.fonte_venda} className="mt-3" /> : null}
+            <Fonte fonte={fonteDaSerie(est)} className="mt-3" />
           </>
         ) : (
           <p className="mt-2 text-sm text-ink-2">Sem série de preços disponível para esta freguesia.</p>
@@ -77,15 +77,15 @@ function DadosDaZona({ imovel }: { imovel: Imovel }) {
 export function ZonaPasso() {
   return (
     <ComAnalise>
-      {(analise, imovel) => (
+      {(analise, imovel, erroImovel) => (
         <div>
           <p className="text-xs font-semibold text-ink-3">Detalhes da análise</p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Zona e valorização</h1>
           <p className="mb-6 mt-2 text-sm text-ink-2">Os preços da freguesia e como têm evoluído. Analisado em {formatarData(analise.criado_em)}.</p>
-          <ResumoImovel imovel={imovel} />
+          {erroImovel ?? <ResumoImovel imovel={imovel} />}
           <SeparadoresDetalhes analiseId={analise.id} atual="zona" />
           <div className="space-y-6">
-            {imovel ? <DadosDaZona imovel={imovel} /> : <div aria-hidden className="h-64 animate-pulse rounded-xl border border-line bg-surface" />}
+            {imovel ? <DadosDaZona imovel={imovel} /> : erroImovel ? null : <div aria-hidden className="h-64 animate-pulse rounded-xl border border-line bg-surface" />}
             <AvisoInformativo />
             <Link href={`/analises/${analise.id}/detalhes`} className={CLASSE_BOTAO_SECUNDARIO}>
               ← Visão detalhada

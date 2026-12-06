@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { ErroApi } from "@/lib/api";
+import { textoSimplesDaIA } from "@/lib/texto-ia";
 import type { Analise } from "@/lib/tipos";
 import { useApi } from "@/lib/use-api";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_ENTRADA } from "./campos";
@@ -60,8 +61,8 @@ export function Perguntas({ analise }: { analise: Analise }) {
           {trocas.map((t) => (
             <li key={t.id} className="space-y-2 text-sm">
               <p className="ml-auto max-w-[85%] rounded-xl bg-rent-soft px-4 py-2.5 font-semibold text-rent">{t.pergunta}</p>
-              <p className="max-w-[85%] rounded-xl bg-surface px-4 py-2.5 leading-relaxed text-ink">
-                {t.resposta === undefined ? "A pensar…" : (t.erro ?? t.resposta ?? RESPOSTA_INDISPONIVEL)}
+              <p className="max-w-[85%] whitespace-pre-line rounded-xl bg-surface px-4 py-2.5 leading-relaxed text-ink">
+                {t.resposta === undefined ? "A pensar…" : (t.erro ?? (t.resposta ? textoSimplesDaIA(t.resposta) : RESPOSTA_INDISPONIVEL))}
               </p>
             </li>
           ))}

@@ -93,7 +93,7 @@ export function RendaEquilibrio({ resultado }: { resultado: Resultado }) {
       {resultado.renda_equilibrio_mensal !== null ? (
         <>
           <p className="mt-2 text-2xl font-extrabold tracking-tight text-rent">{formatarEurosMes(resultado.renda_equilibrio_mensal)}</p>
-          <p className="mt-1 text-sm text-ink-2">Com uma renda abaixo deste valor, vender compensa mais do que arrendar.</p>
+          <p className="mt-1 text-sm text-ink-2">Com estes pressupostos, se a renda ficar abaixo deste valor, vender compensa mais do que arrendar.</p>
         </>
       ) : (
         <p className="mt-2 text-sm text-ink-2">{motivo ?? "Sem renda de equilíbrio para estes pressupostos."}</p>

@@ -6,7 +6,7 @@ import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "./campos";
 import { ComAnalise } from "./com-analise";
 import { ResumoImovel } from "./resumo-imovel";
 import { SeparadoresDetalhes } from "./separadores-detalhes";
-import { formatarData, formatarEurosCentimos, formatarEurosM2, formatarNumero } from "@/lib/formato";
+import { formatarData, formatarEurosM2, formatarNumero, formatarRendaM2 } from "@/lib/formato";
 import { LIMIAR_CONTRIBUTOS, TEXTO_DADOS_INSUFICIENTES } from "@/lib/rotulos";
 import type { Imovel, Origem, Tipologia, TipoContributo } from "@/lib/tipos";
 import { useDados } from "@/lib/use-api";
@@ -64,7 +64,7 @@ function TabelaContributos({ lista }: { lista: ContributoPublico[] }) {
           {lista.map((c, i) => (
             <tr key={i} className="border-b border-line last:border-0">
               <th scope="row" className={`py-2 pr-4 text-left font-semibold ${c.tipo === "venda" ? "text-sell" : "text-rent"}`}>{TEXTO_TIPO[c.tipo]}</th>
-              <td className="py-2 pr-4 text-right font-bold">{c.tipo === "renda" ? `${formatarEurosCentimos(c.eur_m2)}/m² por mês` : formatarEurosM2(c.eur_m2)}</td>
+              <td className="py-2 pr-4 text-right font-bold">{c.tipo === "renda" ? formatarRendaM2(c.eur_m2) : formatarEurosM2(c.eur_m2)}</td>
               <td className="py-2 pr-4">{c.tipologia}</td>
               <td className="py-2 pr-4">{formatarData(c.data_ref)}</td>
               <td className="py-2">
@@ -123,15 +123,15 @@ function DadosDoMercado({ imovel }: { imovel: Imovel }) {
 export function MercadoPasso() {
   return (
     <ComAnalise>
-      {(analise, imovel) => (
+      {(analise, imovel, erroImovel) => (
         <div>
           <p className="text-xs font-semibold text-ink-3">Detalhes da análise</p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Mercado comparativo</h1>
           <p className="mb-6 mt-2 text-sm text-ink-2">Os preços registados na freguesia e de onde vêm. Analisado em {formatarData(analise.criado_em)}.</p>
-          <ResumoImovel imovel={imovel} />
+          {erroImovel ?? <ResumoImovel imovel={imovel} />}
           <SeparadoresDetalhes analiseId={analise.id} atual="mercado" />
           <div className="space-y-6">
-            {imovel ? <DadosDoMercado imovel={imovel} /> : <div aria-hidden className="h-64 animate-pulse rounded-xl border border-line bg-surface" />}
+            {imovel ? <DadosDoMercado imovel={imovel} /> : erroImovel ? null : <div aria-hidden className="h-64 animate-pulse rounded-xl border border-line bg-surface" />}
             <AvisoInformativo />
             <div className="flex flex-wrap gap-3">
               <Link href={`/analises/${analise.id}/zona`} className={CLASSE_BOTAO_SECUNDARIO}>

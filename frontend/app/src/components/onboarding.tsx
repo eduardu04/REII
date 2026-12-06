@@ -126,7 +126,7 @@ export function Onboarding() {
           <Pergunta
             id="prioridade"
             titulo="O que mais pesa na sua decisão?"
-            ajuda="Não há resposta certa. Usamos isto só para mostrar primeiro a informação que mais lhe interessa."
+            ajuda="Não há resposta certa. As suas respostas ficam guardadas na sua conta e pode mudá-las em Conta."
             opcoes={PRIORIDADES}
             valor={prioridade}
             aoEscolher={setPrioridade}

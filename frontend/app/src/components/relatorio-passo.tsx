@@ -10,7 +10,7 @@ import { Explicacao } from "./explicacao";
 import { Fonte } from "./fonte";
 import { ResumoImovel } from "./resumo-imovel";
 import { BlocoFiscal, TabelaFluxos, TabelaPressupostos } from "./tabelas-calculo";
-import { formatarData, formatarEuros, formatarEurosCentimos, formatarEurosM2, formatarEurosMes } from "@/lib/formato";
+import { formatarData, formatarEuros, formatarEurosM2, formatarEurosMes, formatarRendaM2 } from "@/lib/formato";
 import type { Analise, Fonte as FonteDados, Imovel } from "@/lib/tipos";
 
 /** As fontes distintas da análise, na ordem em que aparecem. */
@@ -33,7 +33,7 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
   );
 }
 
-function Relatorio({ analise, imovel }: { analise: Analise; imovel: Imovel | null }) {
+function Relatorio({ analise, imovel, erroImovel }: { analise: Analise; imovel: Imovel | null; erroImovel: React.ReactNode }) {
   const est = analise.estimativa;
   const fontes = fontesDaAnalise(analise);
   return (
@@ -49,13 +49,13 @@ function Relatorio({ analise, imovel }: { analise: Analise; imovel: Imovel | nul
       </div>
       <h1 className="hidden text-2xl font-extrabold tracking-tight print:block">REII · Relatório da análise</h1>
       <p className="mb-6 mt-2 text-sm text-ink-2">Vender ou arrendar, tudo junto: estimativa, pressupostos, resultados e fontes. Analisado em {formatarData(analise.criado_em)}.</p>
-      <ResumoImovel imovel={imovel} />
+      {erroImovel ?? <ResumoImovel imovel={imovel} />}
 
       <div className="space-y-8">
         <Secao titulo="Estimativa de mercado">
           <div className="grid gap-4 sm:grid-cols-2">
             <CartaoEstimativa compacto cor="sell" titulo="Venda" intervalo={est.venda} medida={formatarEuros} porM2={formatarEurosM2} insuficiente={est.dados_insuficientes_venda} vazio="Sem estimativa de venda para esta freguesia." fonte={est.fonte_venda} />
-            <CartaoEstimativa compacto cor="rent" titulo="Arrendamento" intervalo={est.renda} medida={formatarEurosMes} porM2={(v) => `${formatarEurosCentimos(v)}/m² por mês`} insuficiente={est.dados_insuficientes_renda} vazio="Sem estimativa de renda para esta freguesia." fonte={est.fonte_renda} />
+            <CartaoEstimativa compacto cor="rent" titulo="Arrendamento" intervalo={est.renda} medida={formatarEurosMes} porM2={formatarRendaM2} insuficiente={est.dados_insuficientes_renda} vazio="Sem estimativa de renda para esta freguesia." fonte={est.fonte_renda} />
           </div>
         </Secao>
 
@@ -124,5 +124,5 @@ function Relatorio({ analise, imovel }: { analise: Analise; imovel: Imovel | nul
 
 /** Relatório: a análise toda junta, para ler ou imprimir (sem PDF). */
 export function RelatorioPasso() {
-  return <ComAnalise>{(analise, imovel) => <Relatorio analise={analise} imovel={imovel} />}</ComAnalise>;
+  return <ComAnalise>{(analise, imovel, erroImovel) => <Relatorio analise={analise} imovel={imovel} erroImovel={erroImovel} />}</ComAnalise>;
 }

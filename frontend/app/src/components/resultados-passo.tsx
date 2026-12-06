@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AvisoInformativo } from "./aviso-informativo";
 import { BlocoExplicacao } from "./bloco-explicacao";
 import { ComparacaoEstrategias, ListaAvisos, RendaEquilibrio, TabelaCenarios } from "./blocos-resultado";
@@ -12,7 +12,7 @@ import { Passos } from "./passos";
 import { ResumoImovel } from "./resumo-imovel";
 import type { Analise, Imovel, Resultado } from "@/lib/tipos";
 
-function Resultados({ analise, imovel }: { analise: Analise; imovel: Imovel | null }) {
+function Resultados({ analise, imovel, erroImovel }: { analise: Analise; imovel: Imovel | null; erroImovel: ReactNode }) {
   const [simulado, setSimulado] = useState<Resultado | null>(null);
   const resultado = simulado ?? analise.resultado;
   const id = analise.id;
@@ -22,7 +22,7 @@ function Resultados({ analise, imovel }: { analise: Analise; imovel: Imovel | nu
       <p className="text-xs font-semibold text-ink-3">Passo 4 de 4</p>
       <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Resultados</h1>
       <p className="mb-6 mt-2 text-sm text-ink-2">Vender ou arrendar, lado a lado, com os pressupostos que definiu. A decisão é sua.</p>
-      <ResumoImovel imovel={imovel} />
+      {erroImovel ?? <ResumoImovel imovel={imovel} />}
 
       {simulado ? (
         <p role="status" className="mb-4 rounded-lg border border-sell/30 bg-sell-soft px-4 py-3 text-sm font-semibold text-sell">
@@ -57,5 +57,5 @@ function Resultados({ analise, imovel }: { analise: Analise; imovel: Imovel | nu
 
 /** Passo ④: resultados. Os números vêm da análise e aparecem logo; a explicação chega depois. */
 export function ResultadosPasso() {
-  return <ComAnalise>{(analise, imovel) => <Resultados analise={analise} imovel={imovel} />}</ComAnalise>;
+  return <ComAnalise>{(analise, imovel, erroImovel) => <Resultados analise={analise} imovel={imovel} erroImovel={erroImovel} />}</ComAnalise>;
 }

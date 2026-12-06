@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { fracaoParaPercentagem, lerNumero, percentagemParaFracao, textoNumero } from "@/lib/numeros";
+import { casasDoCampo, fracaoParaPercentagem, lerNumero, percentagemParaFracao, textoArredondado } from "@/lib/numeros";
 import { HORIZONTES } from "@/lib/rotulos";
 import type { Analise, Pressupostos, Resultado } from "@/lib/tipos";
 import { useApi } from "@/lib/use-api";
@@ -24,8 +24,9 @@ const ESPERA_MS = 400;
 type Textos = Record<CampoSimulavel, string>;
 
 const valorDoCampo = (c: (typeof CAMPOS)[number], p: Pressupostos): number => (c.pct ? fracaoParaPercentagem(p[c.campo]) : p[c.campo]);
+/** Os valores da análise como os campos os mostram: arredondados (euros às unidades, percentagens a 2 casas). */
 const textosIniciais = (p: Pressupostos): Textos =>
-  Object.fromEntries(CAMPOS.map((c) => [c.campo, textoNumero(valorDoCampo(c, p))])) as Textos;
+  Object.fromEntries(CAMPOS.map((c) => [c.campo, textoArredondado(valorDoCampo(c, p), casasDoCampo(c.unidade))])) as Textos;
 
 /**
  * Simulação (RF09): muda valor de venda, renda, taxa de desconto, ocupação e horizonte e mostra as contas refeitas por
@@ -35,7 +36,8 @@ const textosIniciais = (p: Pressupostos): Textos =>
 export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSimular: (resultado: Resultado | null) => void }) {
   const chamar = useApi();
   const original = analise.pressupostos;
-  const [textos, setTextos] = useState<Textos>(() => textosIniciais(original));
+  const [textosDaAnalise] = useState<Textos>(() => textosIniciais(original));
+  const [textos, setTextos] = useState<Textos>(textosDaAnalise);
   const [horizonte, setHorizonte] = useState(String(original.horizonte_anos));
   const [erros, setErros] = useState<Erros>({});
   const [aCalcular, setACalcular] = useState(false);
@@ -51,7 +53,8 @@ export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSi
     [],
   );
 
-  const mudou = (c: (typeof CAMPOS)[number], t: Textos) => lerNumero(t[c.campo]) !== valorDoCampo(c, original);
+  // Mudou = outro número que não o mostrado ao abrir; arredondar para o ecrã não conta (D7).
+  const mudou = (c: (typeof CAMPOS)[number], t: Textos) => lerNumero(t[c.campo]) !== lerNumero(textosDaAnalise[c.campo]);
   const horizonteMudou = (h: string) => Number(h) !== original.horizonte_anos;
   const alterado = CAMPOS.some((c) => mudou(c, textos)) || horizonteMudou(horizonte);
 
@@ -74,9 +77,10 @@ export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSi
 
     const pressupostos: Pressupostos = { ...original, origem: { ...original.origem }, horizonte_anos: Number(novoHorizonte) as Pressupostos["horizonte_anos"] };
     for (const c of CAMPOS) {
+      if (!mudou(c, novos)) continue; // sem mexer: fica o valor exato da análise
       const n = lerNumero(novos[c.campo]) as number;
       pressupostos[c.campo] = c.pct ? percentagemParaFracao(n) : n;
-      if (mudou(c, novos)) pressupostos.origem[c.campo] = ORIGEM_UTILIZADOR;
+      pressupostos.origem[c.campo] = ORIGEM_UTILIZADOR;
     }
     if (horizonteMudou(novoHorizonte)) pressupostos.origem.horizonte_anos = ORIGEM_UTILIZADOR;
 
@@ -97,7 +101,7 @@ export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSi
   function repor() {
     clearTimeout(temporizador.current);
     sequencia.current++;
-    setTextos(textosIniciais(original));
+    setTextos(textosDaAnalise);
     setHorizonte(String(original.horizonte_anos));
     setErros({});
     setErroPedido(null);

@@ -12,11 +12,12 @@ import { Passos } from "@/components/passos";
 import { ResumoImovel } from "@/components/resumo-imovel";
 import { SemDadosDeMercado } from "@/components/sem-dados";
 import { CreditosInsuficientes, ErroApi } from "@/lib/api";
-import { formatarEuros, formatarEurosCentimos, formatarEurosM2, formatarEurosMes, formatarPercentagem } from "@/lib/formato";
+import { formatarEuros, formatarEurosM2, formatarEurosMes, formatarPercentagem, formatarRendaM2 } from "@/lib/formato";
 import { usePressupostosGuardados } from "@/lib/pressupostos-guardados";
 import { useSaldo } from "@/lib/saldo";
 import { CUSTO_ANALISE, type Analise, type Creditos, type Estimativa, type Imovel, type Pressupostos } from "@/lib/tipos";
 import { useApi, useDados } from "@/lib/use-api";
+import { fonteDaSerie } from "@/lib/zona";
 
 function Linha({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
   return (
@@ -76,7 +77,8 @@ export function EstimativaPasso() {
           }
           if (creditos.saldo !== anterior.saldo) recarregarSaldo(); // o débito aconteceu: a barra lateral tem de o mostrar (m17)
           if (creditos.saldo === anterior.saldo) {
-            setErro(`${e.message} Verificámos: não foi criada nenhuma análise e não gastou créditos.`);
+            // o servidor pode ainda estar a processar o pedido depois dos 65 s do cliente: não se garante nada
+            setErro(`${e.message} A análise pode não ter sido criada. Confirme em «Análises» antes de tentar de novo.`);
           } else {
             setErro(`${e.message} O seu saldo mudou: confirme em «Análises» antes de calcular de novo.`);
           }
@@ -135,7 +137,7 @@ export function EstimativaPasso() {
                 rotulo="Renda mensal estimada"
                 intervalo={est.renda}
                 medida={formatarEurosMes}
-                porM2={(v) => `${formatarEurosCentimos(v)}/m² por mês`}
+                porM2={formatarRendaM2}
                 insuficiente={est.dados_insuficientes_renda}
                 comparaveis={est.comparaveis_renda}
                 vazio="Sem estimativa de renda para esta freguesia."
@@ -147,7 +149,7 @@ export function EstimativaPasso() {
                 <h2 className="text-base font-bold">Evolução do preço de venda na freguesia</h2>
                 <p className="mb-3 mt-1 text-xs text-ink-3">Euros por metro quadrado, por período.</p>
                 <GraficoSerie pontos={est.serie_venda} descricao="Gráfico da evolução do preço de venda por metro quadrado na freguesia" />
-                <Fonte fonte={est.fonte_venda} className="mt-3" />
+                <Fonte fonte={fonteDaSerie(est)} className="mt-3" />
               </section>
             ) : null}
 

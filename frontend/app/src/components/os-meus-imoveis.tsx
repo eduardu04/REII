@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { AvisoInformativo } from "@/components/aviso-informativo";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "@/components/campos";
 import { formatarData, formatarEuros, formatarEurosMes, formatarNumero } from "@/lib/formato";
 import { rotuloEstado } from "@/lib/rotulos";
@@ -134,11 +135,14 @@ export function OsMeusImoveis() {
             </Link>
           </section>
         ) : (
-          <ul className="space-y-4">
-            {lista.map((i) => (
-              <CartaoImovel key={i.id} imovel={i} zona={zonas.dados?.find((z) => z.id === i.zona_id)} analise={ultimas.get(i.id)} />
-            ))}
-          </ul>
+          <>
+            <ul className="space-y-4">
+              {lista.map((i) => (
+                <CartaoImovel key={i.id} imovel={i} zona={zonas.dados?.find((z) => z.id === i.zona_id)} analise={ultimas.get(i.id)} />
+              ))}
+            </ul>
+            {ultimas.size > 0 ? <AvisoInformativo className="mt-6" /> : null}
+          </>
         )}
       </div>
     </div>

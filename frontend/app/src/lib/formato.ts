@@ -5,18 +5,17 @@ const eurosCentimos = new Intl.NumberFormat("pt-PT", { style: "currency", curren
 const numero = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 2, useGrouping: "always" });
 const percentagem = new Intl.NumberFormat("pt-PT", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const data = new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "short", year: "numeric" });
-const mesAno = new Intl.DateTimeFormat("pt-PT", { month: "2-digit", year: "numeric" });
 
 const VAZIO = "—";
 
 /** Euros sem cêntimos: «372 000 €». */
 export const formatarEuros = (v: number | null | undefined) => (v == null ? VAZIO : euros.format(v));
 
-/** Euros com cêntimos: «1 628,00 €». */
-export const formatarEurosCentimos = (v: number | null | undefined) => (v == null ? VAZIO : eurosCentimos.format(v));
-
 /** Euros por metro quadrado: «5 200 €/m²». */
 export const formatarEurosM2 = (v: number | null | undefined) => (v == null ? VAZIO : `${euros.format(v)}/m²`);
+
+/** Renda por metro quadrado: «18,50 €/m² por mês». A mesma em todos os ecrãs (③, Detalhes, Zona, Relatório, Contribuir). */
+export const formatarRendaM2 = (v: number | null | undefined) => (v == null ? VAZIO : `${eurosCentimos.format(v)}/m² por mês`);
 
 /** Euros por mês: «1 628 €/mês». */
 export const formatarEurosMes = (v: number | null | undefined) => (v == null ? VAZIO : `${euros.format(v)}/mês`);
@@ -33,13 +32,6 @@ export function formatarData(iso: string | null | undefined): string {
   if (!iso) return VAZIO;
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? VAZIO : data.format(d);
-}
-
-/** Data ISO → «06/2026». */
-export function formatarMesAno(iso: string | null | undefined): string {
-  if (!iso) return VAZIO;
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? VAZIO : mesAno.format(d);
 }
 
 /** Uma data como AAAA-MM-DD no fuso do utilizador (o formato que a API pede). */

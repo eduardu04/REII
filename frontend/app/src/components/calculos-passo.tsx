@@ -14,12 +14,12 @@ import { formatarData } from "@/lib/formato";
 export function CalculosPasso() {
   return (
     <ComAnalise>
-      {(analise, imovel) => (
+      {(analise, imovel, erroImovel) => (
         <div>
           <p className="text-xs font-semibold text-ink-3">Detalhes da análise</p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Cálculos financeiros</h1>
           <p className="mb-6 mt-2 text-sm text-ink-2">Como chegámos aos valores: indicadores, fluxos de caixa e pressupostos. Analisado em {formatarData(analise.criado_em)}.</p>
-          <ResumoImovel imovel={imovel} />
+          {erroImovel ?? <ResumoImovel imovel={imovel} />}
           <SeparadoresDetalhes analiseId={analise.id} atual="calculos" />
           <div className="space-y-6">
             <ComparacaoEstrategias resultado={analise.resultado} />

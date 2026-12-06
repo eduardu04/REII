@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Campo, Cartao, CLASSE_BOTAO_PRIMARIO, CLASSE_ENTRADA, EntradaNumero } from "@/components/campos";
-import { fracaoParaPercentagem, lerNumero, percentagemParaFracao, textoNumero } from "@/lib/numeros";
+import { casasDoCampo, fracaoParaPercentagem, lerNumero, percentagemParaFracao, textoArredondado } from "@/lib/numeros";
 import { HORIZONTES, REGIMES_IRS } from "@/lib/rotulos";
 import type { Pressupostos, RegimeIRS } from "@/lib/tipos";
 import { soErros, validarNumero, type Erros } from "@/lib/validacao";
@@ -43,14 +43,16 @@ interface Estado {
 
 const ePercentagem = (d: DefinicaoCampo) => d.unidade === "%";
 const doCampo = (d: DefinicaoCampo, p: Pressupostos): number => (ePercentagem(d) ? fracaoParaPercentagem(p[d.campo]) : p[d.campo]);
+const marginalDe = (p: Pressupostos) => (p.taxa_marginal_irs == null ? null : fracaoParaPercentagem(p.taxa_marginal_irs));
 
+/** O que os campos mostram ao abrir: os valores da API arredondados (euros às unidades, percentagens a 2 casas). */
 function estadoInicial(p: Pressupostos): Estado {
   return {
-    numeros: Object.fromEntries(CAMPOS.map((d) => [d.campo, textoNumero(doCampo(d, p))])) as Record<CampoNumerico, string>,
+    numeros: Object.fromEntries(CAMPOS.map((d) => [d.campo, textoArredondado(doCampo(d, p), casasDoCampo(d.unidade))])) as Record<CampoNumerico, string>,
     horizonte: String(p.horizonte_anos),
     regime: p.regime_irs,
-    marginal: textoNumero(p.taxa_marginal_irs == null ? null : fracaoParaPercentagem(p.taxa_marginal_irs)),
-    prestacao: textoNumero(p.prestacao_mensal_credito),
+    marginal: textoArredondado(marginalDe(p), casasDoCampo("%")),
+    prestacao: textoArredondado(p.prestacao_mensal_credito, casasDoCampo("€/mês")),
   };
 }
 
@@ -70,7 +72,8 @@ export function PressupostosForm({
 }) {
   const [e, setE] = useState<Estado>(() => estadoInicial(inicial));
   const [erros, setErros] = useState<Erros>({});
-  const [original] = useState(inicial); // para saber o que o utilizador mudou
+  const [original] = useState(inicial); // os valores exatos, que seguem para a API se o campo não mudar
+  const [textoInicial] = useState(() => estadoInicial(inicial)); // o que os campos mostraram ao abrir (já arredondado)
 
   const limpar = (campo: string) => setErros((antes) => (antes[campo] ? { ...antes, [campo]: "" } : antes));
   const mudarNumero = (campo: CampoNumerico, valor: string) => {
@@ -78,12 +81,13 @@ export function PressupostosForm({
     limpar(campo);
   };
 
-  const mudou = (d: DefinicaoCampo) => lerNumero(e.numeros[d.campo]) !== doCampo(d, original);
+  // Mudou = o número escrito é outro que não o mostrado ao abrir (D7). Arredondar para o ecrã não conta como mudança.
+  const mudou = (d: DefinicaoCampo) => lerNumero(e.numeros[d.campo]) !== lerNumero(textoInicial.numeros[d.campo]);
   const origemDe = (d: DefinicaoCampo) => (mudou(d) ? ORIGEM_UTILIZADOR : original.origem[d.campo]);
   const regimeMudou = e.regime !== original.regime_irs;
   const horizonteMudou = Number(e.horizonte) !== original.horizonte_anos;
-  const prestacaoMudou = lerNumero(e.prestacao) !== original.prestacao_mensal_credito;
-  const marginalMudou = lerNumero(e.marginal) !== (original.taxa_marginal_irs == null ? null : fracaoParaPercentagem(original.taxa_marginal_irs));
+  const prestacaoMudou = lerNumero(e.prestacao) !== lerNumero(textoInicial.prestacao);
+  const marginalMudou = lerNumero(e.marginal) !== lerNumero(textoInicial.marginal);
 
   function submeter(ev: FormEvent) {
     ev.preventDefault();
@@ -100,22 +104,26 @@ export function PressupostosForm({
     const origem: Record<string, string> = { ...original.origem };
     const valores = {} as Record<CampoNumerico, number>;
     for (const d of CAMPOS) {
+      if (!mudou(d)) {
+        valores[d.campo] = original[d.campo]; // sem mexer: o valor exato da API, não o arredondado
+        continue;
+      }
       const n = lerNumero(e.numeros[d.campo]) as number;
       valores[d.campo] = ePercentagem(d) ? percentagemParaFracao(n) : n;
-      if (mudou(d)) origem[d.campo] = ORIGEM_UTILIZADOR;
+      origem[d.campo] = ORIGEM_UTILIZADOR;
     }
     if (horizonteMudou) origem.horizonte_anos = ORIGEM_UTILIZADOR;
     if (regimeMudou) origem.regime_irs = ORIGEM_UTILIZADOR;
     if (e.regime === "englobamento" && marginalMudou) origem.taxa_marginal_irs = ORIGEM_UTILIZADOR;
     if (prestacaoMudou) origem.prestacao_mensal_credito = ORIGEM_UTILIZADOR;
-    const marginal = lerNumero(e.marginal);
-    const prestacao = lerNumero(e.prestacao);
+    const marginalEscrita = lerNumero(e.marginal);
+    const marginal = !marginalMudou ? original.taxa_marginal_irs : marginalEscrita === null ? null : percentagemParaFracao(marginalEscrita);
     aoGuardar({
       ...valores,
       horizonte_anos: Number(e.horizonte) as Pressupostos["horizonte_anos"],
       regime_irs: e.regime,
-      taxa_marginal_irs: e.regime === "englobamento" && marginal !== null ? percentagemParaFracao(marginal) : null,
-      prestacao_mensal_credito: prestacao,
+      taxa_marginal_irs: e.regime === "englobamento" ? marginal : null,
+      prestacao_mensal_credito: prestacaoMudou ? lerNumero(e.prestacao) : original.prestacao_mensal_credito,
       origem,
     });
   }
