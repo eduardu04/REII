@@ -208,3 +208,46 @@ def test_recusa_ou_corte_com_texto_devolve_none(cliente, repo, motivo):
     assert ia.explicar(a.resultado, a.pressupostos, a.estimativa, falso) is None
     assert ia.responder("E o IMI?", a, falso) is None
     assert len(falso.pedidos) == 2
+
+
+def test_erro_de_estado_regista_codigo_e_mensagem_sem_dados_do_utilizador(cliente, repo, caplog):
+    _analise_gravada(cliente, repo, None)
+    a = _analise_modelo(cliente, repo)
+    resp = httpx.Response(529, request=_pedido())
+    erro = anthropic.APIStatusError("sobrecarregado", response=resp, body=None)
+    with caplog.at_level("WARNING", logger="app.ia"):
+        assert ia.explicar(a.resultado, a.pressupostos, a.estimativa, ClienteFalso(erro=erro)) is None
+    [registo] = [r for r in caplog.records if r.levelname == "WARNING"]
+    texto = registo.getMessage()
+    assert "529" in texto and "sobrecarregado" in texto
+    assert UTILIZADOR not in texto
+
+
+def test_outros_erros_regista_so_o_tipo(cliente, repo, caplog):
+    _analise_gravada(cliente, repo, None)
+    a = _analise_modelo(cliente, repo)
+    with caplog.at_level("WARNING", logger="app.ia"):
+        ia.explicar(a.resultado, a.pressupostos, a.estimativa, ClienteFalso(erro=RuntimeError("segredo")))
+    [registo] = [r for r in caplog.records if r.levelname == "WARNING"]
+    assert "RuntimeError" in registo.getMessage() and "segredo" not in registo.getMessage()
+
+
+def test_cada_resposta_regista_stop_reason_e_tokens(cliente, repo, caplog):
+    _analise_gravada(cliente, repo, None)
+    a = _analise_modelo(cliente, repo)
+    falso = ClienteFalso()
+    with caplog.at_level("INFO", logger="app.ia"):
+        ia.explicar(a.resultado, a.pressupostos, a.estimativa, falso)  # sem `usage`: não rebenta
+        original = falso._create
+
+        def com_uso(**kw):
+            r = original(**kw)
+            r.usage = SimpleNamespace(output_tokens=123)
+            return r
+
+        falso.messages = SimpleNamespace(create=com_uso)
+        ia.explicar(a.resultado, a.pressupostos, a.estimativa, falso)
+    infos = [r.getMessage() for r in caplog.records if r.levelname == "INFO"]
+    assert len(infos) == 2
+    assert all("end_turn" in m for m in infos)
+    assert "123" in infos[1]

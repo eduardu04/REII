@@ -8,6 +8,8 @@ que o motor produziu: nunca o utilizador, nem ids de imóvel, de análise ou de 
 import json
 import logging
 
+import anthropic
+
 from app.schemas import Analise, Estimativa, Pressupostos, Resultado
 
 log = logging.getLogger(__name__)
@@ -63,7 +65,17 @@ def _pedir(cliente, conteudo: str) -> str | None:
         system=PROMPT_SISTEMA,
         messages=[{"role": "user", "content": conteudo}],
     )
+    tokens = getattr(getattr(resposta, "usage", None), "output_tokens", None)
+    log.info("Resposta da IA: stop_reason=%s, output_tokens=%s", getattr(resposta, "stop_reason", None), tokens)
     return _texto(resposta)
+
+
+def _regista_erro(texto: str, erro: Exception) -> None:
+    """Só o tipo; num erro de estado do fornecedor, também o código e a mensagem (nunca dados do utilizador)."""
+    if isinstance(erro, anthropic.APIStatusError):
+        log.warning("%s: %s (%s %s)", texto, type(erro).__name__, erro.status_code, erro.message)
+    else:
+        log.warning("%s: %s", texto, type(erro).__name__)
 
 
 def explicar(
@@ -75,7 +87,7 @@ def explicar(
     try:
         return _pedir(cliente, json.dumps(_dados(resultado, pressupostos, estimativa), ensure_ascii=False))
     except Exception as erro:  # nunca pode falhar a análise: regista só o tipo, não o conteúdo
-        log.warning("Explicação indisponível: %s", type(erro).__name__)
+        _regista_erro("Explicação indisponível", erro)
         return None
 
 
@@ -93,5 +105,5 @@ def responder(pergunta: str, analise: Analise, cliente=None) -> str | None:
         )
         return _pedir(cliente, conteudo)
     except Exception as erro:
-        log.warning("Resposta indisponível: %s", type(erro).__name__)
+        _regista_erro("Resposta indisponível", erro)
         return None
