@@ -99,7 +99,7 @@ export function PricingCalculator() {
             </dl>
 
             <a
-              href={siteConfig.appUrl}
+              href={siteConfig.signUpUrl}
               className="mt-8 flex h-12 items-center justify-center rounded-full bg-white text-[0.95rem] font-semibold text-rent-deep transition-colors hover:bg-cream"
             >
               {times > 1 ? "Comprar estes pacotes" : "Comprar este pacote"}

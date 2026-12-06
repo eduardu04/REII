@@ -47,7 +47,7 @@ export function PricingPacks() {
                   </p>
 
                   <a
-                    href={siteConfig.appUrl}
+                    href={siteConfig.signUpUrl}
                     className={cn(
                       "mt-8 flex h-12 items-center justify-center rounded-full text-[0.95rem] font-semibold transition-colors",
                       dark ? "bg-white text-rent-deep hover:bg-cream" : "bg-rent text-white hover:bg-rent-deep",

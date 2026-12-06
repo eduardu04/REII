@@ -21,7 +21,7 @@ export function AddressForm({ tone = "light", className }: AddressFormProps) {
 
   return (
     <form
-      action={siteConfig.appUrl}
+      action={siteConfig.signUpUrl}
       method="get"
       className={cn(
         "flex w-full flex-col gap-2 rounded-[1.75rem] p-1.5 transition-shadow duration-300 sm:flex-row sm:items-center sm:rounded-full",

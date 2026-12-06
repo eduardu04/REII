@@ -45,7 +45,7 @@ export function Example() {
           </dl>
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[1.25rem] bg-surface p-5 sm:p-6">
             <span className="text-[1.05rem] font-semibold tracking-[-0.01em] text-ink">{example.cta.note}</span>
-            <ButtonLink href={siteConfig.appUrl} size="lg" arrow className="sm:ml-auto">
+            <ButtonLink href={siteConfig.signUpUrl} size="lg" arrow className="sm:ml-auto">
               {example.cta.label}
             </ButtonLink>
           </div>

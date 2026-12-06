@@ -97,7 +97,7 @@ export function Audience() {
                   </m.div>
                 </AnimatePresence>
               </div>
-              <a href={siteConfig.appUrl} className="mt-5 inline-flex text-[0.95rem] font-semibold text-rent underline-offset-4 hover:underline">
+              <a href={siteConfig.signUpUrl} className="mt-5 inline-flex text-[0.95rem] font-semibold text-rent underline-offset-4 hover:underline">
                 Começar com esta situação
               </a>
             </div>

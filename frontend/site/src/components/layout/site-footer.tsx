@@ -21,7 +21,7 @@ export function SiteFooter() {
             </li>
           ))}
           <li>
-            <a href={siteConfig.appUrl} className="transition-colors hover:text-white">
+            <a href={siteConfig.signInUrl} className="transition-colors hover:text-white">
               Entrar
             </a>
           </li>

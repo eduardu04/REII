@@ -82,7 +82,7 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-1 md:flex">
           <a
-            href={siteConfig.appUrl}
+            href={siteConfig.signInUrl}
             className={cn(
               "rounded-full px-4 py-2 text-[0.9rem] font-medium transition-colors",
               light ? "text-white/80 hover:text-white" : "text-ink-2 hover:text-ink",
@@ -91,7 +91,7 @@ export function SiteHeader() {
             Entrar
           </a>
           <a
-            href={siteConfig.appUrl}
+            href={siteConfig.signUpUrl}
             className={cn(
               "inline-flex h-10 items-center rounded-full px-5 text-[0.9rem] font-semibold transition-colors duration-300",
               light ? "bg-cream text-rent-deep hover:bg-white" : "bg-rent text-white hover:bg-rent-deep",
@@ -136,11 +136,11 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            <a href={siteConfig.appUrl} className="block rounded-2xl px-4 py-3.5 text-[1.15rem] font-medium text-ink-2 hover:bg-surface">
+            <a href={siteConfig.signInUrl} className="block rounded-2xl px-4 py-3.5 text-[1.15rem] font-medium text-ink-2 hover:bg-surface">
               Entrar
             </a>
             <a
-              href={siteConfig.appUrl}
+              href={siteConfig.signUpUrl}
               className="mt-1 flex h-12 items-center justify-center rounded-full bg-rent text-[0.95rem] font-semibold text-white"
             >
               {ctaLabel}
