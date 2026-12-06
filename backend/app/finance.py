@@ -226,10 +226,20 @@ def _euros(valor: float) -> str:
     return f"{valor:,.0f}".replace(",", " ")
 
 
+def _motivo_sem_equilibrio(val_sem_renda: float, teto: float) -> str:
+    """O VAL cresce com a renda: se não cruza 0 entre 0 € e o teto, diz para que lado falhou."""
+    if val_sem_renda > 0:
+        return "Sem renda de equilíbrio: arrendar tem VAL positivo mesmo com 0 €/mês de renda"
+    return f"Sem renda de equilíbrio: nem com {_euros(teto)} €/mês o VAL de arrendar chega a 0"
+
+
 def _renda_equilibrio(
     imovel: Imovel, p: Pressupostos, investimento: float, taxas: _Taxas
-) -> float | None:
-    """A renda mensal com VAL = 0, por bissecção entre 0 e 5 × a renda; `None` se o VAL não mudar de sinal."""
+) -> tuple[float | None, str | None]:
+    """A renda mensal com VAL = 0, por bissecção entre 0 e 5 × a renda.
+
+    Devolve (renda, None); ou (None, motivo) se o VAL tiver o mesmo sinal nos dois extremos.
+    """
 
     def val(renda: float) -> float:
         q = p.model_copy(update={"renda_mensal": renda})
@@ -238,21 +248,21 @@ def _renda_equilibrio(
     lo, hi = 0.0, MULTIPLO_RENDA_EQUILIBRIO * p.renda_mensal
     f_lo, f_hi = val(lo), val(hi)
     if abs(f_lo) < TOLERANCIA_VAL:
-        return lo
+        return lo, None
     if abs(f_hi) < TOLERANCIA_VAL:
-        return hi
+        return hi, None
     if (f_lo > 0) == (f_hi > 0):
-        return None
+        return None, _motivo_sem_equilibrio(f_lo, hi)
     for _ in range(ITERACOES_MAX):
         mid = (lo + hi) / 2
         f_mid = val(mid)
         if abs(f_mid) < TOLERANCIA_VAL:
-            return mid
+            return mid, None
         if (f_mid > 0) == (f_lo > 0):
             lo, f_lo = mid, f_mid
         else:
             hi = mid
-    return (lo + hi) / 2
+    return (lo + hi) / 2, None
 
 
 def _cenarios(imovel: Imovel, p: Pressupostos, investimento: float, taxas: _Taxas) -> list[Cenario]:
@@ -301,11 +311,7 @@ def analisar(imovel: Imovel, est: Estimativa, p: Pressupostos, parametros: dict[
     tir = irr(fluxos)
     imi_anual = imi(imovel.vpt, taxas.imi)
     ano_tipico = _ano(p, imi_anual if imi_anual is not None else 0.0, 0.0, taxas)  # sem Selo
-    renda_equilibrio = _renda_equilibrio(imovel, p, liquido_hoje, taxas)
-    sem_equilibrio = (
-        "Renda de equilíbrio não encontrada entre 0 € e "
-        f"{_euros(MULTIPLO_RENDA_EQUILIBRIO * p.renda_mensal)} €/mês"
-    )
+    renda_equilibrio, sem_equilibrio = _renda_equilibrio(imovel, p, liquido_hoje, taxas)
     nao_aplicavel = {"valor_liquido": ARRENDAR_SEM_VALOR_LIQUIDO}
     if tir is None:
         nao_aplicavel["tir"] = SEM_TIR
@@ -314,7 +320,7 @@ def analisar(imovel: Imovel, est: Estimativa, p: Pressupostos, parametros: dict[
     else:
         dscr = None
         nao_aplicavel["dscr"] = SEM_CREDITO
-    if renda_equilibrio is None:
+    if sem_equilibrio is not None:
         nao_aplicavel["renda_equilibrio"] = sem_equilibrio
     arrendar = Estrategia(
         nome="arrendar",
@@ -345,7 +351,7 @@ def analisar(imovel: Imovel, est: Estimativa, p: Pressupostos, parametros: dict[
         avisos.append(AVISO_MAIS_VALIA_TAXA)
     if ano_tipico.irs is None:
         avisos.append(AVISO_IRS_RENDAS_TAXA if p.regime_irs == "englobamento" else AVISO_IRS_RENDAS)
-    if renda_equilibrio is None:
+    if sem_equilibrio is not None:
         avisos.append(sem_equilibrio)
 
     return Resultado(

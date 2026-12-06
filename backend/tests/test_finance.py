@@ -337,9 +337,19 @@ def test_renda_equilibrio_sem_solucao_e_none():
     # 20 % ao ano durante 15 anos: arrendar ganha mesmo com renda 0, o VAL nunca cruza 0
     r = analise(valorizacao_anual=0.2, horizonte_anos=15)
     assert r.renda_equilibrio_mensal is None
-    motivo = "Renda de equilíbrio não encontrada entre 0 € e 6 552 €/mês"
+    motivo = "Sem renda de equilíbrio: arrendar tem VAL positivo mesmo com 0 €/mês de renda"
     assert motivo in r.avisos
     assert r.arrendar.nao_aplicavel["renda_equilibrio"] == motivo
+
+
+def test_renda_equilibrio_sem_solucao_com_val_sempre_negativo():
+    # manutenção absurda: nem com 5 × a renda (5 × 1 310,32 = 6 551,6 €/mês) o VAL chega a 0
+    r = analise(manutencao_anual=10_000_000.0)
+    assert r.renda_equilibrio_mensal is None
+    motivo = "Sem renda de equilíbrio: nem com 6 552 €/mês o VAL de arrendar chega a 0"
+    assert motivo in r.avisos
+    assert r.arrendar.nao_aplicavel["renda_equilibrio"] == motivo
+    assert not any("VAL positivo" in a for a in r.avisos)
 
 
 def test_irr_sem_mudanca_de_sinal_e_none_sem_excecao():

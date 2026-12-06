@@ -103,7 +103,10 @@ Fluxos `F0 … FN`, um por ano, em euros:
 
 ### Renda de equilíbrio
 
-A renda mensal com VAL = 0, com tudo o resto igual: o Selo e o IRS acompanham a renda; o `F0` não muda. Procura-se por bissecção entre 0 e `5 × R` até \|VAL\| < 1 € (no máximo 200 iterações). Se o VAL tiver o mesmo sinal nos dois extremos, não há solução no intervalo: `None`, e o motivo «Renda de equilíbrio não encontrada entre 0 € e <5 × R> €/mês» (o valor em euros, sem casas decimais) vai para os avisos e para `nao_aplicavel["renda_equilibrio"]` do arrendamento.
+A renda mensal com VAL = 0, com tudo o resto igual: o Selo e o IRS acompanham a renda; o `F0` não muda. Procura-se por bissecção entre 0 e `5 × R` até \|VAL\| < 1 € (no máximo 200 iterações). Se o VAL tiver o mesmo sinal nos dois extremos, não há solução no intervalo: `None`, e o motivo vai para os avisos e para `nao_aplicavel["renda_equilibrio"]` do arrendamento. Como o VAL cresce com a renda, o motivo diz para que lado falhou:
+
+- VAL > 0 já com renda 0: «Sem renda de equilíbrio: arrendar tem VAL positivo mesmo com 0 €/mês de renda»;
+- VAL < 0 mesmo com `5 × R`: «Sem renda de equilíbrio: nem com <5 × R> €/mês o VAL de arrendar chega a 0» (o valor em euros, sem casas decimais, com espaço nos milhares; ex.: 6 551,6 → «6 552»).
 
 ### Cenários
 
@@ -122,7 +125,7 @@ Só os que se aplicam, por esta ordem:
 - sem VPT: «IMI não incluído: indique o VPT»;
 - sem valor ou sem data de aquisição: «Mais-valias sem estimativa de IRS: indique o valor e a data de compra»; com os dois mas sem taxa marginal: «Mais-valias sem estimativa de IRS: indique a sua taxa marginal de IRS» (RF-08);
 - IRS das rendas não estimado: «IRS sobre rendas não estimado: escolha o regime»; com o regime `englobamento` mas sem taxa marginal: «IRS sobre rendas não estimado: indique a sua taxa marginal de IRS»;
-- renda de equilíbrio sem solução: «Renda de equilíbrio não encontrada entre 0 € e <5 × R> €/mês».
+- renda de equilíbrio sem solução: «Sem renda de equilíbrio: arrendar tem VAL positivo mesmo com 0 €/mês de renda» ou «Sem renda de equilíbrio: nem com <5 × R> €/mês o VAL de arrendar chega a 0».
 
 ### Simplificações do motor financeiro
 
