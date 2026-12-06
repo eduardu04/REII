@@ -10,6 +10,7 @@ from uuid import UUID
 
 from postgrest.exceptions import APIError
 
+from app.fontes.bpstat import SERIE_BPSTAT, URL_BPSTAT
 from app.repo import Repo, SaldoInsuficiente
 from app.schemas import (
     CUSTO_ANALISE,
@@ -24,11 +25,6 @@ from app.schemas import (
     Resultado,
 )
 
-SERIE_BPSTAT = "12904069"
-URL_BPSTAT = (
-    "https://bpstat.bportugal.pt/data/v1/domains/186/datasets/"
-    "a4ba0b28e9b7c20d9a971bb61bd96c49/?lang=PT&series_ids=12904069"
-)
 INDICADORES = ("venda_mediana_eur_m2", "renda_mediana_eur_m2")
 
 

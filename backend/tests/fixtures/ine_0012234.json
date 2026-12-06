@@ -1,0 +1,169 @@
+[
+ {
+  "IndicadorCod": "0012234",
+  "IndicadorDsg": "Valor mediano das vendas de alojamentos familiares nos últim…",
+  "MetaInfUrl": "https://www.ine.pt/bddXplorer/htdocs/minfo.jsp?var_cd=0012234&lingua=PT",
+  "DataExtracao": "2026-12-06T09:35:40.851Z",
+  "DataUltimoAtualizacao": "2026-10-23",
+  "UltimoPref": "2.º Trimestre de 2026",
+  "Dados": {
+   "4.º Trimestre de 2025": [
+    {
+     "geocod": "1A0110702",
+     "geodsg": "Bucelas",
+     "dim_3": "H1",
+     "dim_3_t": "Total",
+     "ind_string": "1 702",
+     "valor": "1702"
+    },
+    {
+     "geocod": "1A0110702",
+     "geodsg": "Bucelas",
+     "dim_3": "H12",
+     "dim_3_t": "Existentes",
+     "ind_string": "1 705",
+     "valor": "1705"
+    },
+    {
+     "geocod": "11A1312",
+     "geodsg": "Porto",
+     "dim_3": "H12",
+     "dim_3_t": "Existentes",
+     "ind_string": "3 120",
+     "valor": "3120"
+    },
+    {
+     "geocod": "11A1312",
+     "geodsg": "Porto",
+     "dim_3": "H1",
+     "dim_3_t": "Total",
+     "ind_string": "3 347",
+     "valor": "3347"
+    },
+    {
+     "geocod": "11A1312",
+     "geodsg": "Porto",
+     "dim_3": "H11",
+     "dim_3_t": "Novos",
+     "ind_string": "3 796",
+     "valor": "3796"
+    },
+    {
+     "geocod": "1A0110608",
+     "geodsg": "Benfica",
+     "dim_3": "H1",
+     "dim_3_t": "Total",
+     "ind_string": "4 392",
+     "valor": "4392"
+    },
+    {
+     "geocod": "1A0110608",
+     "geodsg": "Benfica",
+     "dim_3": "H12",
+     "dim_3_t": "Existentes",
+     "ind_string": "4 393",
+     "valor": "4393"
+    },
+    {
+     "geocod": "1A0110602",
+     "geodsg": "Alcântara",
+     "dim_3": "H12",
+     "dim_3_t": "Existentes",
+     "ind_string": "4 565",
+     "valor": "4565"
+    },
+    {
+     "geocod": "1A0110602",
+     "geodsg": "Alcântara",
+     "dim_3": "H1",
+     "dim_3_t": "Total",
+     "ind_string": "4 658",
+     "valor": "4658"
+    },
+    {
+     "geocod": "1A01106",
+     "geodsg": "Lisboa",
+     "dim_3": "H12",
+     "dim_3_t": "Existentes",
+     "ind_string": "4 725",
+     "valor": "4725"
+    },
+    {
+     "geocod": "1A0110601",
+     "geodsg": "Ajuda",
+     "dim_3": "H1",
+     "dim_3_t": "Total",
+     "ind_string": "4 874",
+     "valor": "4874"
+    },
+    {
+     "geocod": "1A01106",
+     "geodsg": "Lisboa",
+     "dim_3": "H1",
+     "dim_3_t": "Total",
+     "ind_string": "4 875",
+     "valor": "4875"
+    },
+    {
+     "geocod": "1A0110601",
+     "geodsg": "Ajuda",
+     "dim_3": "H12",
+     "dim_3_t": "Existentes",
+     "ind_string": "4 898",
+     "valor": "4898"
+    },
+    {
+     "geocod": "1A01106",
+     "geodsg": "Lisboa",
+     "dim_3": "H11",
+     "dim_3_t": "Novos",
+     "ind_string": "5 890",
+     "valor": "5890"
+    },
+    {
+     "geocod": "1A0110601",
+     "geodsg": "Ajuda",
+     "dim_3": "H11",
+     "dim_3_t": "Novos",
+     "sinal_conv": "-",
+     "sinal_conv_desc": "Dado nulo ou não aplicável",
+     "ind_string": "-"
+    },
+    {
+     "geocod": "1A0110602",
+     "geodsg": "Alcântara",
+     "dim_3": "H11",
+     "dim_3_t": "Novos",
+     "sinal_conv": "-",
+     "sinal_conv_desc": "Dado nulo ou não aplicável",
+     "ind_string": "-"
+    },
+    {
+     "geocod": "1A0110608",
+     "geodsg": "Benfica",
+     "dim_3": "H11",
+     "dim_3_t": "Novos",
+     "sinal_conv": "-",
+     "sinal_conv_desc": "Dado nulo ou não aplicável",
+     "ind_string": "-"
+    },
+    {
+     "geocod": "1A0110702",
+     "geodsg": "Bucelas",
+     "dim_3": "H11",
+     "dim_3_t": "Novos",
+     "sinal_conv": "-",
+     "sinal_conv_desc": "Dado nulo ou não aplicável",
+     "ind_string": "-"
+    }
+   ]
+  },
+  "Sucesso": {
+   "Verdadeiro": [
+    {
+     "Msg": "OK"
+    }
+   ]
+  }
+ }
+]

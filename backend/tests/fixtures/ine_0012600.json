@@ -1,0 +1,57 @@
+[
+ {
+  "IndicadorCod": "0012600",
+  "IndicadorDsg": "Valor mediano das rendas de novos contratos de arrendamento …",
+  "MetaInfUrl": "https://www.ine.pt/bddXplorer/htdocs/minfo.jsp?var_cd=0012600&lingua=PT",
+  "DataExtracao": "2026-12-06T09:35:16.879Z",
+  "DataUltimoAtualizacao": "2025-06-27",
+  "UltimoPref": "2024",
+  "Dados": {
+   "2024": [
+    {
+     "geocod": "1A0110702",
+     "geodsg": "Bucelas",
+     "ind_string": "6,89",
+     "valor": "6.89"
+    },
+    {
+     "geocod": "11A1312",
+     "geodsg": "Porto",
+     "ind_string": "12,58",
+     "valor": "12.58"
+    },
+    {
+     "geocod": "1A0110608",
+     "geodsg": "Benfica",
+     "ind_string": "14,89",
+     "valor": "14.89"
+    },
+    {
+     "geocod": "1A0110602",
+     "geodsg": "Alcântara",
+     "ind_string": "15,27",
+     "valor": "15.27"
+    },
+    {
+     "geocod": "1A01106",
+     "geodsg": "Lisboa",
+     "ind_string": "15,93",
+     "valor": "15.93"
+    },
+    {
+     "geocod": "1A0110601",
+     "geodsg": "Ajuda",
+     "ind_string": "17,06",
+     "valor": "17.06"
+    }
+   ]
+  },
+  "Sucesso": {
+   "Verdadeiro": [
+    {
+     "Msg": "OK"
+    }
+   ]
+  }
+ }
+]
