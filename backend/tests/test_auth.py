@@ -3,6 +3,7 @@
 A chave RSA é gerada aqui e o cliente JWKS é o do PyJWT com as chaves dadas: nenhum teste usa a rede.
 """
 
+import json
 import time
 
 import jwt
@@ -213,3 +214,44 @@ def test_jwks_indisponivel_503(clerk, chave, http, monkeypatch):
     assert r.json() == {"detail": "Autenticação indisponível"}
     # um token mal formado continua a ser 401: nem chega a pedir as chaves
     assert recusado(bearer("isto-nao-e-um-jwt")).status_code == 401
+
+
+class JWKSQueFalha(jwt.PyJWKClient):
+    def __init__(self, erro: Exception) -> None:
+        super().__init__(JWKS_URL)
+        self._erro = erro
+
+    def fetch_data(self) -> dict:
+        raise self._erro
+
+
+@pytest.mark.parametrize(
+    "erro",
+    [
+        json.JSONDecodeError("Expecting value", "<html>", 0),  # corpo que não é JSON
+        jwt.PyJWKClientError("The JWKS endpoint did not return a JSON object"),
+        jwt.PyJWKSetError("The JWK Set did not contain any keys"),
+    ],
+)
+def test_jwks_invalido_503(clerk, chave, http, monkeypatch, erro):
+    monkeypatch.setattr(auth, "cliente_jwks", lambda url: JWKSQueFalha(erro))
+    r = http.get("/api/imoveis", headers={"Authorization": bearer(token(chave))})
+    assert r.status_code == 503
+    assert r.json() == {"detail": "Autenticação indisponível"}
+    assert recusado(bearer("isto-nao-e-um-jwt")).status_code == 401
+
+
+def test_cliente_jwks_envia_user_agent():
+    auth.cliente_jwks.cache_clear()
+    try:
+        assert auth.cliente_jwks(JWKS_URL).headers == {"User-Agent": "reii-api"}
+    finally:
+        auth.cliente_jwks.cache_clear()
+
+
+def test_azp_diferente_regista_os_dois_valores(clerk, chave, caplog):
+    with caplog.at_level("WARNING", logger="app.auth"):
+        recusado(bearer(token(chave, azp="https://site-alheio.teste")))
+    texto = " ".join(r.getMessage() for r in caplog.records)
+    assert "https://site-alheio.teste" in texto and APP_URL in texto
+    assert "user_abc" not in texto
