@@ -22,7 +22,7 @@ Implementada em `backend/app/estimate.py`, sem arredondamentos (RF02, RF03, NF05
 | menos de 5, com série do INE | último valor da série do INE (ordenada pelo período) | sim | n.º de válidos | «INE, indicador 0012234» ou «INE, indicador 0012600», o período desse valor, `https://www.ine.pt/xurl/indx/<código>/PT` |
 | menos de 5, sem série do INE | sem valor (`None`) | sim | n.º de válidos | «Sem dados», vazio, vazio |
 
-- **Valorização anual** (só na série de venda do INE): o último ponto e o ponto de **5 anos antes, procurado pelo rótulo do período** (2026T2 → 2021T2), não pela posição na série. `valorização = (último / esse) ^ (1/5) − 1`. Se esse ponto não existir, não há valorização (`None`).
+- **Valorização anual** (só na série de venda do INE): o último ponto e o ponto de **5 anos antes, procurado pelo rótulo do período** (2026T2 → 2021T2), não pela posição na série. `valorização = (último / esse) ^ (1/5) − 1`. Se esse ponto não existir, ou algum dos dois valores for ≤ 0, não há valorização (`None`).
 - `serie_venda` é a série de venda do INE, ordenada pelo período.
 
 ### Valor do imóvel (`estimar_imovel`)
@@ -91,7 +91,7 @@ Fluxos `F0 … FN`, um por ano, em euros:
 | Indicador | Fórmula | No Excel |
 |---|---|---|
 | VAL (RF04) | `Σ Ft / (1 + d) ^ t`, t = 0 … N | `= F0 + NPV(d; F1:FN)` (o `NPV` do Excel desconta logo o 1.º valor) |
-| TIR (RF05) | a taxa com VAL = 0, por bissecção entre −99 % e 100 % (termina quando \|VAL\| < 1e-7). Se o VAL não mudar de sinal nesse intervalo, não há TIR (`None`, motivo «Sem TIR: o VAL não muda de sinal entre −99 % e 100 %») | `= IRR(F0:FN)` |
+| TIR (RF05) | a taxa com VAL = 0, por bissecção entre −99 % e 100 % (termina quando \|VAL\| < 1e-7; ao fim de 200 iterações devolve o ponto médio). Se o VAL não mudar de sinal nesse intervalo, não há TIR (`None`, motivo «Sem TIR: o VAL não muda de sinal entre −99 % e 100 %») | `= IRR(F0:FN)` |
 | Cash-on-Cash (RF06) | `F1 / valor_liquido de vender` (o F1 já desconta o Selo) | `= F1 / valor líquido` |
 | DSCR (RF07) | `(R × 12 × o − M − 12 × C − IMI) / (prestação mensal × 12)`: um ano típico, sem Selo nem IRS. Sem prestação (ou com 0), não se aplica: «Sem crédito à habitação indicado» | a mesma aritmética |
 
@@ -103,7 +103,7 @@ Fluxos `F0 … FN`, um por ano, em euros:
 
 ### Renda de equilíbrio
 
-A renda mensal com VAL = 0, com tudo o resto igual: o Selo e o IRS acompanham a renda; o `F0` não muda. Procura-se por bissecção entre 0 e `5 × R` até \|VAL\| < 1 € (no máximo 200 iterações). Se o VAL tiver o mesmo sinal nos dois extremos, não há solução no intervalo: `None`, e o motivo vai para os avisos e para `nao_aplicavel["renda_equilibrio"]` do arrendamento. Como o VAL cresce com a renda, o motivo diz para que lado falhou:
+A renda mensal com VAL = 0, com tudo o resto igual: o Selo e o IRS acompanham a renda; o `F0` não muda. Procura-se por bissecção entre 0 e `5 × R` até \|VAL\| < 1 €. Se um dos extremos (0 ou `5 × R`) já estiver dentro dessa tolerância, devolve-se logo; ao fim de 200 iterações devolve-se o ponto médio. Se o VAL tiver o mesmo sinal nos dois extremos, não há solução no intervalo: `None`, e o motivo vai para os avisos e para `nao_aplicavel["renda_equilibrio"]` do arrendamento. Como o VAL cresce com a renda, o motivo diz para que lado falhou:
 
 - VAL > 0 já com renda 0: «Sem renda de equilíbrio: arrendar tem VAL positivo mesmo com 0 €/mês de renda»;
 - VAL < 0 mesmo com `5 × R`: «Sem renda de equilíbrio: nem com <5 × R> €/mês o VAL de arrendar chega a 0» (o valor em euros, sem casas decimais, com espaço nos milhares; ex.: 6 551,6 → «6 552»).
@@ -132,8 +132,11 @@ Só os que se aplicam, por esta ordem:
 - A renda não é indexada: é igual em todos os anos.
 - A prestação do crédito só entra no DSCR: não entra nos fluxos, e o capital em dívida não se desconta à venda.
 - A taxa de desconto é a taxa de juro do crédito à habitação (BPstat), nominal; não há inflação à parte.
+- O IRS das rendas e o da mais-valia contam no próprio ano em que se calculam (não há acerto na declaração do ano seguinte).
 - O IRS de cada ano calcula-se à parte: a base nunca é negativa e o excesso de despesas de um ano não passa para o seguinte.
 - A estimativa de mercado não entra nas contas da análise: os valores vêm dos pressupostos, que o utilizador pode mudar (RF09).
+
+A folha `docs/folha-referencia-indicadores.xlsx` reproduz estas regras só com fórmulas do Excel (5 casos) e serve de referência independente: o motor tem de ficar a menos de 1 % do VAL, da TIR, do Cash-on-Cash e do DSCR dela (`backend/tests/test_referencia.py`).
 
 ## Regras fiscais (REII-34)
 
