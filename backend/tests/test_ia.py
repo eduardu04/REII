@@ -19,8 +19,13 @@ from test_api import criar_imovel, dar_creditos, pedir_analise, pressupostos
 class ClienteFalso:
     """Imita `anthropic.Anthropic`: regista o pedido e devolve texto ou lança o erro dado."""
 
-    def __init__(self, texto: str | None = "Explicação de teste.", erro: Exception | None = None):
-        self.texto, self.erro, self.pedidos = texto, erro, []
+    def __init__(
+        self,
+        texto: str | None = "Explicação de teste.",
+        erro: Exception | None = None,
+        stop_reason: str = "end_turn",
+    ):
+        self.texto, self.erro, self.stop_reason, self.pedidos = texto, erro, stop_reason, []
         self.messages = SimpleNamespace(create=self._create)
 
     def _create(self, **kwargs):
@@ -28,7 +33,7 @@ class ClienteFalso:
         if self.erro:
             raise self.erro
         bloco = [] if self.texto is None else [SimpleNamespace(type="text", text=self.texto)]
-        return SimpleNamespace(content=bloco)
+        return SimpleNamespace(content=bloco, stop_reason=self.stop_reason, stop_details=None)
 
 
 def _pedido() -> httpx.Request:
@@ -85,6 +90,8 @@ def test_explicar_envia_so_o_resultado_do_motor(cliente, repo):
     (pedido,) = falso.pedidos
     assert pedido["model"] == "claude-sonnet-5-5"
     assert pedido["max_tokens"] == 700
+    assert pedido["thinking"] == {"type": "between_tools"}
+    assert pedido["output_config"] == {"effort": "low"}
     assert pedido["system"] == ia.PROMPT_SISTEMA
     (mensagem,) = pedido["messages"]
     assert mensagem["role"] == "user"
@@ -191,3 +198,13 @@ def test_cliente_ia_sem_chave_e_none_e_com_chave_tem_timeout_15(monkeypatch):
     monkeypatch.setattr(deps, "get_settings", lambda: SimpleNamespace(anthropic_api_key=chave_falsa))
     c = deps.cliente_ia()
     assert c.timeout == 15.0 and c.max_retries == 0
+
+
+@pytest.mark.parametrize("motivo", ["refusal", "max_tokens"])
+def test_recusa_ou_corte_com_texto_devolve_none(cliente, repo, motivo):
+    _analise_gravada(cliente, repo, None)
+    a = _analise_modelo(cliente, repo)
+    falso = ClienteFalso("Texto parcial.", stop_reason=motivo)
+    assert ia.explicar(a.resultado, a.pressupostos, a.estimativa, falso) is None
+    assert ia.responder("E o IMI?", a, falso) is None
+    assert len(falso.pedidos) == 2

@@ -1,7 +1,7 @@
 """Agente Explicação (RF10, NF02, NF10): explica em linguagem simples os números do motor.
 
 Nunca calcula nem recomenda. Qualquer falha (erro, timeout, resposta sem texto, sem chave)
-devolve `None`: a análise segue com os números e `explicacao = None`. Ao fornecedor vai só o
+devolve `None` (também uma recusa ou um corte por `max_tokens`): a análise segue com os números e `explicacao = None`. Ao fornecedor vai só o
 que o motor produziu: nunca o utilizador, nem ids de imóvel, de análise ou de zona (R25).
 """
 
@@ -41,6 +41,14 @@ def _dados(
 
 
 def _texto(resposta) -> str | None:
+    motivo = getattr(resposta, "stop_reason", None)
+    if motivo == "refusal":
+        categoria = getattr(getattr(resposta, "stop_details", None), "category", None)
+        log.warning("Explicação recusada (categoria: %s)", categoria)
+        return None
+    if motivo == "max_tokens":
+        log.warning("Explicação cortada (max_tokens)")
+        return None
     partes = [b.text for b in resposta.content if getattr(b, "type", None) == "text" and b.text]
     texto = "".join(partes).strip()
     return texto or None
@@ -50,6 +58,8 @@ def _pedir(cliente, conteudo: str) -> str | None:
     resposta = cliente.messages.create(
         model=MODELO,
         max_tokens=MAX_TOKENS,
+        thinking={"type": "between_tools"},
+        output_config={"effort": "low"},
         system=PROMPT_SISTEMA,
         messages=[{"role": "user", "content": conteudo}],
     )
