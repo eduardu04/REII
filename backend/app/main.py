@@ -1,16 +1,26 @@
 """API do REII (FastAPI). As rotas pedem a sessão do Clerk, menos `/api/zonas*` e `/health`."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.erros import erro_de_validacao
-from app.routers import analises, contributos, imoveis, perfil, zonas
+from app.routers import analises, contributos, creditos, imoveis, perfil, zonas
 
 ORIGEM_POR_OMISSAO = "http://localhost:3000"
 
-app = FastAPI(title="REII API", version="0.1.0")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    creditos.verificar_stripe(get_settings())  # R24: só chaves de teste
+    yield
+
+
+app = FastAPI(title="REII API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -20,7 +30,7 @@ app.add_middleware(
 )
 app.add_exception_handler(RequestValidationError, erro_de_validacao)
 
-for modulo in (zonas, contributos, imoveis, analises, perfil):
+for modulo in (zonas, contributos, imoveis, analises, perfil, creditos):
     app.include_router(modulo.router, prefix="/api")
 
 
