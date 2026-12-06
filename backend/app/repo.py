@@ -17,6 +17,15 @@ class Repo(Protocol):
     def obter_zona(self, id: UUID) -> dict | None: ...
     def indicadores(self, zona_id: UUID) -> dict[str, list[Ponto]]: ...
 
+    # Escrita de dados de referência (scripts de importação)
+    def guardar_zona(self, codigo_ine: str, nome: str, concelho: str, piloto: bool) -> UUID: ...
+    def guardar_indicadores(
+        self, zona_id: UUID, indicador: str, pontos: list[Ponto], fonte_url: str
+    ) -> None: ...
+    def guardar_parametro(
+        self, ano: int, parametro: str, valor: float, unidade: str, fonte_url: str
+    ) -> None: ...
+
     # BPstat e parâmetros fiscais
     def ultima_taxa(self) -> Ponto | None: ...
     def guardar_taxa(self, p: Ponto) -> None: ...
@@ -56,8 +65,8 @@ class MemoryRepo(Repo):
         parametros: dict[int, dict[str, float]] | None = None,
     ) -> None:
         self._zonas = list(zonas or [])
-        self._indicadores = dict(indicadores or {})
-        self._parametros = dict(parametros or {})
+        self._indicadores = {z: {k: list(v) for k, v in i.items()} for z, i in (indicadores or {}).items()}
+        self._parametros = {ano: dict(p) for ano, p in (parametros or {}).items()}
         self._taxa: Ponto | None = None
         self._imoveis: dict[str, list[Imovel]] = {}
         self._contributos: list[tuple[ContributoIn, UUID]] = []
@@ -74,9 +83,39 @@ class MemoryRepo(Repo):
         return next((z for z in self._zonas if z["id"] == id), None)
 
     def indicadores(self, zona_id: UUID) -> dict[str, list[Ponto]]:
-        return self._indicadores.get(
-            zona_id, {"venda_mediana_eur_m2": [], "renda_mediana_eur_m2": []}
-        )
+        guardados = self._indicadores.get(zona_id, {})
+        resultado: dict[str, list[Ponto]] = {"venda_mediana_eur_m2": [], "renda_mediana_eur_m2": []}
+        for indicador, pontos in guardados.items():
+            resultado[indicador] = sorted(pontos, key=lambda p: p.periodo)
+        return resultado
+
+    # Escrita de dados de referência
+    def guardar_zona(self, codigo_ine: str, nome: str, concelho: str, piloto: bool) -> UUID:
+        existente = next((z for z in self._zonas if z.get("codigo_ine") == codigo_ine), None)
+        if existente is not None:
+            existente.update(nome=nome, concelho=concelho, piloto=piloto)
+            return existente["id"]
+        nova = {
+            "id": uuid4(),
+            "nome": nome,
+            "concelho": concelho,
+            "codigo_ine": codigo_ine,
+            "piloto": piloto,
+        }
+        self._zonas.append(nova)
+        return nova["id"]
+
+    def guardar_indicadores(
+        self, zona_id: UUID, indicador: str, pontos: list[Ponto], fonte_url: str
+    ) -> None:
+        por_periodo = {p.periodo: p for p in self._indicadores.setdefault(zona_id, {}).get(indicador, [])}
+        por_periodo.update({p.periodo: p for p in pontos})
+        self._indicadores[zona_id][indicador] = list(por_periodo.values())
+
+    def guardar_parametro(
+        self, ano: int, parametro: str, valor: float, unidade: str, fonte_url: str
+    ) -> None:
+        self._parametros.setdefault(ano, {})[parametro] = float(valor)
 
     # BPstat e parâmetros fiscais
     def ultima_taxa(self) -> Ponto | None:
