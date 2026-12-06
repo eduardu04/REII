@@ -444,3 +444,27 @@ def test_perfil_ida_e_volta(cliente, repo):
 def test_health_e_rota_antiga_removida(cliente):
     assert cliente.get("/health").json() == {"status": "ok"}
     assert cliente.post("/api/analysis", json={}).status_code == 404
+
+
+def test_perfil_texto_com_mais_de_200_caracteres_422(cliente):
+    assert cliente.put("/api/perfil", json={"situacao": "x" * 200, "prioridade": None}).status_code == 200
+    assert cliente.put("/api/perfil", json={"situacao": "x" * 201, "prioridade": None}).status_code == 422
+    assert cliente.put("/api/perfil", json={"situacao": None, "prioridade": "x" * 201}).status_code == 422
+
+
+def test_falha_a_gravar_depois_do_debito_regista_para_devolver_creditos(cliente, repo, monkeypatch, caplog):
+    dar_creditos(repo, CUSTO_ANALISE)
+    imovel = criar_imovel(cliente)
+    p = pressupostos(cliente, imovel["id"])
+
+    def falha(uid, analise):
+        raise ConnectionError("BD em baixo")
+
+    monkeypatch.setattr(repo, "criar_analise", falha)
+    with caplog.at_level("ERROR", logger="app.routers.analises"):
+        with pytest.raises(ConnectionError):
+            pedir_analise(cliente, imovel["id"], p)
+    [registo] = [r for r in caplog.records if r.levelname == "ERROR"]
+    texto = registo.getMessage()
+    assert UTILIZADOR in texto and str(CUSTO_ANALISE) in texto and "ConnectionError" in texto
+    assert "BD em baixo" not in texto

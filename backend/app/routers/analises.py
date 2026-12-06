@@ -1,5 +1,6 @@
 """Análises completas (gastam créditos), a consulta e a simulação (grátis)."""
 
+import logging
 import threading
 from datetime import date, datetime, timezone
 from typing import Annotated
@@ -22,6 +23,8 @@ from app.servicos import (
     imovel_ou_404,
     parametros,
 )
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(tags=["análises"])
 
@@ -102,7 +105,17 @@ def criar_analise(
         explicacao=explicacao,
         criado_em=datetime.now(timezone.utc),
     )
-    return repo.criar_analise(uid, analise)
+    try:
+        return repo.criar_analise(uid, analise)
+    except Exception as erro:
+        # o débito já foi feito: fica o rasto para devolver os créditos à mão
+        log.error(
+            "Análise não gravada depois do débito: utilizador %s, %s créditos debitados, erro %s",
+            uid,
+            CUSTO_ANALISE,
+            type(erro).__name__,
+        )
+        raise
 
 
 @router.get("/analises")

@@ -75,3 +75,12 @@ def test_pressupostos_origem_limitada():
         Pressupostos(**base, origem={f"c{i}": "x" for i in range(21)})
     with pytest.raises(ValidationError, match="200"):
         Pressupostos(**base, origem={"c": "x" * 201})
+
+
+def test_pressupostos_tetos_de_valor():
+    base = dict(manutencao_anual=500, taxa_desconto=0.04, valorizacao_anual=0.02)
+    Pressupostos(valor_venda=100_000_000, renda_mensal=1_000_000, **base)
+    with pytest.raises(ValidationError):
+        Pressupostos(valor_venda=100_000_001, renda_mensal=1200, **base)
+    with pytest.raises(ValidationError):
+        Pressupostos(valor_venda=300000, renda_mensal=1_000_001, **base)

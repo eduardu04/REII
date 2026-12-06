@@ -67,9 +67,9 @@ class ContributoIn(BaseModel):
 
 
 class Pressupostos(BaseModel):
-    valor_venda: float = Field(gt=0)
+    valor_venda: float = Field(gt=0, le=100_000_000)
     horizonte_anos: Literal[3, 5, 10, 15] = 5
-    renda_mensal: float = Field(gt=0)
+    renda_mensal: float = Field(gt=0, le=1_000_000)
     ocupacao: float = Field(default=0.94, ge=0.5, le=1)
     manutencao_anual: float = Field(ge=0)
     condominio_mensal: float = Field(default=0, ge=0)
@@ -195,8 +195,8 @@ class Creditos(BaseModel):
 
 
 class Perfil(BaseModel):
-    situacao: str | None = None
-    prioridade: str | None = None
+    situacao: str | None = Field(default=None, max_length=200)
+    prioridade: str | None = Field(default=None, max_length=200)
 
 
 PACOTES: list[Pacote] = [
