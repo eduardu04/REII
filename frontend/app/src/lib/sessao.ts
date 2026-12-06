@@ -10,12 +10,14 @@ export const MODO_EXEMPLO = process.env.NODE_ENV === "development" && process.en
  * Caminho seguro para voltar (depois de entrar, ou de Créditos para a análise): só rotas do próprio app.
  * Resolve-se como o navegador resolveria (que ignora tabs e mudanças de linha: «/\t/evil.com» é «//evil.com»)
  * e só se aceita se ficar na mesma origem.
+ * Também se recusa o que, depois de resolvido, comece por «//» (ex.: «/.//evil.com»).
  */
 export function rotaSegura(voltar: string | null | undefined): string {
   if (!voltar) return "/";
   try {
     const u = new URL(voltar, "http://x");
-    return u.origin === "http://x" ? u.pathname + u.search + u.hash : "/";
+    const rota = u.pathname + u.search + u.hash;
+    return u.origin === "http://x" && !rota.startsWith("//") ? rota : "/";
   } catch {
     return "/";
   }
