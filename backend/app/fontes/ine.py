@@ -12,7 +12,7 @@ INDICADOR_RENDA = "renda_mediana_eur_m2"
 CODIGO_INE = {INDICADOR_VENDA: "0012234", INDICADOR_RENDA: "0012600"}
 
 PREFIXO_LISBOA = "1A01106"  # freguesias de Lisboa: geocod de 9 caracteres com este prefixo
-ANOS_VENDA = 5
+PRIMEIRO_ANO_VENDA = 2019  # a série começa no 4.º T 2019; antes o INE responde `Sucesso.Falso`
 ANOS_RENDA = range(2020, 2025)  # a renda (0012600) só tem dados até 2024
 
 
@@ -41,10 +41,11 @@ def dim1_renda(ano: int) -> str:
 
 
 def periodos_venda(hoje: date) -> list[str]:
-    """`Dim1` dos trimestres dos últimos 5 anos, até ao trimestre de `hoje`.
-    O INE responde com erro aos que ainda não existem; `ler_ine` devolve [] nesses casos."""
+    """`Dim1` de todos os trimestres desde `PRIMEIRO_ANO_VENDA` até ao trimestre de `hoje`
+    (a valorização a 5 anos precisa do ponto de há 5 anos). O INE responde com erro aos
+    que não existem (antes de 2019T4 ou ainda por publicar); `ler_ine` devolve [] nesses casos."""
     fim = hoje.year * 4 + (hoje.month - 1) // 3
-    return [dim1_venda(n // 4, n % 4 + 1) for n in range(fim - ANOS_VENDA * 4 + 1, fim + 1)]
+    return [dim1_venda(n // 4, n % 4 + 1) for n in range(PRIMEIRO_ANO_VENDA * 4, fim + 1)]
 
 
 def periodos_renda() -> list[str]:

@@ -7,7 +7,9 @@ import httpx
 import pytest
 
 from app.fontes.bpstat import URL_BPSTAT, ler_bpstat, taxa_atual
-from app.fontes.ine import LinhaINE, ler_ine, periodo_ordenavel, url_xurl
+from datetime import date
+
+from app.fontes.ine import LinhaINE, ler_ine, periodo_ordenavel, periodos_venda, url_xurl
 from app.repo import MemoryRepo
 from app.schemas import Ponto
 from scripts import importar_bpstat, importar_ine
@@ -86,6 +88,16 @@ def test_ine_ignora_valores_nao_numericos_e_respostas_sem_dados():
     assert [(l.freguesia, l.valor, l.periodo) for l in linhas] == [("Carnide", 4690.0, "2026T2")]
     # período pedido que o INE ainda não tem: resposta de erro, sem «Dados»
     assert ler_ine([{"Sucesso": {"Falso": [{"Cod": "4"}]}}], "venda_mediana_eur_m2") == []
+
+
+def test_periodos_venda_desde_2019_ate_ao_trimestre_de_hoje():
+    periodos = periodos_venda(date(2026, 12, 6))
+    assert periodos[0] == "S5A20191"
+    assert periodos[-1] == "S5A20264"
+    assert len(periodos) == 32  # 8 anos x 4 trimestres, sem repetidos
+    assert len(set(periodos)) == 32
+    assert "S5A20212" in periodos  # o ponto de há 5 anos de 2026T2 (valorização anual)
+    assert periodos_venda(date(2026, 5, 1))[-1] == "S5A20262"
 
 
 def test_periodo_ordenavel():
