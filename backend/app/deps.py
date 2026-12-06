@@ -28,3 +28,13 @@ def get_repo() -> Repo:
 def obter_bpstat() -> Callable[..., httpx.Response]:
     """A função que faz o pedido à BPstat (R22): os testes substituem-na para não usar a rede."""
     return httpx.get
+
+
+def cliente_ia():
+    """O cliente da Anthropic (15 s, sem repetições: RF10/NF02) ou `None` sem chave; os testes substituem-no."""
+    chave = get_settings().anthropic_api_key
+    if not chave:
+        return None
+    import anthropic
+
+    return anthropic.Anthropic(api_key=chave, timeout=15.0, max_retries=0)

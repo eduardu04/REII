@@ -1,14 +1,16 @@
 """Análises completas (gastam créditos), a consulta e a simulação (grátis)."""
 
 from datetime import datetime, timezone
+from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 
 from app.auth import utilizador_atual
-from app.deps import get_repo
+from app.deps import cliente_ia, get_repo
 from app.finance import analisar
+from app.ia import explicar, responder
 from app.repo import Repo, SaldoInsuficiente
 from app.schemas import CUSTO_ANALISE, Analise, Pressupostos, Resultado
 from app.servicos import (
@@ -32,6 +34,14 @@ class PedidoSimulacao(BaseModel):
     pressupostos: Pressupostos
 
 
+class PedidoPergunta(BaseModel):
+    pergunta: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class RespostaPergunta(BaseModel):
+    resposta: str | None
+
+
 def _analise_ou_404(repo: Repo, uid: str, analise_id: UUID) -> Analise:
     analise = repo.obter_analise(uid, analise_id)
     if analise is None:
@@ -41,7 +51,10 @@ def _analise_ou_404(repo: Repo, uid: str, analise_id: UUID) -> Analise:
 
 @router.post("/analises", status_code=201)
 def criar_analise(
-    pedido: PedidoAnalise, uid: str = Depends(utilizador_atual), repo: Repo = Depends(get_repo)
+    pedido: PedidoAnalise,
+    uid: str = Depends(utilizador_atual),
+    repo: Repo = Depends(get_repo),
+    ia=Depends(cliente_ia),
 ) -> Analise:
     """R18: imóvel (404) → estimativa (409, sem debitar) → contas → débito (402) → explicação → gravar.
 
@@ -56,8 +69,8 @@ def criar_analise(
         repo.debitar(uid, CUSTO_ANALISE)
     except SaldoInsuficiente:
         raise HTTPException(402, CREDITOS_INSUFICIENTES) from None
-    # Tarefa 9: a explicação por IA entra aqui (depois do débito, antes de gravar)
-    explicacao: str | None = None
+    # `explicar` engole qualquer falha (NF10): depois do débito nada pode impedir a gravação
+    explicacao = explicar(resultado, pedido.pressupostos, est, ia)
     analise = Analise(
         id=uuid4(),
         imovel_id=imovel.id,
@@ -95,3 +108,16 @@ def simular(
     analise = _analise_ou_404(repo, uid, analise_id)
     imovel = imovel_ou_404(repo, uid, analise.imovel_id)
     return analisar(imovel, analise.estimativa, pedido.pressupostos, parametros(repo))
+
+
+@router.post("/analises/{analise_id}/perguntas")
+def perguntar(
+    analise_id: UUID,
+    pedido: PedidoPergunta,
+    uid: str = Depends(utilizador_atual),
+    repo: Repo = Depends(get_repo),
+    ia=Depends(cliente_ia),
+) -> RespostaPergunta:
+    """Responde a uma pergunta sobre a análise (RF10). Não debita; `resposta = None` se a IA falhar."""
+    analise = _analise_ou_404(repo, uid, analise_id)
+    return RespostaPergunta(resposta=responder(pedido.pergunta, analise, ia))

@@ -73,18 +73,29 @@ def bpstat_em_baixo(url: str, **_kwargs) -> httpx.Response:
     raise httpx.ConnectError("BPstat indisponível (os testes não usam a rede)")
 
 
+class IaQueFalha:
+    """Cliente da IA que lança sempre: nenhum teste chega à rede, mesmo com um `.env` com chave."""
+
+    def __init__(self):
+        self.messages = self
+
+    def create(self, **_kwargs):
+        raise RuntimeError("os testes não usam a rede da IA")
+
+
 @pytest.fixture
 def cliente(repo: MemoryRepo):
     """A API com sessão de `UTILIZADOR`, o `repo` da fixture e a BPstat em baixo (sem rede)."""
     from fastapi.testclient import TestClient
 
     from app.auth import utilizador_atual
-    from app.deps import get_repo, obter_bpstat
+    from app.deps import cliente_ia, get_repo, obter_bpstat
     from app.main import app
 
     app.dependency_overrides[utilizador_atual] = lambda: UTILIZADOR
     app.dependency_overrides[get_repo] = lambda: repo
     app.dependency_overrides[obter_bpstat] = lambda: bpstat_em_baixo
+    app.dependency_overrides[cliente_ia] = lambda: IaQueFalha()
     try:
         yield TestClient(app)
     finally:

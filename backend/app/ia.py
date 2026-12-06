@@ -1,0 +1,87 @@
+"""Agente Explicação (RF10, NF02, NF10): explica em linguagem simples os números do motor.
+
+Nunca calcula nem recomenda. Qualquer falha (erro, timeout, resposta sem texto, sem chave)
+devolve `None`: a análise segue com os números e `explicacao = None`. Ao fornecedor vai só o
+que o motor produziu: nunca o utilizador, nem ids de imóvel, de análise ou de zona (R25).
+"""
+
+import json
+import logging
+
+from app.schemas import Analise, Estimativa, Pressupostos, Resultado
+
+log = logging.getLogger(__name__)
+
+MODELO = "claude-sonnet-5-5"
+MAX_TOKENS = 700
+
+PROMPT_SISTEMA = (
+    "És o agente Explicação do REII. Explicas, em português de Portugal e em linguagem simples, "
+    "os resultados que o motor de cálculo te dá. Não calculas números novos, não arredondas de "
+    "outra forma e não recomendas vender nem arrendar: a decisão é do proprietário. Citas os "
+    "pressupostos e as fontes que vêm nos dados. Se faltar um dado (IMI, mais-valias, IRS), dizes "
+    "que não foi incluído e porquê. Terminas com: "
+    '"Informativo; não é aconselhamento financeiro, jurídico ou fiscal."'
+)
+
+
+def _dados(
+    resultado: Resultado, pressupostos: Pressupostos, estimativa: Estimativa, explicacao: str | None = None
+) -> dict:
+    est = estimativa.model_dump(mode="json")
+    est.pop("zona_id", None)
+    dados = {
+        "resultado": resultado.model_dump(mode="json"),
+        "pressupostos": pressupostos.model_dump(mode="json"),
+        "estimativa": est,
+    }
+    if explicacao:
+        dados["explicacao_ja_dada"] = explicacao
+    return dados
+
+
+def _texto(resposta) -> str | None:
+    partes = [b.text for b in resposta.content if getattr(b, "type", None) == "text" and b.text]
+    texto = "".join(partes).strip()
+    return texto or None
+
+
+def _pedir(cliente, conteudo: str) -> str | None:
+    resposta = cliente.messages.create(
+        model=MODELO,
+        max_tokens=MAX_TOKENS,
+        system=PROMPT_SISTEMA,
+        messages=[{"role": "user", "content": conteudo}],
+    )
+    return _texto(resposta)
+
+
+def explicar(
+    resultado: Resultado, pressupostos: Pressupostos, estimativa: Estimativa, cliente=None
+) -> str | None:
+    """A explicação dos números do motor, ou `None` se não houver cliente ou a IA falhar."""
+    if cliente is None:
+        return None
+    try:
+        return _pedir(cliente, json.dumps(_dados(resultado, pressupostos, estimativa), ensure_ascii=False))
+    except Exception as erro:  # nunca pode falhar a análise: regista só o tipo, não o conteúdo
+        log.warning("Explicação indisponível: %s", type(erro).__name__)
+        return None
+
+
+def responder(pergunta: str, analise: Analise, cliente=None) -> str | None:
+    """A resposta a uma pergunta do proprietário sobre a análise, ou `None`."""
+    if cliente is None:
+        return None
+    try:
+        dados = _dados(analise.resultado, analise.pressupostos, analise.estimativa, analise.explicacao)
+        conteudo = (
+            "Dados da análise (JSON):\n"
+            + json.dumps(dados, ensure_ascii=False)
+            + "\n\nPergunta do proprietário:\n"
+            + pergunta
+        )
+        return _pedir(cliente, conteudo)
+    except Exception as erro:
+        log.warning("Resposta indisponível: %s", type(erro).__name__)
+        return None

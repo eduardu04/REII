@@ -1,0 +1,193 @@
+"""Agente Explicação (Tarefa 9): sempre com um cliente falso, nunca a rede."""
+
+import json
+from types import SimpleNamespace
+
+import anthropic
+import httpx
+import pytest
+
+from app import ia
+from app.auth import utilizador_atual
+from app.deps import cliente_ia
+from app.main import app
+from app.schemas import CUSTO_ANALISE, Analise
+from conftest import UTILIZADOR
+from test_api import criar_imovel, dar_creditos, pedir_analise, pressupostos
+
+
+class ClienteFalso:
+    """Imita `anthropic.Anthropic`: regista o pedido e devolve texto ou lança o erro dado."""
+
+    def __init__(self, texto: str | None = "Explicação de teste.", erro: Exception | None = None):
+        self.texto, self.erro, self.pedidos = texto, erro, []
+        self.messages = SimpleNamespace(create=self._create)
+
+    def _create(self, **kwargs):
+        self.pedidos.append(kwargs)
+        if self.erro:
+            raise self.erro
+        bloco = [] if self.texto is None else [SimpleNamespace(type="text", text=self.texto)]
+        return SimpleNamespace(content=bloco)
+
+
+def _pedido() -> httpx.Request:
+    return httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+
+
+def _analise_gravada(cliente, repo, ia_falsa) -> dict:
+    app.dependency_overrides[cliente_ia] = lambda: ia_falsa
+    dar_creditos(repo, CUSTO_ANALISE)
+    imovel = criar_imovel(cliente)
+    r = pedir_analise(cliente, imovel["id"], pressupostos(cliente, imovel["id"]))
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def _analise_modelo(cliente, repo) -> Analise:
+    return repo.listar_analises(UTILIZADOR)[0]
+
+
+def test_explicar_timeout_devolve_none(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    a = _analise_modelo(cliente, repo)
+    falso = ClienteFalso(erro=anthropic.APITimeoutError(request=_pedido()))
+    assert ia.explicar(a.resultado, a.pressupostos, a.estimativa, falso) is None
+    assert len(falso.pedidos) == 1 and analise["explicacao"] is None
+
+
+def test_explicar_erro_api_devolve_none(cliente, repo):
+    _analise_gravada(cliente, repo, None)
+    a = _analise_modelo(cliente, repo)
+    resp = httpx.Response(500, request=_pedido())
+    for erro in (
+        anthropic.InternalServerError("falhou", response=resp, body=None),
+        anthropic.APIConnectionError(request=_pedido()),
+        RuntimeError("qualquer coisa"),
+    ):
+        assert ia.explicar(a.resultado, a.pressupostos, a.estimativa, ClienteFalso(erro=erro)) is None
+    # resposta sem texto
+    assert ia.explicar(a.resultado, a.pressupostos, a.estimativa, ClienteFalso(texto=None)) is None
+
+
+def test_explicar_sem_cliente_devolve_none(cliente, repo):
+    _analise_gravada(cliente, repo, None)
+    a = _analise_modelo(cliente, repo)
+    assert ia.explicar(a.resultado, a.pressupostos, a.estimativa, None) is None
+    assert ia.responder("E o IMI?", a, None) is None
+
+
+def test_explicar_envia_so_o_resultado_do_motor(cliente, repo):
+    analise = _analise_gravada(cliente, repo, ClienteFalso())
+    a = _analise_modelo(cliente, repo)
+    falso = ClienteFalso("Texto da explicação.")
+    assert ia.explicar(a.resultado, a.pressupostos, a.estimativa, falso) == "Texto da explicação."
+    (pedido,) = falso.pedidos
+    assert pedido["model"] == "claude-sonnet-5-5"
+    assert pedido["max_tokens"] == 700
+    assert pedido["system"] == ia.PROMPT_SISTEMA
+    (mensagem,) = pedido["messages"]
+    assert mensagem["role"] == "user"
+    corpo = mensagem["content"]
+    dados = json.loads(corpo)
+    assert dados["resultado"] == a.resultado.model_dump(mode="json")
+    assert dados["pressupostos"] == a.pressupostos.model_dump(mode="json")
+    assert "zona_id" not in dados["estimativa"]
+    assert str(a.resultado.vender.valor_liquido) in corpo
+    for proibido in (UTILIZADOR, analise["id"], analise["imovel_id"], str(a.estimativa.zona_id)):
+        assert proibido not in corpo
+
+
+def test_responder_envia_pergunta_e_analise_sem_ids(cliente, repo):
+    analise = _analise_gravada(cliente, repo, ClienteFalso("Texto da explicação."))
+    a = _analise_modelo(cliente, repo)
+    falso = ClienteFalso("Porque a renda é baixa.")
+    assert ia.responder("Porque é que o VAL é negativo?", a, falso) == "Porque a renda é baixa."
+    (pedido,) = falso.pedidos
+    corpo = pedido["messages"][0]["content"]
+    assert "Porque é que o VAL é negativo?" in corpo
+    assert "Texto da explicação." in corpo  # a explicação já dada vai como contexto
+    assert str(a.resultado.vender.valor_liquido) in corpo
+    for proibido in (UTILIZADOR, analise["id"], analise["imovel_id"], str(a.estimativa.zona_id)):
+        assert proibido not in corpo
+
+
+def test_analise_com_ia_em_baixo_devolve_numeros_e_explicacao_none(cliente, repo):
+    """NF10: sem IA, a análise vem com os números e `explicacao = None`; o débito mantém-se."""
+    ia_em_baixo = ClienteFalso(erro=anthropic.APITimeoutError(request=_pedido()))
+    analise = _analise_gravada(cliente, repo, ia_em_baixo)
+    assert len(ia_em_baixo.pedidos) == 1
+    assert analise["explicacao"] is None
+    assert analise["resultado"]["vender"]["valor_liquido"] > 0
+    assert repo.saldo(UTILIZADOR) == 0
+    assert len(repo.listar_analises(UTILIZADOR)) == 1
+
+
+def test_analise_sem_chave_nao_chama_a_ia(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)  # cliente_ia() devolve None sem ANTHROPIC_API_KEY
+    assert analise["explicacao"] is None
+
+
+def test_analise_guarda_a_explicacao_quando_a_ia_responde(cliente, repo):
+    analise = _analise_gravada(cliente, repo, ClienteFalso("Vender rende X."))
+    assert analise["explicacao"] == "Vender rende X."
+    assert cliente.get(f"/api/analises/{analise['id']}").json()["explicacao"] == "Vender rende X."
+
+
+def test_pergunta_responde_e_nao_debita(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    app.dependency_overrides[cliente_ia] = lambda: ClienteFalso("Resposta.")
+    r = cliente.post(f"/api/analises/{analise['id']}/perguntas", json={"pergunta": "  E o IMI? "})
+    assert r.status_code == 200
+    assert r.json() == {"resposta": "Resposta."}
+    assert repo.saldo(UTILIZADOR) == 0
+
+
+def test_pergunta_com_ia_em_baixo_devolve_resposta_none(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    app.dependency_overrides[cliente_ia] = lambda: ClienteFalso(erro=RuntimeError("em baixo"))
+    r = cliente.post(f"/api/analises/{analise['id']}/perguntas", json={"pergunta": "E o IMI?"})
+    assert r.status_code == 200
+    assert r.json() == {"resposta": None}
+
+
+@pytest.mark.parametrize("pergunta", ["", "   ", "x" * 501])
+def test_pergunta_invalida_422(cliente, repo, pergunta):
+    analise = _analise_gravada(cliente, repo, None)
+    r = cliente.post(f"/api/analises/{analise['id']}/perguntas", json={"pergunta": pergunta})
+    assert r.status_code == 422
+
+
+def test_pergunta_vazia_422(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    assert cliente.post(f"/api/analises/{analise['id']}/perguntas", json={"pergunta": ""}).status_code == 422
+
+
+def test_pergunta_mais_de_500_422(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    r = cliente.post(f"/api/analises/{analise['id']}/perguntas", json={"pergunta": "x" * 501})
+    assert r.status_code == 422
+    ok = cliente.post(f"/api/analises/{analise['id']}/perguntas", json={"pergunta": "x" * 500})
+    assert ok.status_code == 200
+
+
+def test_pergunta_de_outro_utilizador_404(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    falso = ClienteFalso("Não devia chamar.")
+    app.dependency_overrides[cliente_ia] = lambda: falso
+    app.dependency_overrides[utilizador_atual] = lambda: "outro_utilizador"
+    r = cliente.post(f"/api/analises/{analise['id']}/perguntas", json={"pergunta": "E o IMI?"})
+    assert r.status_code == 404
+    assert r.json() == {"detail": "Análise não encontrada"}
+    assert falso.pedidos == []
+
+
+def test_cliente_ia_sem_chave_e_none_e_com_chave_tem_timeout_15(monkeypatch):
+    from app import deps
+
+    monkeypatch.setattr(deps, "get_settings", lambda: SimpleNamespace(anthropic_api_key=None))
+    assert deps.cliente_ia() is None
+    chave_falsa = "chave-falsa-" + "x" * 8
+    monkeypatch.setattr(deps, "get_settings", lambda: SimpleNamespace(anthropic_api_key=chave_falsa))
+    c = deps.cliente_ia()
+    assert c.timeout == 15.0 and c.max_retries == 0

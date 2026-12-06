@@ -6,4 +6,5 @@ python-dotenv==1.*
 supabase==2.*
 PyJWT[crypto]==2.*
 stripe==17.*
+anthropic==2.*
 pytest==8.*

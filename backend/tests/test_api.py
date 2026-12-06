@@ -246,7 +246,7 @@ def test_analise_debita_19(cliente, repo):
     assert analise["imovel_id"] == imovel["id"]
     assert analise["pressupostos"] == p  # guarda os pressupostos enviados
     assert analise["estimativa"]["venda"]["mediana"] == pytest.approx(VENDA_A[-1].valor * AREA)
-    assert analise["explicacao"] is None  # a IA entra na Tarefa 9
+    assert analise["explicacao"] is None  # IA falsa que lança (conftest): NF10
     assert analise["resultado"]["vender"]["valor_liquido"] > 0
 
     assert cliente.get(f"/api/analises/{analise['id']}").json() == analise
