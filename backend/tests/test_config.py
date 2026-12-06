@@ -52,3 +52,12 @@ def test_env_do_backend_nao_substitui_o_ambiente(limpo, monkeypatch, tmp_path):
     monkeypatch.setenv("APP_URL", "https://do-ambiente.teste")
     assert get_settings().app_url == "https://do-ambiente.teste"
     assert os.environ[VARIAVEL] == "do_ficheiro"
+
+
+def test_origem_cors_e_a_do_frontend_ou_a_app_url():
+    from types import SimpleNamespace
+
+    from app.main import origem_permitida
+
+    assert origem_permitida(SimpleNamespace(frontend_origin="https://a.teste", app_url="https://b.teste")) == "https://a.teste"
+    assert origem_permitida(SimpleNamespace(frontend_origin=None, app_url="https://b.teste")) == "https://b.teste"

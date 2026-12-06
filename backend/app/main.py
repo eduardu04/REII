@@ -10,8 +10,11 @@ from app.config import get_settings
 from app.erros import erro_de_validacao
 from app.routers import analises, contributos, creditos, imoveis, perfil, zonas
 
-ORIGEM_POR_OMISSAO = "http://localhost:3000"
 
+
+def origem_permitida(settings) -> str:
+    """R46: a origem do frontend (CORS) é `FRONTEND_ORIGIN`, ou `APP_URL` (que já tem a de desenvolvimento)."""
+    return settings.frontend_origin or settings.app_url
 
 
 @asynccontextmanager
@@ -24,7 +27,7 @@ app = FastAPI(title="REII API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[get_settings().frontend_origin or ORIGEM_POR_OMISSAO],
+    allow_origins=[origem_permitida(get_settings())],
     allow_methods=["*"],
     allow_headers=["*"],
 )
