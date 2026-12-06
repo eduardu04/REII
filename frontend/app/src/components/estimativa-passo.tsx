@@ -13,6 +13,7 @@ import { SemDadosDeMercado } from "@/components/sem-dados";
 import { CreditosInsuficientes, ErroApi } from "@/lib/api";
 import { formatarEuros, formatarEurosCentimos, formatarEurosM2, formatarEurosMes, formatarPercentagem } from "@/lib/formato";
 import { usePressupostosGuardados } from "@/lib/pressupostos-guardados";
+import { useSaldo } from "@/lib/saldo";
 import { CUSTO_ANALISE, type Analise, type Creditos, type Estimativa, type Imovel, type Intervalo, type Pressupostos } from "@/lib/tipos";
 import { useApi, useDados } from "@/lib/use-api";
 
@@ -67,6 +68,7 @@ export function EstimativaPasso() {
   const pathname = usePathname();
   const router = useRouter();
   const chamar = useApi();
+  const { recarregarSaldo } = useSaldo();
   const imovel = useDados<Imovel>(`/api/imoveis/${id}`);
   const estimativa = useDados<Estimativa>(`/api/imoveis/${id}/estimativa`);
   const guardados = usePressupostosGuardados(id); // undefined até ler o sessionStorage (depois de montar)
@@ -89,6 +91,7 @@ export function EstimativaPasso() {
       const [creditos, existentes] = await Promise.all([chamar<Creditos>("/api/creditos"), chamar<Analise[]>(`/api/analises?imovel_id=${id}`)]);
       antes = { saldo: creditos.saldo, ids: new Set(existentes.map((a) => a.id)) };
       const nova = await chamar<Analise>("/api/analises", { metodo: "POST", corpo: { imovel_id: id, pressupostos: p } });
+      recarregarSaldo(); // a barra lateral persiste: o débito de 19 créditos tem de aparecer
       router.push(`/analises/${nova.id}`);
     } catch (e) {
       if (e instanceof CreditosInsuficientes) {
@@ -102,6 +105,7 @@ export function EstimativaPasso() {
           const [creditos, agora] = await Promise.all([chamar<Creditos>("/api/creditos"), chamar<Analise[]>(`/api/analises?imovel_id=${id}`)]);
           const nova = agora.find((a) => !anterior.ids.has(a.id));
           if (nova) {
+            recarregarSaldo();
             router.push(`/analises/${nova.id}`);
             return;
           }

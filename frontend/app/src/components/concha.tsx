@@ -5,9 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import { AAcordarGlobal } from "@/lib/acordar";
+import { SaldoProvider, useSaldo } from "@/lib/saldo";
 import { MODO_EXEMPLO } from "@/lib/sessao";
-import type { Creditos } from "@/lib/tipos";
-import { useDados } from "@/lib/use-api";
 
 type Icone = "casa" | "mais" | "graficos" | "documento" | "contribuir" | "creditos" | "conta";
 
@@ -45,7 +44,7 @@ function textoSaldo(n: number) {
 
 function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
   const pathname = usePathname();
-  const { dados: creditos } = useDados<Creditos>("/api/creditos");
+  const { creditos } = useSaldo();
   return (
     <nav aria-label="Principal" className="flex flex-col gap-1">
       {ITENS.map((item) => {
@@ -91,6 +90,14 @@ function Logotipo() {
 
 /** A concha do app: barra lateral (em ecrãs pequenos, um menu), faixa de exemplo e aviso «a acordar». */
 export function Concha({ children }: { children: ReactNode }) {
+  return (
+    <SaldoProvider>
+      <ConchaVisivel>{children}</ConchaVisivel>
+    </SaldoProvider>
+  );
+}
+
+function ConchaVisivel({ children }: { children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
