@@ -1,8 +1,8 @@
 // Formatação pt-PT. Nenhuma página formata números ou datas à mão.
 
-const euros = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-const eurosCentimos = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", minimumFractionDigits: 2 });
-const numero = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 2 });
+const euros = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" });
+const eurosCentimos = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", minimumFractionDigits: 2, useGrouping: "always" });
+const numero = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 2, useGrouping: "always" });
 const percentagem = new Intl.NumberFormat("pt-PT", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const data = new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "short", year: "numeric" });
 const mesAno = new Intl.DateTimeFormat("pt-PT", { month: "2-digit", year: "numeric" });

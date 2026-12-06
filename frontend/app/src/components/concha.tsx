@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { AAcordarGlobal } from "@/lib/acordar";
 import { MODO_EXEMPLO } from "@/lib/sessao";
 import type { Creditos } from "@/lib/tipos";
@@ -113,7 +113,10 @@ export function Concha({ children }: { children: ReactNode }) {
         <div className="mb-8 hidden px-3 md:block">
           <Logotipo />
         </div>
-        <Navegacao aoNavegar={() => setAberto(false)} />
+        {/* usePathname() é dinâmico nas rotas com [id]: sem Suspense o build não pré-renderiza */}
+        <Suspense fallback={null}>
+          <Navegacao aoNavegar={() => setAberto(false)} />
+        </Suspense>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         {MODO_EXEMPLO ? (
