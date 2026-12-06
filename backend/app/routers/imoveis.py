@@ -10,7 +10,7 @@ from app.deps import get_repo, obter_bpstat
 from app.finance import pressupostos_por_omissao
 from app.fontes.bpstat import taxa_atual
 from app.repo import Repo
-from app.schemas import Estimativa, Imovel, ImovelIn, Pressupostos
+from app.schemas import ContributoIn, Estimativa, Imovel, ImovelIn, Pressupostos
 from app.servicos import (
     estimativa_imovel,
     exigir_dados_de_mercado,
@@ -29,7 +29,22 @@ def criar_imovel(
     dados: ImovelIn, uid: str = Depends(utilizador_atual), repo: Repo = Depends(get_repo)
 ) -> Imovel:
     zona_ou_404(repo, dados.zona_id)
-    return repo.criar_imovel(uid, dados)
+    imovel = repo.criar_imovel(uid, dados)
+    praticado = dados.valor_praticado
+    if praticado is not None:
+        # RF01A: também vira contributo, anónimo (R2, NF04): sem utilizador nem imóvel
+        repo.criar_contributo(
+            ContributoIn(
+                zona_id=dados.zona_id,
+                tipo=praticado.tipo,
+                valor=praticado.valor,
+                area_m2=dados.area_m2,
+                tipologia=dados.tipologia,
+                data_ref=praticado.data_ref,
+                origem="utilizador",
+            )
+        )
+    return imovel
 
 
 @router.get("/imoveis")
@@ -62,9 +77,9 @@ def obter_pressupostos(
     """Os pressupostos editáveis, com a origem de cada um. A BPstat consulta-se a cada pedido (RF09)."""
     imovel = imovel_ou_404(repo, uid, imovel_id)
     est = estimativa_imovel(repo, imovel)
-    exigir_dados_de_mercado(est)
+    exigir_dados_de_mercado(est, imovel.valor_praticado)
     taxa, da_copia = taxa_atual(repo, obter)
-    p = pressupostos_por_omissao(est, imovel.area_m2, taxa, parametros(repo))
+    p = pressupostos_por_omissao(est, imovel.area_m2, taxa, parametros(repo), imovel.valor_praticado)
     if da_copia:  # R17
         p.origem["taxa_desconto"] += ORIGEM_COPIA
     return p

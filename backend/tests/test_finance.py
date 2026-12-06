@@ -5,7 +5,16 @@ import pytest
 
 from app.finance import analisar, irr, npv, pressupostos_por_omissao
 from app.fiscal import PARAMETROS_2026
-from app.schemas import Estimativa, Fonte, Imovel, Intervalo, Ponto, Pressupostos, Resultado
+from app.schemas import (
+    Estimativa,
+    Fonte,
+    Imovel,
+    Intervalo,
+    Ponto,
+    Pressupostos,
+    Resultado,
+    ValorPraticado,
+)
 
 ZONA = UUID("00000000-0000-0000-0000-00000000000a")
 PARAMETROS = {k: p.valor for k, p in PARAMETROS_2026.items()}
@@ -115,6 +124,26 @@ def test_pressupostos_por_omissao_usam_estimativa_bpstat_e_f30():
         "horizonte_anos": "Valor por omissão do REII",
         "condominio_mensal": "Valor por omissão do REII",
     }
+
+
+def test_pressupostos_usam_a_renda_praticada_com_origem():
+    praticado = ValorPraticado(tipo="renda", valor=1800.0, data_ref=date(2026, 3, 15))
+    p = pressupostos_por_omissao(estimativa(renda=None), 88.0, None, PARAMETROS, praticado)
+    assert p.renda_mensal == 1800.0
+    assert p.origem["renda_mensal"] == "Indicado por si: renda praticada (03/2026)"
+    assert p.valor_venda == VENDA_T2.mediana  # o outro valor continua a vir da estimativa
+    assert p.origem["valor_venda"] == "INE, indicador 0012234, 2025T4"
+
+
+def test_pressupostos_usam_o_preco_praticado_com_origem():
+    praticado = ValorPraticado(tipo="venda", valor=420_000.0, data_ref=date(2026, 3, 15))
+    p = pressupostos_por_omissao(estimativa(venda=None), 88.0, None, PARAMETROS, praticado)
+    assert p.valor_venda == 420_000.0
+    assert p.origem["valor_venda"] == "Indicado por si: preço praticado (03/2026)"
+    assert p.renda_mensal == RENDA_T2.mediana
+    # o valor que o praticado não cobre continua a exigir estimativa (R52)
+    with pytest.raises(ValueError):
+        pressupostos_por_omissao(estimativa(renda=None), 88.0, None, PARAMETROS, praticado)
 
 
 def test_pressupostos_sem_bpstat_nem_valorizacao():

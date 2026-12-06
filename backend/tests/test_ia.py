@@ -107,7 +107,9 @@ def test_explicar_envia_so_o_resultado_do_motor(cliente, repo):
 
 
 def test_responder_envia_pergunta_e_analise_sem_ids(cliente, repo):
-    analise = _analise_gravada(cliente, repo, ClienteFalso("Texto da explicação."))
+    analise = _analise_gravada(cliente, repo, None)
+    app.dependency_overrides[cliente_ia] = lambda: ClienteFalso("Texto da explicação.")
+    assert _pedir_explicacao(cliente, analise["id"]).json() == {"explicacao": "Texto da explicação."}
     a = _analise_modelo(cliente, repo)
     falso = ClienteFalso("Porque a renda é baixa.")
     assert ia.responder("Porque é que o VAL é negativo?", a, falso) == "Porque a renda é baixa."
@@ -120,11 +122,11 @@ def test_responder_envia_pergunta_e_analise_sem_ids(cliente, repo):
         assert proibido not in corpo
 
 
-def test_analise_com_ia_em_baixo_devolve_numeros_e_explicacao_none(cliente, repo):
-    """NF10: sem IA, a análise vem com os números e `explicacao = None`; o débito mantém-se."""
-    ia_em_baixo = ClienteFalso(erro=anthropic.APITimeoutError(request=_pedido()))
-    analise = _analise_gravada(cliente, repo, ia_em_baixo)
-    assert len(ia_em_baixo.pedidos) == 1
+def test_criar_analise_nao_chama_a_ia(cliente, repo):
+    """NF01: o «Calcular» já não espera pela IA; a explicação pede-se à parte."""
+    falso = ClienteFalso("Não devia ser chamada.")
+    analise = _analise_gravada(cliente, repo, falso)
+    assert falso.pedidos == []
     assert analise["explicacao"] is None
     assert analise["resultado"]["vender"]["valor_liquido"] > 0
     assert repo.saldo(UTILIZADOR) == 0
@@ -136,10 +138,69 @@ def test_analise_sem_chave_nao_chama_a_ia(cliente, repo):
     assert analise["explicacao"] is None
 
 
-def test_analise_guarda_a_explicacao_quando_a_ia_responde(cliente, repo):
-    analise = _analise_gravada(cliente, repo, ClienteFalso("Vender rende X."))
-    assert analise["explicacao"] == "Vender rende X."
+def _pedir_explicacao(cliente, analise_id: str):
+    return cliente.post(f"/api/analises/{analise_id}/explicacao")
+
+
+def test_explicacao_gera_guarda_e_nao_repete(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    falso = ClienteFalso("Vender rende X.")
+    app.dependency_overrides[cliente_ia] = lambda: falso
+    r = _pedir_explicacao(cliente, analise["id"])
+    assert r.status_code == 200
+    assert r.json() == {"explicacao": "Vender rende X."}
     assert cliente.get(f"/api/analises/{analise['id']}").json()["explicacao"] == "Vender rende X."
+    r2 = _pedir_explicacao(cliente, analise["id"])
+    assert r2.json() == {"explicacao": "Vender rende X."}
+    assert len(falso.pedidos) == 1  # a 2.ª chamada não chama a IA
+
+
+def test_explicacao_com_ia_em_baixo_devolve_none_e_deixa_tentar_de_novo(cliente, repo):
+    """NF10: com a IA em baixo não se grava nada e o pedido pode repetir-se."""
+    analise = _analise_gravada(cliente, repo, None)
+    em_baixo = ClienteFalso(erro=anthropic.APITimeoutError(request=_pedido()))
+    app.dependency_overrides[cliente_ia] = lambda: em_baixo
+    r = _pedir_explicacao(cliente, analise["id"])
+    assert r.status_code == 200
+    assert r.json() == {"explicacao": None}
+    assert cliente.get(f"/api/analises/{analise['id']}").json()["explicacao"] is None
+    ok = ClienteFalso("Agora já deu.")
+    app.dependency_overrides[cliente_ia] = lambda: ok
+    assert _pedir_explicacao(cliente, analise["id"]).json() == {"explicacao": "Agora já deu."}
+    assert len(ok.pedidos) == 1
+
+
+def test_explicacao_nao_debita_creditos(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    dar_creditos(repo, 5)
+    app.dependency_overrides[cliente_ia] = lambda: ClienteFalso("Texto.")
+    _pedir_explicacao(cliente, analise["id"])
+    assert repo.saldo(UTILIZADOR) == 5
+
+
+def test_explicacao_de_analise_alheia_404(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    falso = ClienteFalso("Não devia chamar.")
+    app.dependency_overrides[cliente_ia] = lambda: falso
+    app.dependency_overrides[utilizador_atual] = lambda: "outro_utilizador"
+    r = _pedir_explicacao(cliente, analise["id"])
+    assert r.status_code == 404
+    assert r.json() == {"detail": "Análise não encontrada"}
+    assert falso.pedidos == []
+    assert _pedir_explicacao(cliente, str(uuid4())).status_code == 404
+
+
+def test_explicacao_conta_para_o_teto_diario_e_a_ja_guardada_nao(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    falso = ClienteFalso(None)  # sem texto: nunca guarda, cada pedido chama a IA
+    app.dependency_overrides[cliente_ia] = lambda: falso
+    url = f"/api/analises/{analise['id']}/explicacao"
+    for _ in range(20):
+        assert cliente.post(url).status_code == 200
+    r = cliente.post(url)
+    assert r.status_code == 429
+    assert r.json() == {"detail": "Limite de pedidos à IA de hoje atingido. Tente amanhã."}
+    assert len(falso.pedidos) == 20
 
 
 def test_pergunta_responde_e_nao_debita(cliente, repo):

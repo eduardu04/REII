@@ -48,6 +48,10 @@ alter table public.imoveis
   add column data_aquisicao     date,
   add column encargos_aquisicao numeric;   -- despesas da compra (€)
 
+-- RF01A: preço ou renda que o proprietário pratica ({tipo, valor, data_ref}); opcional.
+alter table public.imoveis
+  add column if not exists valor_praticado jsonb;
+
 alter table public.imoveis
   add constraint imoveis_estado_check check (estado in ('novo', 'bom', 'para_obras'));
 

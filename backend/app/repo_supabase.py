@@ -253,6 +253,15 @@ class SupabaseRepo(Repo):
         )
         return _analise_de_linha(res.data[0]) if res.data else None
 
+    def guardar_explicacao(self, uid: str, id: UUID, texto: str) -> None:
+        (
+            self._c.table("analises")
+            .update({"explicacao": texto})
+            .eq("utilizador_id", uid)
+            .eq("id", str(id))
+            .execute()
+        )
+
     # Créditos e pagamentos
     def _garantir_utilizador(self, uid: str) -> None:
         # on conflict do nothing: nunca repõe o saldo de um utilizador existente

@@ -20,6 +20,29 @@ MAX_ORIGEM_VALOR = 200
 # --- Entradas ---------------------------------------------------------------
 
 
+def _validar_data_ref(data_ref: date) -> None:
+    """Regra das datas de mercado (R42): nem no futuro nem com mais de 24 meses."""
+    if data_ref > date.today():
+        raise ValueError("data_ref não pode estar no futuro")
+    from app.estimate import inicio_validade  # import local: estimate importa este módulo
+
+    if data_ref < inicio_validade(date.today()):
+        raise ValueError("data_ref não pode ter mais de 24 meses")
+
+
+class ValorPraticado(BaseModel):
+    """RF01A: o preço ou a renda que o proprietário pratica de facto (também vira contributo anónimo)."""
+
+    tipo: TipoContributo  # venda: preço total; renda: renda mensal
+    valor: float = Field(gt=0)
+    data_ref: date
+
+    @model_validator(mode="after")
+    def _validar(self) -> "ValorPraticado":
+        _validar_data_ref(self.data_ref)
+        return self
+
+
 class ImovelIn(BaseModel):
     zona_id: UUID
     tipologia: Tipologia
@@ -30,6 +53,7 @@ class ImovelIn(BaseModel):
     valor_aquisicao: float | None = Field(default=None, gt=0)
     data_aquisicao: date | None = None
     encargos_aquisicao: float | None = Field(default=None, ge=0)
+    valor_praticado: ValorPraticado | None = None
 
     @model_validator(mode="after")
     def _data_aquisicao_nao_futura(self) -> "ImovelIn":
@@ -55,12 +79,7 @@ class ContributoIn(BaseModel):
 
     @model_validator(mode="after")
     def _validar(self) -> "ContributoIn":
-        if self.data_ref > date.today():
-            raise ValueError("data_ref não pode estar no futuro")
-        from app.estimate import inicio_validade  # import local: estimate importa este módulo
-
-        if self.data_ref < inicio_validade(date.today()):
-            raise ValueError("data_ref não pode ter mais de 24 meses")
+        _validar_data_ref(self.data_ref)
         if self.origem == "fonte_publica" and self.fonte_url is None:
             raise ValueError("fonte_url é obrigatório quando a origem é fonte_publica")
         return self

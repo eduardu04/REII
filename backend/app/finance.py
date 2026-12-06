@@ -24,6 +24,7 @@ from app.schemas import (
     Ponto,
     Pressupostos,
     Resultado,
+    ValorPraticado,
 )
 
 TAXA_DESCONTO_OMISSAO = 0.05
@@ -81,11 +82,33 @@ def _limitar(valor: float, limites: tuple[float, float]) -> float:
 
 
 def pressupostos_por_omissao(
-    est: Estimativa, area_m2: float, taxa: Ponto | None, parametros: dict[str, float]
+    est: Estimativa,
+    area_m2: float,
+    taxa: Ponto | None,
+    parametros: dict[str, float],
+    valor_praticado: ValorPraticado | None = None,
 ) -> Pressupostos:
-    """Os pressupostos editáveis, cada um com a sua origem (RF11). Exige estimativa de venda e de renda."""
-    if est.venda is None or est.renda is None:
+    """Os pressupostos editáveis, cada um com a sua origem (RF11).
+
+    Exige a estimativa de venda e de renda, menos a do valor que o `valor_praticado` já cobre (RF01A).
+    """
+    praticado_venda = valor_praticado if valor_praticado and valor_praticado.tipo == "venda" else None
+    praticado_renda = valor_praticado if valor_praticado and valor_praticado.tipo == "renda" else None
+    if (est.venda is None and praticado_venda is None) or (est.renda is None and praticado_renda is None):
         raise ValueError("Sem estimativa de venda ou de renda para esta freguesia")
+
+    if praticado_venda is not None:
+        valor_venda = praticado_venda.valor
+        origem_venda = f"Indicado por si: preço praticado ({praticado_venda.data_ref:%m/%Y})"
+    else:
+        valor_venda = est.venda.mediana
+        origem_venda = f"{est.fonte_venda.nome}, {est.fonte_venda.periodo}"
+    if praticado_renda is not None:
+        renda_mensal = praticado_renda.valor
+        origem_renda = f"Indicado por si: renda praticada ({praticado_renda.data_ref:%m/%Y})"
+    else:
+        renda_mensal = est.renda.mediana
+        origem_renda = f"{est.fonte_renda.nome}, {est.fonte_renda.periodo}"
 
     if taxa is not None:
         taxa_desconto = _limitar(taxa.valor / 100, LIMITES_TAXA_DESCONTO)
@@ -106,15 +129,15 @@ def pressupostos_por_omissao(
         origem_valorizacao = "0 % (série do INE incompleta)"
 
     return Pressupostos(
-        valor_venda=est.venda.mediana,
-        renda_mensal=est.renda.mediana,
+        valor_venda=valor_venda,
+        renda_mensal=renda_mensal,
         manutencao_anual=MANUTENCAO_EUR_M2_ANO * area_m2,
         custos_venda_pct=parametros["custos_venda_pct"],
         taxa_desconto=taxa_desconto,
         valorizacao_anual=valorizacao,
         origem={
-            "valor_venda": f"{est.fonte_venda.nome}, {est.fonte_venda.periodo}",
-            "renda_mensal": f"{est.fonte_renda.nome}, {est.fonte_renda.periodo}",
+            "valor_venda": origem_venda,
+            "renda_mensal": origem_renda,
             "taxa_desconto": origem_taxa,
             "manutencao_anual": "9 €/m² por ano (F30: 800 € para 88 m²)",
             "valorizacao_anual": origem_valorizacao,

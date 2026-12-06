@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from app.estimate import contributo_valido, estimar_imovel, estimar_zona, inicio_validade
 from app.fiscal import PARAMETROS_2026
 from app.repo import Repo
-from app.schemas import ContributoIn, Estimativa, EstimativaZona, Imovel, TipoContributo
+from app.schemas import ContributoIn, Estimativa, EstimativaZona, Imovel, TipoContributo, ValorPraticado
 
 ANO_PARAMETROS = 2026
 
@@ -67,7 +67,12 @@ def imovel_ou_404(repo: Repo, uid: str, imovel_id: UUID) -> Imovel:
     return imovel
 
 
-def exigir_dados_de_mercado(est: Estimativa) -> None:
-    """R14: sem estimativa de venda ou de renda não há pressupostos nem análise."""
-    if est.venda is None or est.renda is None:
+def exigir_dados_de_mercado(est: Estimativa, praticado: ValorPraticado | None = None) -> None:
+    """R14, R52: sem estimativa de venda ou de renda não há pressupostos nem análise.
+
+    O valor praticado dispensa a estimativa do tipo que cobre.
+    """
+    sem_venda = est.venda is None and (praticado is None or praticado.tipo != "venda")
+    sem_renda = est.renda is None and (praticado is None or praticado.tipo != "renda")
+    if sem_venda or sem_renda:
         raise HTTPException(409, SEM_DADOS_DE_MERCADO)

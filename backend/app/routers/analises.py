@@ -30,6 +30,7 @@ router = APIRouter(tags=["análises"])
 
 MAX_PERGUNTAS_POR_DIA = 20
 LIMITE_PERGUNTAS = "Limite de perguntas de hoje atingido. Tente amanhã."
+LIMITE_EXPLICACOES = "Limite de pedidos à IA de hoje atingido. Tente amanhã."
 _perguntas: dict[str, tuple[date, int]] = {}  # uid → (dia UTC, perguntas feitas); em memória, por processo
 _trinco = threading.Lock()
 
@@ -38,15 +39,15 @@ def reiniciar_limites() -> None:
     _perguntas.clear()
 
 
-def _contar_pergunta(uid: str) -> None:
-    """R47: teto diário de perguntas à IA por utilizador (UTC). Lança 429 ao passar."""
+def _contar_pergunta(uid: str, mensagem: str = LIMITE_PERGUNTAS) -> None:
+    """R47: teto diário de pedidos à IA por utilizador (UTC), partilhado por perguntas e explicações. 429 ao passar."""
     hoje = datetime.now(timezone.utc).date()
     with _trinco:
         dia, n = _perguntas.get(uid, (hoje, 0))
         if dia != hoje:
             n = 0
         if n >= MAX_PERGUNTAS_POR_DIA:
-            raise HTTPException(429, LIMITE_PERGUNTAS)
+            raise HTTPException(429, mensagem)
         _perguntas[uid] = (hoje, n + 1)
 
 
@@ -67,6 +68,10 @@ class RespostaPergunta(BaseModel):
     resposta: str | None
 
 
+class RespostaExplicacao(BaseModel):
+    explicacao: str | None
+
+
 def _analise_ou_404(repo: Repo, uid: str, analise_id: UUID) -> Analise:
     analise = repo.obter_analise(uid, analise_id)
     if analise is None:
@@ -79,30 +84,29 @@ def criar_analise(
     pedido: PedidoAnalise,
     uid: str = Depends(utilizador_atual),
     repo: Repo = Depends(get_repo),
-    ia=Depends(cliente_ia),
 ) -> Analise:
-    """R18: imóvel (404) → estimativa (409, sem debitar) → contas → débito (402) → explicação → gravar.
+    """R55: imóvel (404) → estimativa (409, sem debitar) → contas → débito (402) → gravar.
+
+    Não chama a IA (NF01): a explicação pede-se à parte, em `POST /analises/{id}/explicacao`.
 
     Cada pedido debita uma vez, num só passo atómico do repositório, que nunca deixa o saldo
     negativo. O duplo clique em «Calcular» evita-o o app, que desliga o botão (Review Focus 1).
     """
     imovel = imovel_ou_404(repo, uid, pedido.imovel_id)
     est = estimativa_imovel(repo, imovel)
-    exigir_dados_de_mercado(est)
+    exigir_dados_de_mercado(est, imovel.valor_praticado)
     resultado = analisar(imovel, est, pedido.pressupostos, parametros(repo))
     try:
         repo.debitar(uid, CUSTO_ANALISE)
     except SaldoInsuficiente:
         raise HTTPException(402, CREDITOS_INSUFICIENTES) from None
-    # `explicar` engole qualquer falha (NF10): depois do débito nada pode impedir a gravação
-    explicacao = explicar(resultado, pedido.pressupostos, est, ia)
     analise = Analise(
         id=uuid4(),
         imovel_id=imovel.id,
         pressupostos=pedido.pressupostos,
         estimativa=est,
         resultado=resultado,
-        explicacao=explicacao,
+        explicacao=None,
         criado_em=datetime.now(timezone.utc),
     )
     try:
@@ -157,3 +161,24 @@ def perguntar(
     analise = _analise_ou_404(repo, uid, analise_id)
     _contar_pergunta(uid)
     return RespostaPergunta(resposta=responder(pedido.pergunta, analise, ia))
+
+
+@router.post("/analises/{analise_id}/explicacao")
+def explicacao(
+    analise_id: UUID,
+    uid: str = Depends(utilizador_atual),
+    repo: Repo = Depends(get_repo),
+    ia=Depends(cliente_ia),
+) -> RespostaExplicacao:
+    """A explicação da análise (RF10, NF01): gera-se uma vez e guarda-se. Não debita.
+
+    Se a IA falhar devolve `None`, não guarda e deixa tentar de novo (NF10).
+    """
+    analise = _analise_ou_404(repo, uid, analise_id)
+    if analise.explicacao is not None:
+        return RespostaExplicacao(explicacao=analise.explicacao)
+    _contar_pergunta(uid, LIMITE_EXPLICACOES)
+    texto = explicar(analise.resultado, analise.pressupostos, analise.estimativa, ia)
+    if texto is not None:
+        repo.guardar_explicacao(uid, analise_id, texto)
+    return RespostaExplicacao(explicacao=texto)

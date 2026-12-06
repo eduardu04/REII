@@ -140,6 +140,58 @@ def test_criar_imovel_em_freguesia_inexistente_404(cliente):
     assert r.json() == {"detail": "Freguesia não encontrada"}
 
 
+def _valor_praticado(tipo="renda", valor=1500.0, dias=30) -> dict:
+    return {"tipo": tipo, "valor": valor, "data_ref": (HOJE - timedelta(days=dias)).isoformat()}
+
+
+def test_imovel_com_renda_praticada_cria_contributo_anonimo(cliente, repo):
+    praticado = _valor_praticado("renda", 1500.0)
+    imovel = criar_imovel(cliente, valor_praticado=praticado)
+    assert imovel["valor_praticado"] == praticado
+    [c] = repo.contributos(ZONA_A, "renda", HOJE - timedelta(days=800))
+    assert c.origem == "utilizador" and c.fonte_url is None
+    assert (c.valor, c.area_m2, c.tipologia) == (1500.0, AREA, "T2")
+    assert c.data_ref.isoformat() == praticado["data_ref"]
+    # anónimo (R2, NF04): o contributo não tem utilizador nem imóvel
+    assert set(ContributoIn.model_fields) & {"utilizador_id", "imovel_id"} == set()
+    assert UTILIZADOR not in c.model_dump_json() and imovel["id"] not in c.model_dump_json()
+    assert repo.contributos(ZONA_A, "venda", HOJE - timedelta(days=800)) == []
+
+
+def test_imovel_sem_valor_praticado_nao_cria_contributo(cliente, repo):
+    imovel = criar_imovel(cliente)
+    assert imovel["valor_praticado"] is None
+    assert repo.contributos(ZONA_A, "venda", date(2000, 1, 1)) == []
+    assert repo.contributos(ZONA_A, "renda", date(2000, 1, 1)) == []
+
+
+def test_pressupostos_do_imovel_usam_o_valor_praticado(cliente):
+    praticado = _valor_praticado("renda", 1500.0, dias=30)
+    imovel = criar_imovel(cliente, valor_praticado=praticado)
+    p = pressupostos(cliente, imovel["id"])
+    assert p["renda_mensal"] == 1500.0
+    mes = date.fromisoformat(praticado["data_ref"]).strftime("%m/%Y")
+    assert p["origem"]["renda_mensal"] == f"Indicado por si: renda praticada ({mes})"
+
+
+def test_valor_praticado_no_futuro_422(cliente, repo):
+    futuro = _valor_praticado() | {"data_ref": (HOJE + timedelta(days=1)).isoformat()}
+    r = cliente.post("/api/imoveis", json=dados_imovel(valor_praticado=futuro))
+    assert r.status_code == 422
+    assert repo.listar_imoveis(UTILIZADOR) == []
+
+
+def test_valor_praticado_com_mais_de_24_meses_422(cliente, repo):
+    antigo = _valor_praticado(dias=800)
+    r = cliente.post("/api/imoveis", json=dados_imovel(valor_praticado=antigo))
+    assert r.status_code == 422
+    assert repo.listar_imoveis(UTILIZADOR) == []
+    assert repo.contributos(ZONA_A, "renda", date(2000, 1, 1)) == []
+    # valor não positivo e tipo desconhecido também
+    for mau in (_valor_praticado(valor=0), _valor_praticado(tipo="outro")):
+        assert cliente.post("/api/imoveis", json=dados_imovel(valor_praticado=mau)).status_code == 422
+
+
 def test_imoveis_do_utilizador(cliente, repo):
     repo.criar_imovel("outro_utilizador", ImovelIn(zona_id=ZONA_B, tipologia="T1", area_m2=50, estado="novo"))
     criado = criar_imovel(cliente)

@@ -11,6 +11,12 @@ export const CUSTO_ANALISE = 19;
 
 // Entradas
 
+export interface ValorPraticado {
+  tipo: TipoContributo;
+  valor: number;
+  data_ref: string;
+}
+
 export interface ImovelIn {
   zona_id: string;
   tipologia: Tipologia;
@@ -21,6 +27,7 @@ export interface ImovelIn {
   valor_aquisicao?: number | null;
   data_aquisicao?: string | null;
   encargos_aquisicao?: number | null;
+  valor_praticado?: ValorPraticado | null;
 }
 
 export interface Imovel extends ImovelIn {
@@ -150,6 +157,10 @@ export interface Analise {
   resultado: Resultado;
   explicacao: string | null;
   criado_em: string;
+}
+
+export interface RespostaExplicacao {
+  explicacao: string | null;
 }
 
 export interface Pacote {

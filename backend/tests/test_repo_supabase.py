@@ -20,6 +20,7 @@ from app.schemas import (
     Ponto,
     Pressupostos,
     Resultado,
+    ValorPraticado,
 )
 
 ZONA = UUID("00000000-0000-0000-0000-00000000000a")
@@ -245,6 +246,41 @@ def test_criar_imovel_e_listar():
     assert linha["data_aquisicao"] == "2015-03-01"
     assert imovel.id == novo_id
     assert imovel.vpt == 150000 and imovel.data_aquisicao == date(2015, 3, 1)
+
+
+def test_criar_imovel_grava_e_le_o_valor_praticado():
+    cliente = FakeClient()
+    repo = SupabaseRepo(cliente)
+    praticado = ValorPraticado(tipo="renda", valor=1500, data_ref=date.today())
+    dados = ImovelIn(zona_id=ZONA, tipologia="T2", area_m2=80, estado="bom", valor_praticado=praticado)
+    cliente.respostas = [
+        [
+            {
+                **dados.model_dump(mode="json"),
+                "id": str(uuid4()),
+                "utilizador_id": "user_1",
+                "criado_em": "2026-12-06T10:00:00+00:00",
+            }
+        ]
+    ]
+    imovel = repo.criar_imovel("user_1", dados)
+    linha = cliente.consultas[0].chamada("insert")[0][0]
+    assert linha["valor_praticado"] == {"tipo": "renda", "valor": 1500.0, "data_ref": date.today().isoformat()}
+    assert imovel.valor_praticado == praticado
+
+
+def test_guardar_explicacao_filtra_por_id_e_utilizador():
+    cliente = FakeClient()
+    repo = SupabaseRepo(cliente)
+    id_ = uuid4()
+    repo.guardar_explicacao("user_1", id_, "Texto.")
+    q = cliente.consultas[0]
+    assert q.nome == "analises"
+    assert q.chamada("update")[0][0] == {"explicacao": "Texto."}
+    assert [(m, a) for m, a, _ in q.chamadas if m == "eq"] == [
+        ("eq", ("utilizador_id", "user_1")),
+        ("eq", ("id", str(id_))),
+    ]
 
 
 def test_contributos_filtra_por_zona_tipo_e_data():

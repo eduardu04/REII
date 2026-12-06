@@ -42,6 +42,7 @@ class Repo(Protocol):
     def criar_analise(self, uid: str, analise: Analise) -> Analise: ...
     def listar_analises(self, uid: str, imovel_id: UUID | None = None) -> list[Analise]: ...
     def obter_analise(self, uid: str, id: UUID) -> Analise | None: ...
+    def guardar_explicacao(self, uid: str, id: UUID, texto: str) -> None: ...
 
     # Créditos e pagamentos
     def saldo(self, uid: str) -> int: ...
@@ -163,6 +164,12 @@ class MemoryRepo(Repo):
 
     def obter_analise(self, uid: str, id: UUID) -> Analise | None:
         return next((a for a in self._analises.get(uid, []) if a.id == id), None)
+
+    def guardar_explicacao(self, uid: str, id: UUID, texto: str) -> None:
+        analises = self._analises.get(uid, [])
+        for i, a in enumerate(analises):
+            if a.id == id:
+                analises[i] = a.model_copy(update={"explicacao": texto})
 
     # Créditos e pagamentos
     def saldo(self, uid: str) -> int:
