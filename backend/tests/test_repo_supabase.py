@@ -373,3 +373,17 @@ def test_get_repo_sem_variaveis_da_bd_da_erro_claro(monkeypatch):
     finally:
         get_settings.cache_clear()
         get_repo.cache_clear()
+
+
+def test_contributos_salta_linha_invalida_e_avisa_so_o_id(caplog):
+    boa = {
+        "zona_id": str(ZONA), "tipo": "renda", "valor": 1200, "area_m2": 70, "tipologia": "T2",
+        "data_ref": date.today().isoformat(), "origem": "utilizador", "fonte_url": None,
+    }
+    estragada = boa | {"id": "linha-42", "origem": "fonte_publica", "fonte_url": None, "valor": 999}
+    cliente = FakeClient([[estragada, boa]])
+    with caplog.at_level("WARNING", logger="app.repo_supabase"):
+        res = SupabaseRepo(cliente).contributos(ZONA, "renda", date(2026, 1, 1))
+    assert len(res) == 1 and res[0].valor == 1200
+    [registo] = caplog.records
+    assert "linha-42" in registo.getMessage() and "999" not in registo.getMessage()

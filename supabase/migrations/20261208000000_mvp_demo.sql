@@ -20,8 +20,8 @@ create table public.utilizadores (
 create table public.pagamentos (
   sessao_stripe text primary key,
   utilizador_id text not null references public.utilizadores(id),
-  pacote        text,                                 -- 'uma' | 'familia' | 'investidor'
-  creditos      int,
+  pacote        text not null,                      -- 'uma' | 'familia' | 'investidor'
+  creditos      int not null,
   criado_em     timestamptz not null default now()
 );
 
@@ -34,7 +34,7 @@ alter table public.pagamentos   enable row level security;
 -- ---------------------------------------------------------------------------
 
 alter table public.imoveis rename column sessao_id to utilizador_id;
-alter index public.imoveis_sessao_id_idx rename to imoveis_utilizador_id_idx;
+alter index if exists public.imoveis_sessao_id_idx rename to imoveis_utilizador_id_idx;
 
 alter table public.imoveis
   drop column morada_aprox,
@@ -71,7 +71,7 @@ alter table public.contributos
 -- ---------------------------------------------------------------------------
 
 alter table public.analises rename column sessao_id to utilizador_id;
-alter index public.analises_sessao_id_idx rename to analises_utilizador_id_idx;
+alter index if exists public.analises_sessao_id_idx rename to analises_utilizador_id_idx;
 
 -- Em `analises.entradas` guarda-se {"pressupostos": …, "estimativa": …}.
 

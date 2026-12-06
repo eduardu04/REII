@@ -4,11 +4,13 @@ Só o backend o usa, com a chave secreta (ignora RLS). A atomicidade dos crédit
 vive nas funções SQL `debitar_creditos` e `creditar_pagamento` (ver a migração).
 """
 
+import logging
 from datetime import date
 from typing import Any
 from uuid import UUID
 
 from postgrest.exceptions import APIError
+from pydantic import ValidationError
 
 from app.fontes.bpstat import SERIE_BPSTAT, URL_BPSTAT
 from app.repo import Repo, SaldoInsuficiente
@@ -24,6 +26,8 @@ from app.schemas import (
     Pressupostos,
     Resultado,
 )
+
+log = logging.getLogger(__name__)
 
 INDICADORES = ("venda_mediana_eur_m2", "renda_mediana_eur_m2")
 
@@ -213,13 +217,19 @@ class SupabaseRepo(Repo):
     def contributos(self, zona_id: UUID, tipo: str, desde: date) -> list[ContributoIn]:
         res = (
             self._c.table("contributos")
-            .select("zona_id,tipo,valor,area_m2,tipologia,data_ref,origem,fonte_url")
+            .select("id,zona_id,tipo,valor,area_m2,tipologia,data_ref,origem,fonte_url")
             .eq("zona_id", str(zona_id))
             .eq("tipo", tipo)
             .gte("data_ref", desde.isoformat())
             .execute()
         )
-        return [ContributoIn.model_validate(linha) for linha in res.data]
+        validos = []
+        for linha in res.data:
+            try:
+                validos.append(ContributoIn.model_validate(linha))
+            except ValidationError:  # uma linha estragada não pode deitar abaixo a estimativa (500)
+                log.warning("Contributo %s ignorado: não cumpre o contrato", linha.get("id"))
+        return validos
 
     # Análises
     def criar_analise(self, uid: str, analise: Analise) -> Analise:
