@@ -49,7 +49,7 @@ def pedir_analise(cliente, imovel_id: str, p: dict) -> httpx.Response:
 def contributo(
     tipo: str = "venda", eur_m2: float = 5000.0, area: float = 80.0, dias: int = 30, zona=ZONA_A, **campos
 ) -> ContributoIn:
-    return ContributoIn(
+    dados = dict(
         zona_id=zona,
         tipo=tipo,
         valor=eur_m2 * area,
@@ -58,6 +58,9 @@ def contributo(
         data_ref=HOJE - timedelta(days=dias),
         **campos,
     )
+    if dias > 730:  # a API recusa-os (R42), mas a BD pode tê-los de antes: constrói sem validar
+        return ContributoIn.model_construct(**{"origem": "utilizador", "fonte_url": None} | dados)
+    return ContributoIn(**dados)
 
 
 def bpstat_ativa(url: str, **_kwargs) -> httpx.Response:
@@ -337,7 +340,8 @@ def test_contributo_devolve_antes_e_depois(cliente, repo):
     r = cliente.post("/api/contributos", json=novo)
     assert r.status_code == 201
     corpo = r.json()
-    assert set(corpo) == {"id", "antes", "depois"}
+    assert set(corpo) == {"id", "antes", "depois", "conta", "motivo"}
+    assert corpo["conta"] is True and corpo["motivo"] is None
     antes, depois = corpo["antes"], corpo["depois"]
     assert antes["comparaveis_venda"] == 4
     assert antes["dados_insuficientes_venda"] is True
@@ -360,6 +364,26 @@ def test_contributo_invalido_422(cliente):
     assert cliente.post("/api/contributos", json=futuro).status_code == 422
     sem_url = contributo().model_dump(mode="json") | {"origem": "fonte_publica"}
     assert cliente.post("/api/contributos", json=sem_url).status_code == 422
+
+
+def test_contributo_com_mais_de_24_meses_422(cliente):
+    velho = contributo().model_dump(mode="json") | {"data_ref": "2020-01-01"}
+    r = cliente.post("/api/contributos", json=velho)
+    assert r.status_code == 422
+    assert "24 meses" in r.json()["detail"][0]["msg"]
+
+
+@pytest.mark.parametrize(
+    ("tipo", "eur_m2", "intervalo"),
+    [("renda", 80.0, "1 e 50"), ("renda", 0.5, "1 e 50"), ("venda", 100.0, "500 e 30 000"), ("venda", 40000.0, "500 e 30 000")],
+)
+def test_contributo_fora_do_intervalo_grava_mas_nao_conta(cliente, repo, tipo, eur_m2, intervalo):
+    r = cliente.post("/api/contributos", json=contributo(tipo=tipo, eur_m2=eur_m2).model_dump(mode="json"))
+    assert r.status_code == 201
+    corpo = r.json()
+    assert corpo["conta"] is False
+    assert intervalo in corpo["motivo"]
+    assert len(repo.contributos(ZONA_A, tipo, HOJE - timedelta(days=800))) == 1
 
 
 def test_contributos_nao_expoem_utilizador(cliente):

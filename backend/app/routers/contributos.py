@@ -9,7 +9,7 @@ from pydantic import BaseModel, HttpUrl
 
 from app.auth import utilizador_atual
 from app.deps import get_repo
-from app.estimate import eur_m2
+from app.estimate import INTERVALO_EUR_M2, contributo_valido, eur_m2
 from app.repo import Repo
 from app.schemas import ContributoIn, EstimativaZona, Origem, TipoContributo, Tipologia
 from app.servicos import contributos_validos, mercado_zona, zona_ou_404
@@ -39,6 +39,19 @@ class ContributoCriado(BaseModel):
     id: UUID
     antes: EstimativaZona
     depois: EstimativaZona
+    conta: bool  # False: fica gravado mas não entra nas estatísticas (R42)
+    motivo: str | None = None  # só quando `conta` é False
+
+
+def _motivo(c: ContributoIn) -> str:
+    minimo, maximo = INTERVALO_EUR_M2[c.tipo]
+    unidade = "€/m² por mês" if c.tipo == "renda" else "€/m²"
+    intervalo = f"{_milhares(minimo)} e {_milhares(maximo)}"
+    return f"Fica registado, mas não conta para a estimativa: o valor ({eur_m2(c):.2f} {unidade}) está fora do intervalo de {c.tipo} aceite, entre {intervalo} {unidade}."
+
+
+def _milhares(n: float) -> str:
+    return f"{n:,.0f}".replace(",", " ")
 
 
 @router.get("/zonas/{zona_id}/contributos")
@@ -78,4 +91,7 @@ def criar_contributo(c: ContributoIn, repo: Repo = Depends(get_repo)) -> Contrib
     antes = mercado_zona(repo, c.zona_id).estimativa
     contributo_id = repo.criar_contributo(c)
     depois = mercado_zona(repo, c.zona_id).estimativa
-    return ContributoCriado(id=contributo_id, antes=antes, depois=depois)
+    conta = contributo_valido(c, date.today())
+    return ContributoCriado(
+        id=contributo_id, antes=antes, depois=depois, conta=conta, motivo=None if conta else _motivo(c)
+    )

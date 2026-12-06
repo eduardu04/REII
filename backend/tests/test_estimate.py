@@ -108,7 +108,8 @@ def test_contributo_fora_do_intervalo_nao_conta():
 
 def test_contributo_com_mais_de_24_meses_nao_conta():
     def renda_em(dia: date) -> ContributoIn:
-        return contributo("renda", 1500, data_ref=dia)
+        # sem validação: a API recusa datas com mais de 24 meses (R42), mas a BD pode tê-las de antes
+        return ContributoIn.model_construct(**contributo("renda", 1500).model_dump() | {"data_ref": dia})
 
     assert contributo_valido(renda_em(date(2024, 12, 6)), HOJE)  # o mesmo dia, dois anos antes
     assert not contributo_valido(renda_em(date(2024, 12, 5)), HOJE)

@@ -55,6 +55,10 @@ class ContributoIn(BaseModel):
     def _validar(self) -> "ContributoIn":
         if self.data_ref > date.today():
             raise ValueError("data_ref não pode estar no futuro")
+        from app.estimate import inicio_validade  # import local: estimate importa este módulo
+
+        if self.data_ref < inicio_validade(date.today()):
+            raise ValueError("data_ref não pode ter mais de 24 meses")
         if self.origem == "fonte_publica" and self.fonte_url is None:
             raise ValueError("fonte_url é obrigatório quando a origem é fonte_publica")
         return self

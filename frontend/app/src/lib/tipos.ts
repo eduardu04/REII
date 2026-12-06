@@ -39,6 +39,14 @@ export interface ContributoIn {
   fonte_url?: string | null;
 }
 
+export interface ContributoCriado {
+  id: string;
+  antes: EstimativaZona;
+  depois: EstimativaZona;
+  conta: boolean;
+  motivo: string | null;
+}
+
 export interface Pressupostos {
   valor_venda: number;
   horizonte_anos: 3 | 5 | 10 | 15;
