@@ -121,12 +121,23 @@ export async function responderExemplo(caminho: string, metodo: string, corpo: u
   }
 
   if (recurso === "creditos") {
-    if (id === "checkout") return { url: "/creditos?estado=sucesso" };
+    if (id === "checkout") {
+      // ?exemplo_checkout=503 (não configurado) | 502 (indisponível) | cancelado; senão, sucesso com o crédito a chegar 4 s depois (o webhook)
+      const modo = params.get("exemplo_checkout");
+      if (modo === "503") throw new ErroApi(503, "Pagamentos não configurados");
+      if (modo === "502") throw new ErroApi(502, "Pagamentos indisponíveis");
+      if (modo === "cancelado") return { url: "/creditos?estado=cancelado" };
+      const pacote = d.CREDITOS.pacotes.find((p) => p.id === (b as { pacote_id?: string }).pacote_id);
+      if (pacote) setTimeout(() => (saldo += pacote.creditos), 4000);
+      return { url: "/creditos?estado=sucesso" };
+    }
     return { ...d.CREDITOS, saldo: params.get("exemplo_saldo") === "0" ? 0 : saldo };
   }
 
   if (recurso === "perfil") {
     if (metodo === "PUT") perfil = { ...(b as unknown as Perfil) };
+    // ?exemplo_perfil=vazio: perfil por preencher (para ver o redirecionamento para o onboarding)
+    if (metodo === "GET" && params.get("exemplo_perfil") === "vazio") return { situacao: null, prioridade: null } satisfies Perfil;
     return perfil;
   }
 

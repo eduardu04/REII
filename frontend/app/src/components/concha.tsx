@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import { AAcordarGlobal } from "@/lib/acordar";
+import { PerfilProvider, useEntradaNoOnboarding } from "@/lib/perfil";
 import { SaldoProvider, useSaldo } from "@/lib/saldo";
 import { MODO_EXEMPLO } from "@/lib/sessao";
 
@@ -92,13 +93,36 @@ function Logotipo() {
 export function Concha({ children }: { children: ReactNode }) {
   return (
     <SaldoProvider>
-      <ConchaVisivel>{children}</ConchaVisivel>
+      <PerfilProvider>
+        {/* usePathname() é dinâmico nas rotas com [id]: sem Suspense o build não pré-renderiza (o fallback mostra a página, para ela não ficar de fora da casca estática) */}
+        <Suspense fallback={<main className="mx-auto w-full max-w-5xl px-4 py-8 md:px-8">{children}</main>}>
+          <ConchaVisivel>{children}</ConchaVisivel>
+        </Suspense>
+      </PerfilProvider>
     </SaldoProvider>
   );
 }
 
+const FAIXA_EXEMPLO = (
+  <div role="status" className="bg-sell-soft px-4 py-2 text-center text-xs font-semibold text-sell">
+    Dados de exemplo (só em desenvolvimento)
+  </div>
+);
+
 function ConchaVisivel({ children }: { children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
+  const pathname = usePathname();
+  const aEsperar = useEntradaNoOnboarding(pathname);
+  // O onboarding ocupa o ecrã todo, sem barra lateral (como no PDF).
+  if (pathname === "/onboarding") {
+    return (
+      <div className="flex min-h-screen flex-col">
+        {MODO_EXEMPLO ? FAIXA_EXEMPLO : null}
+        <AAcordarGlobal />
+        <div className="flex-1">{children}</div>
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <header className="flex items-center justify-between border-b border-line px-4 py-3 md:hidden">
@@ -120,20 +144,13 @@ function ConchaVisivel({ children }: { children: ReactNode }) {
         <div className="mb-8 hidden px-3 md:block">
           <Logotipo />
         </div>
-        {/* usePathname() é dinâmico nas rotas com [id]: sem Suspense o build não pré-renderiza */}
-        <Suspense fallback={null}>
-          <Navegacao aoNavegar={() => setAberto(false)} />
-        </Suspense>
+        <Navegacao aoNavegar={() => setAberto(false)} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        {MODO_EXEMPLO ? (
-          <div role="status" className="bg-sell-soft px-4 py-2 text-center text-xs font-semibold text-sell">
-            Dados de exemplo (só em desenvolvimento)
-          </div>
-        ) : null}
+        {MODO_EXEMPLO ? FAIXA_EXEMPLO : null}
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
           <AAcordarGlobal />
-          {children}
+          {aEsperar ? <p role="status" className="text-sm text-ink-2">A carregar…</p> : children}
         </main>
       </div>
     </div>
