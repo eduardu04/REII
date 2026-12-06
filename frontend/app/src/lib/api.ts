@@ -1,11 +1,14 @@
 // Cliente da API do REII. Usa-se no navegador, através de `useApi()` / `useDados()` (lib/use-api.ts).
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+/** URL do backend, sem barra final. Vazio (como no `.env.example` copiado) conta como não definido. */
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
 /** Espera entre tentativas e tempo máximo de espera por um servidor a dormir (Render grátis: ~50 s). */
 export const INTERVALO_TENTATIVAS_MS = 5_000;
 export const LIMITE_ESPERA_MS = 60_000;
 const TEMPO_MAXIMO_PEDIDO_MS = 65_000;
+/** Uma tentativa sem resposta ao fim disto mostra «A acordar o servidor…» (o Render a acordar não falha: fica pendurado). */
+export const ESPERA_ANTES_DO_AVISO_MS = 5_000;
 
 export const MSG_SEM_REDE = "Não foi possível contactar o servidor. Tente de novo.";
 export const MSG_SERVIDOR_NAO_RESPONDE = "O servidor não responde. Tente de novo daqui a pouco.";
@@ -33,13 +36,16 @@ export interface OpcoesApi {
   corpo?: unknown;
   /** Token do Clerk (ou `null` sem sessão / sem Clerk). */
   token: string | null;
-  /** Tentar de novo sozinho em erro de rede, 502 ou 503. Por omissão: sim em GET e PUT, não em POST. */
+  /** Tentar de novo sozinho em erro de rede, 502 ou 503 sem resposta do FastAPI. Por omissão: sim em GET e PUT, não em POST. */
   repetir?: boolean;
-  /** Chamado com `true` enquanto espera por um servidor a dormir e com `false` no fim. */
+  /** Chamado com `true` enquanto espera por um servidor a dormir e com `false` no fim (um `false` por cada `true`). */
   aoAcordar?: (aAcordar: boolean) => void;
 }
 
 const dormir = (ms: number) => new Promise<void>((resolver) => setTimeout(resolver, ms));
+
+/** As explicações e respostas da IA podem demorar ~15 s e têm o seu próprio «a preparar»: não ligam o aviso pela demora. */
+const avisaPorDemora = (caminho: string) => !/\/(explicacao|perguntas)$/.test(caminho.split("?")[0]);
 
 /** Junta o `detail` da API numa frase: texto simples, ou as `msg` do 422 com o campo à frente. */
 function mensagemDoErro(detail: unknown, status: number): string {
@@ -63,6 +69,25 @@ async function lerErro(res: Response): Promise<string> {
   }
 }
 
+/**
+ * 502/503 com JSON `{"detail": …}` vem do próprio FastAPI: o servidor está acordado e o erro é outro (ex.: autenticação
+ * ou pagamentos por configurar). Esse não se repete. Um 502/503 em HTML ou vazio vem de um intermediário: servidor a acordar.
+ */
+async function vemDoServidor(res: Response): Promise<boolean> {
+  if (!(res.headers.get("content-type") ?? "").includes("json")) return false;
+  try {
+    const json: unknown = await res.clone().json();
+    return typeof json === "object" && json !== null && "detail" in json;
+  } catch {
+    return false;
+  }
+}
+
+/** Em `next dev`, ao desistir, diz onde se tentou chegar (ajuda a ver um CORS ou um URL errado). */
+function registarDesistencia(caminho: string, motivo: string): void {
+  if (process.env.NODE_ENV === "development") console.error(`[api] ${motivo}: ${API_URL}${caminho}`);
+}
+
 /** Faz um pedido à API e devolve o JSON. 401 → `/entrar?voltar=…`; 402 → `CreditosInsuficientes`; resto → `ErroApi`. */
 export async function api<T>(caminho: string, opcoes: OpcoesApi): Promise<T> {
   const metodo = opcoes.metodo ?? "GET";
@@ -83,33 +108,50 @@ export async function api<T>(caminho: string, opcoes: OpcoesApi): Promise<T> {
     body: opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
   };
 
+  // O aviso liga-se no máximo uma vez por pedido e desliga-se sempre (resposta, erro, 401 ou desistência).
+  let aAcordar = false;
+  const ligarAviso = () => {
+    if (aAcordar) return;
+    aAcordar = true;
+    opcoes.aoAcordar?.(true);
+  };
+  const desligarAviso = () => {
+    if (!aAcordar) return;
+    aAcordar = false;
+    opcoes.aoAcordar?.(false);
+  };
+
   const inicio = Date.now();
-  let acordar = false;
   try {
     for (;;) {
       let res: Response | null = null;
+      const temporizador = avisaPorDemora(caminho) ? setTimeout(ligarAviso, ESPERA_ANTES_DO_AVISO_MS) : undefined;
       try {
         res = await fetch(`${API_URL}${caminho}`, { ...pedido, signal: AbortSignal.timeout(TEMPO_MAXIMO_PEDIDO_MS) });
       } catch {
-        res = null; // sem rede, servidor desligado ou pedido demasiado longo
+        res = null; // sem rede, CORS, servidor desligado ou pedido demasiado longo
+      } finally {
+        clearTimeout(temporizador);
       }
-      const transitorio = res === null || res.status === 502 || res.status === 503;
+      const transitorio = res === null || ((res.status === 502 || res.status === 503) && !(await vemDoServidor(res)));
 
       if (!transitorio || !repetir) {
-        if (res === null) throw new ErroApi(0, MSG_SEM_REDE);
+        desligarAviso(); // antes de tratar: o 401 deixa a promessa por resolver
+        if (res === null) {
+          registarDesistencia(caminho, "Sem resposta");
+          throw new ErroApi(0, MSG_SEM_REDE);
+        }
         return await tratar<T>(res);
       }
       if (Date.now() - inicio + INTERVALO_TENTATIVAS_MS > LIMITE_ESPERA_MS) {
+        registarDesistencia(caminho, `Sem resposta ao fim de ${LIMITE_ESPERA_MS / 1000} s`);
         throw new ErroApi(res?.status ?? 0, MSG_SERVIDOR_NAO_RESPONDE);
       }
-      if (!acordar) {
-        acordar = true;
-        opcoes.aoAcordar?.(true);
-      }
+      ligarAviso();
       await dormir(INTERVALO_TENTATIVAS_MS);
     }
   } finally {
-    if (acordar) opcoes.aoAcordar?.(false);
+    desligarAviso();
   }
 }
 
