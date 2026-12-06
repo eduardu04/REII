@@ -64,3 +64,14 @@ def test_memoryrepo_pagamento_duas_vezes_credita_uma(repo):
     assert repo.creditar_pagamento("cs_1", "user_1", "uma", 19) is True
     assert repo.creditar_pagamento("cs_1", "user_1", "uma", 19) is False
     assert repo.saldo("user_1") == 19
+
+
+def test_pressupostos_origem_limitada():
+    base = dict(
+        valor_venda=300000, renda_mensal=1200, manutencao_anual=500, taxa_desconto=0.04, valorizacao_anual=0.02
+    )
+    Pressupostos(**base, origem={f"c{i}": "x" * 200 for i in range(20)})
+    with pytest.raises(ValidationError, match="20"):
+        Pressupostos(**base, origem={f"c{i}": "x" for i in range(21)})
+    with pytest.raises(ValidationError, match="200"):
+        Pressupostos(**base, origem={"c": "x" * 201})

@@ -1,6 +1,7 @@
 """Agente Explicação (Tarefa 9): sempre com um cliente falso, nunca a rede."""
 
 import json
+from uuid import uuid4
 from types import SimpleNamespace
 
 import anthropic
@@ -251,3 +252,32 @@ def test_cada_resposta_regista_stop_reason_e_tokens(cliente, repo, caplog):
     assert len(infos) == 2
     assert all("end_turn" in m for m in infos)
     assert "123" in infos[1]
+
+
+def test_pergunta_21_do_dia_da_429_sem_chamar_a_ia(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    falso = ClienteFalso("Resposta.")
+    app.dependency_overrides[cliente_ia] = lambda: falso
+    url = f"/api/analises/{analise['id']}/perguntas"
+    for _ in range(20):
+        assert cliente.post(url, json={"pergunta": "E o IMI?"}).status_code == 200
+    r = cliente.post(url, json={"pergunta": "E o IMI?"})
+    assert r.status_code == 429
+    assert r.json() == {"detail": "Limite de perguntas de hoje atingido. Tente amanhã."}
+    assert len(falso.pedidos) == 20
+
+
+def test_limite_de_perguntas_e_por_utilizador(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    repo.criar_analise("outro_utilizador", _analise_modelo(cliente, repo))
+    app.dependency_overrides[cliente_ia] = lambda: ClienteFalso("Resposta.")
+    url = f"/api/analises/{analise['id']}/perguntas"
+    for _ in range(21):
+        cliente.post(url, json={"pergunta": "E o IMI?"})
+    app.dependency_overrides[utilizador_atual] = lambda: "outro_utilizador"
+    assert cliente.post(url, json={"pergunta": "E o IMI?"}).status_code == 200
+
+
+def test_limite_so_conta_depois_do_404(cliente, repo):
+    for _ in range(25):
+        assert cliente.post(f"/api/analises/{uuid4()}/perguntas", json={"pergunta": "x"}).status_code == 404

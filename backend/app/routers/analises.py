@@ -1,6 +1,7 @@
 """Análises completas (gastam créditos), a consulta e a simulação (grátis)."""
 
-from datetime import datetime, timezone
+import threading
+from datetime import date, datetime, timezone
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -23,6 +24,27 @@ from app.servicos import (
 )
 
 router = APIRouter(tags=["análises"])
+
+MAX_PERGUNTAS_POR_DIA = 20
+LIMITE_PERGUNTAS = "Limite de perguntas de hoje atingido. Tente amanhã."
+_perguntas: dict[str, tuple[date, int]] = {}  # uid → (dia UTC, perguntas feitas); em memória, por processo
+_trinco = threading.Lock()
+
+
+def reiniciar_limites() -> None:
+    _perguntas.clear()
+
+
+def _contar_pergunta(uid: str) -> None:
+    """R47: teto diário de perguntas à IA por utilizador (UTC). Lança 429 ao passar."""
+    hoje = datetime.now(timezone.utc).date()
+    with _trinco:
+        dia, n = _perguntas.get(uid, (hoje, 0))
+        if dia != hoje:
+            n = 0
+        if n >= MAX_PERGUNTAS_POR_DIA:
+            raise HTTPException(429, LIMITE_PERGUNTAS)
+        _perguntas[uid] = (hoje, n + 1)
 
 
 class PedidoAnalise(BaseModel):
@@ -120,4 +142,5 @@ def perguntar(
 ) -> RespostaPergunta:
     """Responde a uma pergunta sobre a análise (RF10). Não debita; `resposta = None` se a IA falhar."""
     analise = _analise_ou_404(repo, uid, analise_id)
+    _contar_pergunta(uid)
     return RespostaPergunta(resposta=responder(pedido.pergunta, analise, ia))

@@ -4,7 +4,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, HttpUrl, model_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 
 Tipologia = Literal["T0", "T1", "T2", "T3", "T4", "T5+"]
 Estado = Literal["novo", "bom", "para_obras"]
@@ -13,6 +13,8 @@ Origem = Literal["utilizador", "fonte_publica"]
 RegimeIRS = Literal["autonoma", "englobamento", "nao_estimar"]
 
 CUSTO_ANALISE = 19
+MAX_ORIGEM_CHAVES = 20
+MAX_ORIGEM_VALOR = 200
 
 
 # --- Entradas ---------------------------------------------------------------
@@ -78,6 +80,16 @@ class Pressupostos(BaseModel):
     taxa_marginal_irs: float | None = Field(default=None, ge=0, le=0.53)
     prestacao_mensal_credito: float | None = Field(default=None, ge=0)
     origem: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("origem")
+    @classmethod
+    def _origem_limitada(cls, origem: dict[str, str]) -> dict[str, str]:
+        """R47: a origem vai para a IA; sem limite, seria uma porta aberta ao gasto."""
+        if len(origem) > MAX_ORIGEM_CHAVES:
+            raise ValueError(f"origem não pode ter mais de {MAX_ORIGEM_CHAVES} entradas")
+        if any(len(v) > MAX_ORIGEM_VALOR for v in origem.values()):
+            raise ValueError(f"cada valor de origem não pode ter mais de {MAX_ORIGEM_VALOR} caracteres")
+        return origem
 
 
 # --- Saídas -----------------------------------------------------------------

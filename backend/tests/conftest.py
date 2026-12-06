@@ -54,6 +54,16 @@ def _zona(id: UUID, letra: str, codigo_ine: str) -> dict:
     }
 
 
+@pytest.fixture(autouse=True)
+def _sem_limites_de_perguntas():
+    """O teto diário de perguntas é estado do processo: cada teste começa a zeros."""
+    from app.routers.analises import reiniciar_limites
+
+    reiniciar_limites()
+    yield
+    reiniciar_limites()
+
+
 @pytest.fixture
 def repo() -> MemoryRepo:
     return MemoryRepo(
