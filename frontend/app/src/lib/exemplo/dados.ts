@@ -63,6 +63,12 @@ const FONTE_RENDA: Fonte = {
   url: "https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_indicadores&indOcorrCod=0012600",
 };
 
+/** Como o backend: com 5 ou mais contributos válidos a fonte é «Contributos REII (n=…)»; com menos, o INE. */
+export function fonteDe(tipo: "venda" | "renda", n: number): Fonte {
+  if (n >= 5) return { nome: `Contributos REII (n=${n})`, periodo: "últimos 24 meses", url: "" };
+  return tipo === "venda" ? FONTE_VENDA : FONTE_RENDA;
+}
+
 function serie(venda: number, g: number): Ponto[] {
   const periodos = ["2024-T3", "2024-T4", "2025-T1", "2025-T2", "2025-T3", "2025-T4", "2026-T1", "2026-T2"];
   return periodos.map((periodo, i) => ({ periodo, valor: Math.round(venda * (1 + g) ** (-(periodos.length - 1 - i) / 4)) }));
@@ -79,8 +85,8 @@ export function estimativaDaZona(zona_id: string): EstimativaZona {
     comparaveis_renda: cr,
     dados_insuficientes_venda: cv < 5,
     dados_insuficientes_renda: cr < 5,
-    fonte_venda: FONTE_VENDA,
-    fonte_renda: FONTE_RENDA,
+    fonte_venda: fonteDe("venda", cv),
+    fonte_renda: fonteDe("renda", cr),
     valorizacao_anual: g,
     serie_venda: venda === null || g === null ? [] : serie(venda, g),
   };
@@ -151,6 +157,22 @@ export const IMOVEL_A: Imovel = {
   criado_em: "2026-12-01T10:00:00Z",
 };
 
+// Sem análise e com área fracionada: os pressupostos por omissão saem com casas decimais, como os do backend.
+export const IMOVEL_C: Imovel = {
+  id: uuid(3),
+  zona_id: ZONAS[3].id,
+  tipologia: "T1",
+  area_m2: 57.5,
+  estado: "novo",
+  ano_construcao: 2019,
+  vpt: null,
+  valor_aquisicao: null,
+  data_aquisicao: null,
+  encargos_aquisicao: null,
+  valor_praticado: null,
+  criado_em: "2026-12-05T18:20:00Z",
+};
+
 export const IMOVEL_B: Imovel = {
   id: uuid(2),
   zona_id: ZONAS[1].id,
@@ -212,8 +234,8 @@ export const PRESSUPOSTOS_A: Analise["pressupostos"] = {
   taxa_marginal_irs: null,
   prestacao_mensal_credito: 600,
   origem: {
-    valor_venda: `${FONTE_VENDA.nome}, ${FONTE_VENDA.periodo}`,
-    renda_mensal: `${FONTE_RENDA.nome}, ${FONTE_RENDA.periodo}`,
+    valor_venda: `${ESTIMATIVA_A.fonte_venda.nome}, ${ESTIMATIVA_A.fonte_venda.periodo}`,
+    renda_mensal: `${ESTIMATIVA_A.fonte_renda.nome}, ${ESTIMATIVA_A.fonte_renda.periodo}`,
     taxa_desconto: "BPstat, série 12904069, 2026-09",
     manutencao_anual: "9 €/m² por ano",
     valorizacao_anual: "INE 0012234: crescimento médio anual em 5 anos",
@@ -240,7 +262,13 @@ export const PRESSUPOSTOS_B: Analise["pressupostos"] = {
   },
 };
 
-/** O que `GET /api/imoveis/{id}/pressupostos` devolve (os do exemplo mais próximo). */
+/** Crescimento anual médio da série (como o backend, sem arredondar): dá muitas casas decimais. */
+function valorizacaoDaSerie(s: Ponto[]): number | null {
+  if (s.length < 2) return null;
+  return (s[s.length - 1].valor / s[0].valor) ** (4 / (s.length - 1)) - 1;
+}
+
+/** O que `GET /api/imoveis/{id}/pressupostos` devolve (os do exemplo mais próximo; nos outros, valores crus como os do backend). */
 export function pressupostosDoImovel(imovel: Imovel): Analise["pressupostos"] {
   const base = imovel.id === IMOVEL_B.id ? PRESSUPOSTOS_B : PRESSUPOSTOS_A;
   if (imovel.id === IMOVEL_A.id || imovel.id === IMOVEL_B.id) return { ...base, origem: { ...base.origem } };
@@ -250,9 +278,13 @@ export function pressupostosDoImovel(imovel: Imovel): Analise["pressupostos"] {
     valor_venda: est.venda?.mediana ?? 0,
     renda_mensal: est.renda?.mediana ?? 0,
     manutencao_anual: 9 * imovel.area_m2,
-    valorizacao_anual: est.valorizacao_anual ?? 0,
+    valorizacao_anual: valorizacaoDaSerie(est.serie_venda) ?? 0,
     prestacao_mensal_credito: null,
-    origem: { ...PRESSUPOSTOS_A.origem },
+    origem: {
+      ...PRESSUPOSTOS_A.origem,
+      valor_venda: `${est.fonte_venda.nome}, ${est.fonte_venda.periodo}`,
+      renda_mensal: `${est.fonte_renda.nome}, ${est.fonte_renda.periodo}`,
+    },
   };
 }
 
@@ -334,12 +366,15 @@ export const ANALISE_B: Analise = {
   criado_em: "2026-12-04T11:40:00Z",
 };
 
+// Com Markdown, como o modelo costuma escrever: o app tem de o mostrar como texto simples (sem asteriscos nem cardinais).
 export const EXPLICACAO =
-  "(Texto de exemplo, não gerado pela IA.) Com estes pressupostos, arrendar e vender o imóvel no fim do horizonte compara-se pelo VAL: quanto vale hoje o dinheiro das rendas e da venda final, descontado à taxa indicada.\n\n" +
-  "O resultado depende sobretudo da valorização anual e da renda. No cenário conservador o VAL aproxima-se de zero; no otimista, fica claramente positivo.\n\n" +
+  "## Resumo\n\n" +
+  "(Texto de exemplo, não gerado pela IA.) Com estes pressupostos, **arrendar** e **vender** o imóvel no fim do horizonte compara-se pelo VAL: quanto vale hoje o dinheiro das rendas e da venda final, descontado à taxa indicada.\n\n" +
+  "O resultado depende sobretudo de:\n- a *valorização anual*;\n- a `renda` mensal.\n\n" +
+  "No cenário conservador o VAL aproxima-se de zero; no otimista, fica claramente positivo. Uma taxa de 6,15 % ao ano durante 2 * 3 anos não muda esta ordem.\n\n" +
   "Antes de decidir, confirme o VPT, o valor de compra e o regime de IRS: sem eles, o IMI e as mais-valias não entram nas contas.";
 
-export const RESPOSTA = "(Resposta de exemplo, não gerada pela IA.) A renda de equilíbrio é a renda mensal com que arrendar e vender dão o mesmo VAL.";
+export const RESPOSTA = "(Resposta de exemplo, não gerada pela IA.) A **renda de equilíbrio** é a renda mensal com que arrendar e vender dão o mesmo VAL.";
 
 // --- Créditos e perfil -----------------------------------------------------------------------------
 

@@ -2,13 +2,13 @@
 // Faz de API: responde aos mesmos caminhos do backend com os dados de `dados.ts`, sem rede e sem token.
 // O que se grava (imóveis, análises, saldo, perfil) fica em memória até se recarregar a página.
 
-import { CreditosInsuficientes, ErroApi } from "../api";
+import { CreditosInsuficientes, ErroApi, MSG_SEM_REDE } from "../api";
 import { CUSTO_ANALISE, type Analise, type ContributoCriado, type ContributoIn, type Imovel, type ImovelIn, type Perfil, type Pressupostos } from "../tipos";
 import * as d from "./dados";
 
 type Corpo = Record<string, unknown> | undefined;
 
-const imoveis: Imovel[] = [structuredClone(d.IMOVEL_A), structuredClone(d.IMOVEL_B)];
+const imoveis: Imovel[] = [structuredClone(d.IMOVEL_A), structuredClone(d.IMOVEL_B), structuredClone(d.IMOVEL_C)];
 const analises: Analise[] = [structuredClone(d.ANALISE_A), structuredClone(d.ANALISE_B)];
 let saldo = d.CREDITOS.saldo;
 let perfil: Perfil = { ...d.PERFIL };
@@ -70,6 +70,8 @@ export async function responderExemplo(caminho: string, metodo: string, corpo: u
       return imoveis;
     }
     const imovel = imovelOu404(id);
+    // ?exemplo_imovel=falha: o GET do imóvel falha (para ver o aviso com «Tentar de novo» nas páginas da análise)
+    if (!sub && params.get("exemplo_imovel") === "falha") throw new ErroApi(0, MSG_SEM_REDE);
     if (sub === "estimativa") return d.estimativaDoImovel(imovel);
     if (sub === "pressupostos") {
       exigirDados(imovel);
@@ -115,7 +117,9 @@ export async function responderExemplo(caminho: string, metodo: string, corpo: u
     const conta = motivo === null;
     const campo = c.tipo === "venda" ? "comparaveis_venda" : "comparaveis_renda";
     const flag = c.tipo === "venda" ? "dados_insuficientes_venda" : "dados_insuficientes_renda";
-    const depois = conta ? { ...antes, [campo]: antes[campo] + 1, [flag]: antes[campo] + 1 < 5 } : antes;
+    const fonte = c.tipo === "venda" ? "fonte_venda" : "fonte_renda";
+    const n = antes[campo] + 1;
+    const depois = conta ? { ...antes, [campo]: n, [flag]: n < 5, [fonte]: d.fonteDe(c.tipo, n) } : antes;
     const criado: ContributoCriado = { id: novoId(), antes, depois, conta, motivo };
     return criado;
   }
