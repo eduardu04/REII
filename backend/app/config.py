@@ -3,8 +3,13 @@
 import os
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 
 from dotenv import load_dotenv
+
+# R36: só o `backend/.env`, por caminho fixo. Sem caminho, o python-dotenv sobe as pastas
+# à procura de um `.env` e pode carregar um que não é do projeto (ex.: `~/.env`).
+CAMINHO_ENV = Path(__file__).resolve().parent.parent / ".env"
 
 
 @dataclass(frozen=True)
@@ -22,7 +27,7 @@ class Settings:
 
 @lru_cache
 def get_settings() -> Settings:
-    load_dotenv()  # não substitui variáveis já definidas no ambiente
+    load_dotenv(dotenv_path=CAMINHO_ENV)  # sem o ficheiro não faz nada; não substitui o ambiente
     env = os.environ.get
     return Settings(
         supabase_url=env("SUPABASE_URL") or None,

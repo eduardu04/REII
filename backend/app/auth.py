@@ -9,6 +9,7 @@ from app.config import get_settings
 
 SESSAO_INVALIDA = "Sessão inválida ou expirada"
 AUTENTICACAO_NAO_CONFIGURADA = "Autenticação não configurada"
+AUTENTICACAO_INDISPONIVEL = "Autenticação indisponível"
 FOLGA_RELOGIO_S = 10
 TIMEOUT_JWKS_S = 5
 
@@ -27,8 +28,9 @@ def utilizador_atual(authorization: str | None = Header(None)) -> str:
     """O `sub` do token `Authorization: Bearer <jwt>`.
 
     Qualquer falha do token (em falta, mal formado, assinatura, `iss`, `azp`, expirado) → 401.
-    Sem `CLERK_JWKS_URL`/`CLERK_ISSUER` → 503: é o servidor que está mal configurado, e um 401
-    levaria o app a pedir o login outra vez, em ciclo.
+    Os problemas do servidor dão 503, porque um 401 levaria o app a pedir o login outra vez, em ciclo:
+    sem `CLERK_JWKS_URL`/`CLERK_ISSUER` → «Autenticação não configurada»; sem chegar ao JWKS do
+    Clerk (R35) → «Autenticação indisponível».
     """
     s = get_settings()
     if not s.clerk_jwks_url or not s.clerk_issuer:
@@ -49,6 +51,8 @@ def utilizador_atual(authorization: str | None = Header(None)) -> str:
             leeway=FOLGA_RELOGIO_S,
             options={"require": ["exp", "sub", "iss"]},
         )
+    except jwt.PyJWKClientConnectionError:
+        raise HTTPException(503, AUTENTICACAO_INDISPONIVEL) from None
     except jwt.PyJWTError:
         raise _sessao_invalida() from None
 

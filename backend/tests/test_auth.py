@@ -193,3 +193,23 @@ def test_sem_configuracao_503(sem_clerk, chave, http):
     r = http.get("/api/imoveis", headers={"Authorization": bearer(token(chave))})
     assert r.status_code == 503
     assert r.json() == {"detail": "Autenticação não configurada"}
+
+
+class JWKSEmBaixo(jwt.PyJWKClient):
+    """O cliente JWKS do PyJWT quando o URL do Clerk não responde (o que o `fetch_data` real lança)."""
+
+    def __init__(self) -> None:
+        super().__init__(JWKS_URL)
+
+    def fetch_data(self) -> dict:
+        raise jwt.PyJWKClientConnectionError('Fail to fetch data from the url, err: "timed out"')
+
+
+def test_jwks_indisponivel_503(clerk, chave, http, monkeypatch):
+    """R35: sem chegar ao JWKS do Clerk o servidor não sabe validar; um 401 levaria o app a um ciclo de login."""
+    monkeypatch.setattr(auth, "cliente_jwks", lambda url: JWKSEmBaixo())
+    r = http.get("/api/imoveis", headers={"Authorization": bearer(token(chave))})
+    assert r.status_code == 503
+    assert r.json() == {"detail": "Autenticação indisponível"}
+    # um token mal formado continua a ser 401: nem chega a pedir as chaves
+    assert recusado(bearer("isto-nao-e-um-jwt")).status_code == 401

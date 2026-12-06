@@ -1,0 +1,54 @@
+"""Configuração (R36): só o `backend/.env`, por um caminho fixo; nunca um `.env` de uma pasta acima."""
+
+import os
+from pathlib import Path
+
+import pytest
+
+from app import config
+from app.config import get_settings
+
+VARIAVEL = "REII_TESTE_DOTENV"
+
+
+@pytest.fixture
+def limpo(monkeypatch):
+    monkeypatch.delenv(VARIAVEL, raising=False)
+    get_settings.cache_clear()
+    try:
+        yield
+    finally:
+        os.environ.pop(VARIAVEL, None)  # o load_dotenv escreve no os.environ diretamente
+        get_settings.cache_clear()
+
+
+def test_carrega_so_o_env_do_backend_por_caminho_fixo(limpo, monkeypatch):
+    chamadas = []
+    monkeypatch.setattr(config, "load_dotenv", lambda *a, **k: chamadas.append((a, k)))
+    get_settings()
+    backend = Path(config.__file__).resolve().parent.parent
+    assert config.CAMINHO_ENV == backend / ".env"
+    assert len(chamadas) == 1
+    args, kwargs = chamadas[0]
+    caminho = kwargs.get("dotenv_path", args[0] if args else None)
+    assert caminho == backend / ".env"  # sem caminho, o python-dotenv subiria as pastas à procura
+    assert not kwargs.get("override", False)
+
+
+def test_nao_usa_env_de_uma_pasta_acima(limpo, monkeypatch, tmp_path):
+    (tmp_path / ".env").write_text(f"{VARIAVEL}=da_pasta_de_cima\n", encoding="utf-8")
+    backend = tmp_path / "backend"
+    backend.mkdir()
+    monkeypatch.setattr(config, "CAMINHO_ENV", backend / ".env")  # o backend sem .env
+    monkeypatch.chdir(backend)
+    get_settings()  # não falha sem o ficheiro
+    assert VARIAVEL not in os.environ
+
+
+def test_env_do_backend_nao_substitui_o_ambiente(limpo, monkeypatch, tmp_path):
+    env = tmp_path / ".env"
+    env.write_text(f"{VARIAVEL}=do_ficheiro\nAPP_URL=https://do-ficheiro.teste\n", encoding="utf-8")
+    monkeypatch.setattr(config, "CAMINHO_ENV", env)
+    monkeypatch.setenv("APP_URL", "https://do-ambiente.teste")
+    assert get_settings().app_url == "https://do-ambiente.teste"
+    assert os.environ[VARIAVEL] == "do_ficheiro"
