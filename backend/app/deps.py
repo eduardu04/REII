@@ -1,6 +1,9 @@
 """Dependências da API (FastAPI)."""
 
+from collections.abc import Callable
 from functools import lru_cache
+
+import httpx
 
 from app.config import get_settings
 from app.repo import Repo
@@ -20,3 +23,8 @@ def get_repo() -> Repo:
             "Define-as (ver backend/.env.example) antes de arrancar o servidor."
         )
     return SupabaseRepo(create_client(s.supabase_url, s.supabase_secret_key))
+
+
+def obter_bpstat() -> Callable[..., httpx.Response]:
+    """A função que faz o pedido à BPstat (R22): os testes substituem-na para não usar a rede."""
+    return httpx.get

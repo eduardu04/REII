@@ -73,29 +73,6 @@ def irr(cash_flows: list[float], lo: float = -0.99, hi: float = 1.0, tol: float 
     return (lo + hi) / 2
 
 
-def sell_vs_rent(
-    sale_price: float,
-    sale_costs: float,
-    monthly_rent: float,
-    annual_costs: float,
-    years: int,
-    discount_rate: float,
-    final_value: float,
-) -> dict:
-    """Compara vender hoje com arrendar durante `years` e vender no fim."""
-    sell_now = sale_price - sale_costs
-    annual_net = monthly_rent * 12 - annual_costs
-    rent_flows = [0.0] + [annual_net] * years
-    rent_flows[-1] += final_value
-    rent_npv = npv(discount_rate, rent_flows)
-    return {
-        "sell_now": round(sell_now, 2),
-        "rent_npv": round(rent_npv, 2),
-        "annual_net_rent": round(annual_net, 2),
-        "best": "arrendar" if rent_npv > sell_now else "vender",
-    }
-
-
 # --- Pressupostos por omissão -------------------------------------------------
 
 
