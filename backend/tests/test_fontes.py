@@ -236,3 +236,13 @@ def test_importar_bpstat_grava_a_taxa():
     resumo = importar_bpstat.importar(repo, obter_falso)
     assert repo.ultima_taxa() == Ponto(periodo="2026-10", valor=2.98)
     assert resumo["taxa"] == Ponto(periodo="2026-10", valor=2.98)
+
+
+def test_importar_ine_avisa_se_nao_forem_24_freguesias(capsys, monkeypatch):
+    assert importar_ine.aviso_freguesias(24) is None
+    assert "24" in importar_ine.aviso_freguesias(3) and "3" in importar_ine.aviso_freguesias(3)
+    monkeypatch.setattr("app.deps.get_repo", lambda: MemoryRepo())
+    monkeypatch.setattr(importar_ine, "importar", lambda repo: {"zonas": 3, "pontos": 10, "pedidos": 2})
+    importar_ine.main()
+    saida = capsys.readouterr().out
+    assert "AVISO" in saida and "24" in saida

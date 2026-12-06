@@ -74,11 +74,26 @@ def importar(
     return {"zonas": len(zonas), "pontos": pontos_gravados, "pedidos": len(pedidos)}
 
 
+FREGUESIAS_LISBOA = 24  # desde a reorganização administrativa de 2013
+
+
+def aviso_freguesias(n: int) -> str | None:
+    """Um aviso (não um erro) se o INE não devolveu as 24 freguesias de Lisboa."""
+    if n == FREGUESIAS_LISBOA:
+        return None
+    return (
+        f"AVISO: foram importadas {n} freguesias e Lisboa tem {FREGUESIAS_LISBOA}. "
+        "Verifica a resposta do INE antes de confiar nas estimativas."
+    )
+
+
 def main() -> None:
     from app.deps import get_repo
 
     resumo = importar(get_repo())
     print(f"INE: {resumo['zonas']} freguesias, {resumo['pontos']} valores ({resumo['pedidos']} pedidos).")
+    if aviso := aviso_freguesias(resumo["zonas"]):
+        print(aviso)
 
 
 if __name__ == "__main__":
