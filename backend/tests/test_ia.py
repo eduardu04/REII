@@ -342,3 +342,21 @@ def test_limite_de_perguntas_e_por_utilizador(cliente, repo):
 def test_limite_so_conta_depois_do_404(cliente, repo):
     for _ in range(25):
         assert cliente.post(f"/api/analises/{uuid4()}/perguntas", json={"pergunta": "x"}).status_code == 404
+
+
+def test_explicacao_ja_guardada_responde_com_o_teto_cheio_sem_chamar_a_ia(cliente, repo):
+    analise = _analise_gravada(cliente, repo, None)
+    url = f"/api/analises/{analise['id']}/explicacao"
+    app.dependency_overrides[cliente_ia] = lambda: ClienteFalso("Texto guardado.")
+    assert cliente.post(url).json() == {"explicacao": "Texto guardado."}
+    # enche o teto do dia (20): a geração acima já contou 1
+    app.dependency_overrides[cliente_ia] = lambda: ClienteFalso("Resposta.")
+    for _ in range(19):
+        assert cliente.post(f"/api/analises/{analise['id']}/perguntas", json={"pergunta": "E o IMI?"}).status_code == 200
+    assert cliente.post(f"/api/analises/{analise['id']}/perguntas", json={"pergunta": "E o IMI?"}).status_code == 429
+    falso = ClienteFalso("Não devia chamar.")
+    app.dependency_overrides[cliente_ia] = lambda: falso
+    r = cliente.post(url)
+    assert r.status_code == 200
+    assert r.json() == {"explicacao": "Texto guardado."}
+    assert falso.pedidos == []

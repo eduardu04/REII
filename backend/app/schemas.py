@@ -33,14 +33,21 @@ def _validar_data_ref(data_ref: date) -> None:
 
 
 class ValorPraticado(BaseModel):
-    """RF01A: o preço ou a renda que o proprietário pratica de facto (também vira contributo anónimo)."""
+    """RF01A: o preço ou a renda que o proprietário pratica de facto (também vira contributo anónimo).
+
+    É o que está guardado: não revalida a data, que com o tempo passa dos 24 meses.
+    """
 
     tipo: TipoContributo  # venda: preço total; renda: renda mensal
     valor: float = Field(gt=0)
     data_ref: date
 
+
+class ValorPraticadoIn(ValorPraticado):
+    """O que o utilizador envia: a data segue a regra do contributo (R42)."""
+
     @model_validator(mode="after")
-    def _validar(self) -> "ValorPraticado":
+    def _validar(self) -> "ValorPraticadoIn":
         _validar_data_ref(self.data_ref)
         return self
 
@@ -55,7 +62,7 @@ class ImovelIn(BaseModel):
     valor_aquisicao: float | None = Field(default=None, gt=0)
     data_aquisicao: date | None = None
     encargos_aquisicao: float | None = Field(default=None, ge=0)
-    valor_praticado: ValorPraticado | None = None
+    valor_praticado: ValorPraticadoIn | None = None
 
     @model_validator(mode="after")
     def _data_aquisicao_nao_futura(self) -> "ImovelIn":
@@ -67,6 +74,7 @@ class ImovelIn(BaseModel):
 class Imovel(ImovelIn):
     id: UUID
     criado_em: datetime
+    valor_praticado: ValorPraticado | None = None  # já guardado: sem revalidar a data
 
 
 class ContributoIn(BaseModel):

@@ -12,7 +12,7 @@ from conftest import RENDA_A, UTILIZADOR, VENDA_A, ZONA_A, ZONA_B, ZONA_C
 from app.auth import utilizador_atual
 from app.deps import obter_bpstat
 from app.main import app
-from app.schemas import CUSTO_ANALISE, ContributoIn, ImovelIn, Ponto
+from app.schemas import CUSTO_ANALISE, ContributoIn, Imovel, ImovelIn, Ponto
 
 HOJE = date.today()
 AREA = 88.0
@@ -519,3 +519,42 @@ def test_falha_a_gravar_depois_do_debito_regista_para_devolver_creditos(cliente,
     texto = registo.getMessage()
     assert UTILIZADOR in texto and str(CUSTO_ANALISE) in texto and "ConnectionError" in texto
     assert "BD em baixo" not in texto
+
+
+# --- valor praticado guardado (ronda 1) e R56 -----------------------------------
+
+
+def test_imovel_guardado_com_valor_praticado_antigo_le_se(cliente, repo):
+    """O valor aceite hoje não pode rebentar a leitura quando passar dos 24 meses."""
+    antigo = {"tipo": "renda", "valor": 1500.0, "data_ref": (HOJE - timedelta(days=900)).isoformat()}
+    base = {"id": str(uuid4()), "criado_em": "2026-12-06T10:00:00+00:00", **dados_imovel()}
+    assert Imovel.model_validate(base | {"valor_praticado": antigo}).valor_praticado.valor == 1500.0
+    guardado = Imovel.model_validate(base | {"valor_praticado": antigo})
+    repo._imoveis.setdefault(UTILIZADOR, []).append(guardado)
+    r = cliente.get("/api/imoveis")
+    assert r.status_code == 200 and r.json()[0]["valor_praticado"] == antigo
+    assert cliente.get(f"/api/imoveis/{guardado.id}").status_code == 200
+
+
+def _zona_so_com_renda(repo):
+    zona = repo.guardar_zona("1A0110699", "Zona só com renda", "Lisboa", True)
+    repo.guardar_indicadores(zona, "renda_mediana_eur_m2", RENDA_A, "https://exemplo.test")
+    return zona
+
+
+def test_analise_nao_da_409_quando_o_valor_praticado_cobre_a_estimativa_em_falta(cliente, repo):
+    zona = _zona_so_com_renda(repo)
+    dar_creditos(repo, 2 * CUSTO_ANALISE)
+    com_preco = criar_imovel(
+        cliente, zona_id=str(zona), valor_praticado=_valor_praticado("venda", 400_000.0)
+    )
+    p = pressupostos(cliente, com_preco["id"])
+    assert p["valor_venda"] == 400_000.0
+    assert pedir_analise(cliente, com_preco["id"], p).status_code == 201
+    # sem o preço, falta a estimativa de venda: continua a dar 409 e não debita
+    sem_preco = criar_imovel(cliente, zona_id=str(zona))
+    assert pedir_analise(cliente, sem_preco["id"], p).status_code == 409
+    # com uma renda praticada, falta a venda na mesma
+    com_renda = criar_imovel(cliente, zona_id=str(zona), valor_praticado=_valor_praticado("renda"))
+    assert pedir_analise(cliente, com_renda["id"], p).status_code == 409
+    assert repo.saldo(UTILIZADOR) == CUSTO_ANALISE

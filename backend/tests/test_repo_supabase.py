@@ -20,7 +20,7 @@ from app.schemas import (
     Ponto,
     Pressupostos,
     Resultado,
-    ValorPraticado,
+    ValorPraticadoIn,
 )
 
 ZONA = UUID("00000000-0000-0000-0000-00000000000a")
@@ -251,7 +251,7 @@ def test_criar_imovel_e_listar():
 def test_criar_imovel_grava_e_le_o_valor_praticado():
     cliente = FakeClient()
     repo = SupabaseRepo(cliente)
-    praticado = ValorPraticado(tipo="renda", valor=1500, data_ref=date.today())
+    praticado = ValorPraticadoIn(tipo="renda", valor=1500, data_ref=date.today())
     dados = ImovelIn(zona_id=ZONA, tipologia="T2", area_m2=80, estado="bom", valor_praticado=praticado)
     cliente.respostas = [
         [
@@ -266,7 +266,7 @@ def test_criar_imovel_grava_e_le_o_valor_praticado():
     imovel = repo.criar_imovel("user_1", dados)
     linha = cliente.consultas[0].chamada("insert")[0][0]
     assert linha["valor_praticado"] == {"tipo": "renda", "valor": 1500.0, "data_ref": date.today().isoformat()}
-    assert imovel.valor_praticado == praticado
+    assert imovel.valor_praticado.model_dump() == praticado.model_dump()
 
 
 def test_guardar_explicacao_filtra_por_id_e_utilizador():
@@ -423,3 +423,19 @@ def test_contributos_salta_linha_invalida_e_avisa_so_o_id(caplog):
     assert len(res) == 1 and res[0].valor == 1200
     [registo] = caplog.records
     assert "linha-42" in registo.getMessage() and "999" not in registo.getMessage()
+
+
+def test_imovel_com_valor_praticado_antigo_le_se_sem_erro():
+    linha = {
+        "id": str(uuid4()),
+        "utilizador_id": "user_1",
+        "criado_em": "2026-12-06T10:00:00+00:00",
+        "zona_id": str(ZONA),
+        "tipologia": "T2",
+        "area_m2": 80,
+        "estado": "bom",
+        "valor_praticado": {"tipo": "renda", "valor": 1500, "data_ref": "2024-06-01"},  # há mais de 24 meses
+    }
+    repo = SupabaseRepo(FakeClient([[linha]]))
+    [imovel] = repo.listar_imoveis("user_1")
+    assert imovel.valor_praticado.valor == 1500
