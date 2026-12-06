@@ -88,5 +88,5 @@ Fora do âmbito: avaliação imobiliária certificada, aconselhamento jurídico 
 
 | Onde | Variável |
 |---|---|
-| backend (Render) | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY` (teste), `FRONTEND_ORIGIN` |
+| backend (Render) | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY` (teste), `STRIPE_WEBHOOK_SECRET`, `CLERK_JWKS_URL`, `CLERK_ISSUER`, `APP_URL`, `FRONTEND_ORIGIN` |
 | frontend/app (Vercel) | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (teste) |
