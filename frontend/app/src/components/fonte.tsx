@@ -6,9 +6,13 @@ export function Fonte({ fonte, className = "" }: { fonte: FonteDados | null | un
   return (
     <p className={`text-xs text-ink-3 ${className}`}>
       Fonte:{" "}
-      <a href={fonte.url} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-ink-2">
-        {fonte.nome}
-      </a>
+      {fonte.url ? (
+        <a href={fonte.url} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-ink-2">
+          {fonte.nome}
+        </a>
+      ) : (
+        fonte.nome
+      )}
       {fonte.periodo ? ` · ${fonte.periodo}` : null}
     </p>
   );

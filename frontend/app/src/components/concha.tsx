@@ -125,7 +125,7 @@ function ConchaVisivel({ children }: { children: ReactNode }) {
   }
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <header className="flex items-center justify-between border-b border-line px-4 py-3 md:hidden">
+      <header className="flex items-center justify-between border-b border-line px-4 py-3 md:hidden print:hidden">
         <Logotipo />
         <button
           type="button"
@@ -139,7 +139,7 @@ function ConchaVisivel({ children }: { children: ReactNode }) {
       </header>
       <aside
         id="menu-principal"
-        className={`${aberto ? "block" : "hidden"} border-b border-line px-3 py-4 md:sticky md:top-0 md:block md:h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r md:py-6`}
+        className={`${aberto ? "block" : "hidden"} print:hidden border-b border-line px-3 py-4 md:sticky md:top-0 md:block md:h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r md:py-6`}
       >
         <div className="mb-8 hidden px-3 md:block">
           <Logotipo />
@@ -147,9 +147,11 @@ function ConchaVisivel({ children }: { children: ReactNode }) {
         <Navegacao aoNavegar={() => setAberto(false)} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        {MODO_EXEMPLO ? FAIXA_EXEMPLO : null}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">
-          <AAcordarGlobal />
+        <div className="print:hidden">{MODO_EXEMPLO ? FAIXA_EXEMPLO : null}</div>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8 print:max-w-none print:p-0">
+          <div className="print:hidden">
+            <AAcordarGlobal />
+          </div>
           {children}
         </main>
       </div>

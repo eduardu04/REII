@@ -25,6 +25,9 @@ export function SeparadoresDetalhes({ analiseId, atual }: { analiseId: string; a
           {s.texto}
         </Link>
       ))}
+      <Link href={`/analises/${analiseId}/relatorio`} className="rounded-lg px-4 py-2 text-sm font-semibold text-ink-2 transition-colors hover:bg-surface hover:text-ink sm:ml-auto">
+        Relatório
+      </Link>
     </nav>
   );
 }
