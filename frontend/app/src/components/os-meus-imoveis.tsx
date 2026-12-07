@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { AvisoInformativo } from "@/components/aviso-informativo";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "@/components/campos";
+import { Termo } from "@/components/termo";
 import { formatarData, formatarEuros, formatarEurosMes, formatarNumero } from "@/lib/formato";
 import { rotuloEstado } from "@/lib/rotulos";
 import { useSaldo } from "@/lib/saldo";
@@ -50,7 +51,9 @@ function CartaoImovel({ imovel, zona, analise }: { imovel: Imovel; zona: Zona | 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-sell/20 bg-sell-soft p-4">
               <p className="text-xs font-bold text-sell">Vender</p>
-              <p className="mt-2 text-xs text-ink-2">Valor líquido hoje</p>
+              <p className="mt-2 text-xs text-ink-2">
+                <Termo termo="valor_liquido">Valor líquido hoje</Termo>
+              </p>
               <p className="text-xl font-extrabold">{formatarEuros(analise.resultado.vender.valor_liquido)}</p>
             </div>
             <div className="rounded-xl border border-rent/20 bg-rent-soft p-4">
@@ -58,7 +61,7 @@ function CartaoImovel({ imovel, zona, analise }: { imovel: Imovel; zona: Zona | 
               <p className="mt-2 text-xs text-ink-2">Renda considerada</p>
               <p className="text-xl font-extrabold">{formatarEurosMes(analise.pressupostos.renda_mensal)}</p>
               <p className="mt-1 text-xs text-ink-2">
-                VAL a {anos} anos: <span className="font-bold text-ink">{formatarEuros(analise.resultado.arrendar.val)}</span>
+                <Termo termo="val">VAL a {anos} anos:</Termo> <span className="font-bold text-ink">{formatarEuros(analise.resultado.arrendar.val)}</span>
               </p>
             </div>
           </div>

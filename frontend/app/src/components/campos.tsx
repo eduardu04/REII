@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import type { ChaveTermo } from "@/lib/glossario";
+import { Termo } from "./termo";
 
 export const CLASSE_ENTRADA =
   "w-full rounded-lg border border-line bg-background px-3 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:border-rent focus:outline-none focus:ring-2 focus:ring-rent/20 disabled:bg-surface aria-[invalid=true]:border-sell";
@@ -11,6 +13,7 @@ export function Campo({
   ajuda,
   erro,
   origem,
+  termo,
   className = "",
   children,
 }: {
@@ -21,20 +24,25 @@ export function Campo({
   erro?: string;
   /** De onde vem o valor (pressupostos): mostra-se por baixo do campo. */
   origem?: string;
+  /** O termo do glossário a explicar com o «i» ao lado da etiqueta. */
+  termo?: ChaveTermo;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-ink">
-        {etiqueta}
-        {obrigatorio ? (
-          <span aria-hidden className="text-sell">
-            {" "}
-            *
-          </span>
-        ) : null}
-      </label>
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <label htmlFor={id} className="text-sm font-semibold text-ink">
+          {etiqueta}
+          {obrigatorio ? (
+            <span aria-hidden className="text-sell">
+              {" "}
+              *
+            </span>
+          ) : null}
+        </label>
+        {termo ? <Termo termo={termo} /> : null}
+      </div>
       {children}
       {erro ? (
         <p id={`${id}-erro`} role="alert" className="mt-1.5 text-xs font-semibold text-sell">
@@ -83,7 +91,7 @@ export function EntradaNumero({
 }
 
 /** Cartão com título (os blocos dos formulários). */
-export function Cartao({ titulo, descricao, children }: { titulo: string; descricao?: string; children: ReactNode }) {
+export function Cartao({ titulo, descricao, children }: { titulo: ReactNode; descricao?: string; children: ReactNode }) {
   return (
     <section className="rounded-xl border border-line bg-background p-5 md:p-6">
       <h2 className="text-base font-bold text-ink">{titulo}</h2>
