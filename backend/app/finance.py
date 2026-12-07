@@ -86,8 +86,11 @@ CASAS_TAXA = 4  # taxas a 4 casas da fração (0,0298 = 2,98 %)
 
 
 def _arredondar(valor: float, casas: int = 0) -> float:
-    """A meio para cima, como o Excel da folha de referência (o `round` do Python arredonda a meio para o par)."""
-    return float(Decimal(repr(valor)).quantize(Decimal(1).scaleb(-casas), rounding=ROUND_HALF_UP))
+    """A meio para cima, como o Excel da folha de referência (o `round` do Python arredonda a meio para o par).
+
+    Como o Excel, parte de 15 algarismos significativos: 2,985 / 100 é 0,029849999999999998 em vírgula flutuante.
+    """
+    return float(Decimal(f"{valor:.15g}").quantize(Decimal(1).scaleb(-casas), rounding=ROUND_HALF_UP))
 
 
 def pressupostos_por_omissao(
