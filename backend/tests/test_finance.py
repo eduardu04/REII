@@ -138,6 +138,19 @@ def test_pressupostos_por_omissao_arredondam_euros_e_taxas():
     assert p.custos_venda_pct == round(CUSTOS, 4)
 
 
+def test_pressupostos_arredondam_a_meio_para_cima_como_o_excel():
+    est = estimativa(venda=intervalo(386_528.5, area=1.0), renda=intervalo(1310.5, area=1.0), valorizacao=0.03125)
+    p = pressupostos_por_omissao(est, 88.5, Ponto(periodo="2026-10", valor=2.985), PARAMETROS)
+    assert (p.valor_venda, p.renda_mensal, p.manutencao_anual) == (386_529, 1_311, 797)  # 9 × 88,5 = 796,5
+    assert (p.taxa_desconto, p.valorizacao_anual) == (0.0299, 0.0313)
+
+
+def test_arredondar_depois_de_limitar_nao_diz_limitado():
+    p = pressupostos_por_omissao(estimativa(valorizacao=0.19996), 88.0, None, PARAMETROS)
+    assert p.valorizacao_anual == 0.2
+    assert p.origem["valorizacao_anual"] == "INE 0012234: crescimento médio anual em 5 anos"
+
+
 def test_pressupostos_nao_arredondam_o_valor_indicado_pelo_proprietario():
     praticado = ValorPraticado(tipo="renda", valor=1800.5, data_ref=date(2026, 3, 15))
     p = pressupostos_por_omissao(estimativa(), 88.0, None, PARAMETROS, praticado)
