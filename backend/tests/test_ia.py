@@ -360,3 +360,7 @@ def test_explicacao_ja_guardada_responde_com_o_teto_cheio_sem_chamar_a_ia(client
     assert r.status_code == 200
     assert r.json() == {"explicacao": "Texto guardado."}
     assert falso.pedidos == []
+
+
+def test_prompt_pede_texto_simples_sem_markdown():
+    assert "Responde em texto simples, sem Markdown." in ia.PROMPT_SISTEMA

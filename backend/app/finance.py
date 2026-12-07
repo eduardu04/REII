@@ -3,6 +3,7 @@
 Sem arredondamentos: quem mostra é que arredonda. As fórmulas estão em `docs/motor.md`.
 """
 
+from decimal import ROUND_HALF_UP, Decimal
 from typing import NamedTuple
 
 from app.fiscal import (
@@ -81,6 +82,17 @@ def _limitar(valor: float, limites: tuple[float, float]) -> float:
     return min(max(valor, limites[0]), limites[1])
 
 
+CASAS_TAXA = 4  # taxas a 4 casas da fração (0,0298 = 2,98 %)
+
+
+def _arredondar(valor: float, casas: int = 0) -> float:
+    """A meio para cima, como o Excel da folha de referência (o `round` do Python arredonda a meio para o par).
+
+    Como o Excel, parte de 15 algarismos significativos: 2,985 / 100 é 0,029849999999999998 em vírgula flutuante.
+    """
+    return float(Decimal(f"{valor:.15g}").quantize(Decimal(1).scaleb(-casas), rounding=ROUND_HALF_UP))
+
+
 def pressupostos_por_omissao(
     est: Estimativa,
     area_m2: float,
@@ -91,6 +103,8 @@ def pressupostos_por_omissao(
     """Os pressupostos editáveis, cada um com a sua origem (RF11).
 
     Exige a estimativa de venda e de renda, menos a do valor que o `valor_praticado` já cobre (RF01A).
+    Os valores por omissão vêm arredondados (euros às unidades, taxas a 4 casas), para o número ser o mesmo
+    no app, no relatório e na explicação; o valor indicado pelo proprietário fica como ele o deu.
     """
     praticado_venda = valor_praticado if valor_praticado and valor_praticado.tipo == "venda" else None
     praticado_renda = valor_praticado if valor_praticado and valor_praticado.tipo == "renda" else None
@@ -101,13 +115,13 @@ def pressupostos_por_omissao(
         valor_venda = praticado_venda.valor
         origem_venda = f"Indicado por si: preço praticado ({praticado_venda.data_ref:%m/%Y})"
     else:
-        valor_venda = est.venda.mediana
+        valor_venda = _arredondar(est.venda.mediana)
         origem_venda = f"{est.fonte_venda.nome}, {est.fonte_venda.periodo}"
     if praticado_renda is not None:
         renda_mensal = praticado_renda.valor
         origem_renda = f"Indicado por si: renda praticada ({praticado_renda.data_ref:%m/%Y})"
     else:
-        renda_mensal = est.renda.mediana
+        renda_mensal = _arredondar(est.renda.mediana)
         origem_renda = f"{est.fonte_renda.nome}, {est.fonte_renda.periodo}"
 
     if taxa is not None:
@@ -131,10 +145,10 @@ def pressupostos_por_omissao(
     return Pressupostos(
         valor_venda=valor_venda,
         renda_mensal=renda_mensal,
-        manutencao_anual=MANUTENCAO_EUR_M2_ANO * area_m2,
-        custos_venda_pct=parametros["custos_venda_pct"],
-        taxa_desconto=taxa_desconto,
-        valorizacao_anual=valorizacao,
+        manutencao_anual=_arredondar(MANUTENCAO_EUR_M2_ANO * area_m2),
+        custos_venda_pct=_arredondar(parametros["custos_venda_pct"], CASAS_TAXA),
+        taxa_desconto=_arredondar(taxa_desconto, CASAS_TAXA),
+        valorizacao_anual=_arredondar(valorizacao, CASAS_TAXA),
         origem={
             "valor_venda": origem_venda,
             "renda_mensal": origem_renda,

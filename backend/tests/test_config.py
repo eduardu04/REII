@@ -61,3 +61,16 @@ def test_origem_cors_e_a_do_frontend_ou_a_app_url():
 
     assert origem_permitida(SimpleNamespace(frontend_origin="https://a.teste", app_url="https://b.teste")) == "https://a.teste"
     assert origem_permitida(SimpleNamespace(frontend_origin=None, app_url="https://b.teste")) == "https://b.teste"
+
+
+def test_app_url_por_omissao_e_a_porta_do_app_em_local(limpo, monkeypatch):
+    """O app corre em local na porta 3010: CORS, `azp` do token e regresso do Stripe."""
+    monkeypatch.setattr(config, "load_dotenv", lambda *a, **k: None)
+    monkeypatch.delenv("APP_URL", raising=False)
+    assert get_settings().app_url == "http://localhost:3010"
+
+
+def test_env_example_usa_a_porta_do_app_em_local():
+    exemplo = (Path(config.__file__).resolve().parent.parent / ".env.example").read_text(encoding="utf-8")
+    assert "APP_URL=http://localhost:3010\n" in exemplo
+    assert "FRONTEND_ORIGIN=http://localhost:3010\n" in exemplo
