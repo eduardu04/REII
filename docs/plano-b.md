@@ -65,8 +65,8 @@ npm ci
 
 ```
 NEXT_PUBLIC_API_URL=http://localhost:8000
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=<a mesma da produção>
-CLERK_SECRET_KEY=<a mesma da produção>
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=<pk_test_… da instância de desenvolvimento do Clerk>
+CLERK_SECRET_KEY=<sk_test_… da mesma instância>
 NEXT_PUBLIC_CLERK_SIGN_IN_URL=/entrar
 NEXT_PUBLIC_CLERK_SIGN_UP_URL=/registar
 NEXT_PUBLIC_CLERK_KEYLESS_DISABLED=1
@@ -74,7 +74,7 @@ NEXT_PUBLIC_DADOS_EXEMPLO=
 ```
 
 - `NEXT_PUBLIC_DADOS_EXEMPLO` fica **vazio**. As variáveis `NEXT_PUBLIC_…` entram no build: muda-se uma, refaz-se o build.
-- Confirmar no painel do Clerk que a instância aceita `http://localhost:3010` (as instâncias de desenvolvimento aceitam `localhost`).
+- Usar uma **instância de desenvolvimento** do Clerk (chaves `pk_test_…`): uma instância de produção só aceita o seu domínio. Se a produção usa outra instância, o backend local precisa do `CLERK_JWKS_URL` e do `CLERK_ISSUER` dessa instância de desenvolvimento, e a conta da demo tem de existir nela. **Ensaiar o login em `localhost:3010` na quarta.**
 
 ### 3.2 Para arrancar (quarta, no ensaio, e quinta, se for preciso)
 
@@ -119,7 +119,8 @@ O site fica em `http://localhost:3000`.
 Com o backend em localhost, **o webhook do Stripe não chega** ao portátil: um pagamento feito na demo não somaria os créditos.
 
 - A conta de teste da demo compra os créditos **antes** (na quarta), na versão publicada, com o cartão de teste do Stripe (`4242 4242 4242 4242`, data futura, CVC 123). O saldo fica na base de dados, que é a mesma nos níveis 1, 2 e 3.
-- Chega para a demo e para um ensaio de reserva: pelo menos **2 análises** (cada uma gasta 19 créditos; o pacote «Família» dá 64). A simulação de cenários não gasta créditos.
+- Comprar o pacote **«Investidor» (150 créditos, 7 análises)**: cada análise gasta 19, e a conta da demo precisa do ensaio, da gravação do vídeo, da demo e de reserva (mais uma, se a simulação da valorização for pela via 2). A simulação de cenários não gasta créditos.
+- A conta da demo **não se usa nos testes RP8** nem nos testes com utilizadores (têm as suas contas; `docs/testes-rp8.md`).
 - No nível 3, **não se mostra a compra** de créditos. Se for mesmo preciso, só com o Stripe CLI ligado no portátil (`stripe listen --forward-to localhost:8000/api/stripe/webhook` e o `whsec_…` desse comando em `STRIPE_WEBHOOK_SECRET`), ensaiado antes.
 - A sessão da conta da demo fica **iniciada** no portátil, na versão publicada e em `localhost:3010` (são origens diferentes, cada uma tem a sua sessão).
 
