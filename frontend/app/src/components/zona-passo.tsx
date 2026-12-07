@@ -44,11 +44,11 @@ function DadosDaZona({ imovel }: { imovel: Imovel }) {
         <p className="text-sm text-ink-2">{freguesia.concelho}</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
-        <Indicador titulo={<Termo termo="eur_m2">Preço de venda na freguesia</Termo>}>
+        <Indicador titulo={<Termo termo="eur_m2" rotulo="Preço de venda na freguesia">Preço de venda na freguesia</Termo>}>
           <p className="mt-3 text-2xl font-extrabold tracking-tight">{est.venda_eur_m2 === null ? "Sem dados" : formatarEurosM2(est.venda_eur_m2)}</p>
           <Fonte fonte={est.fonte_venda} className="mt-3" />
         </Indicador>
-        <Indicador titulo={<Termo termo="eur_m2">Renda na freguesia</Termo>}>
+        <Indicador titulo={<Termo termo="eur_m2" rotulo="Renda na freguesia">Renda na freguesia</Termo>}>
           <p className="mt-3 text-2xl font-extrabold tracking-tight">{est.renda_eur_m2 === null ? "Sem dados" : formatarRendaM2(est.renda_eur_m2)}</p>
           <Fonte fonte={est.fonte_renda} className="mt-3" />
         </Indicador>

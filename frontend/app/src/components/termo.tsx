@@ -17,9 +17,10 @@ type Posicao = { top: number; left: number; largura: number; acima: boolean };
  * Abre ao passar o rato, ao focar com o teclado e ao tocar (no telemóvel não há rato).
  * Fecha com Esc, com um toque ou clique fora e ao sair do termo (rato ou foco).
  * A explicação usa `position: fixed` e fica sempre dentro do ecrã (também nas tabelas com deslocação horizontal).
- * Com `children`, mostra o termo seguido do «i».
+ * Com `children`, mostra o termo seguido do «i». `rotulo`: o termo como está escrito ao lado, para o «O que é …?» do botão
+ * (por omissão, o nome do glossário).
  */
-export function Termo({ termo, children }: { termo: ChaveTermo; children?: ReactNode }) {
+export function Termo({ termo, rotulo, children }: { termo: ChaveTermo; rotulo?: string; children?: ReactNode }) {
   const { nome, texto } = GLOSSARIO[termo];
   const idDica = useId();
   const botao = useRef<HTMLButtonElement>(null);
@@ -28,8 +29,10 @@ export function Termo({ termo, children }: { termo: ChaveTermo; children?: React
   const [fixado, setFixado] = useState(false); // aberto por clique ou toque: não fecha ao sair com o rato
   const [pos, setPos] = useState<Posicao | null>(null);
   const fechadoPorCima = useRef(false); // fechado (clique ou Esc) com o rato por cima: só volta a abrir depois de sair
+  const saida = useRef<ReturnType<typeof setTimeout> | undefined>(undefined); // dá tempo ao rato de passar do «i» para a explicação
 
   const fechar = useCallback(() => {
+    clearTimeout(saida.current);
     setAberto(false);
     setFixado(false);
     setPos(null);
@@ -91,12 +94,28 @@ export function Termo({ termo, children }: { termo: ChaveTermo; children?: React
     };
   }, [aberto, fechar, idDica, posicionar]);
 
+  useEffect(() => () => clearTimeout(saida.current), []);
+
   const info = (
-    <span className="relative inline-flex align-middle print:hidden">
+    <span
+      className="relative inline-flex align-middle print:hidden"
+      // O rato pode ir do «i» para a explicação (que está dentro deste span) sem a fechar.
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") clearTimeout(saida.current);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return;
+        fechadoPorCima.current = false;
+        clearTimeout(saida.current);
+        saida.current = setTimeout(() => {
+          if (!fixado && document.activeElement !== botao.current) fechar();
+        }, 150);
+      }}
+    >
       <button
         ref={botao}
         type="button"
-        aria-label={`O que é ${nome}?`}
+        aria-label={`O que é ${rotulo ?? nome}?`}
         aria-expanded={aberto}
         aria-describedby={aberto ? idDica : undefined}
         onClick={() => {
@@ -115,11 +134,6 @@ export function Termo({ termo, children }: { termo: ChaveTermo; children?: React
           // se o rato já estava por cima antes de a página ficar pronta, abre ao mexer
           if (e.pointerType === "mouse" && !aberto && !fechadoPorCima.current) abrir(false);
         }}
-        onPointerLeave={(e) => {
-          if (e.pointerType !== "mouse") return;
-          fechadoPorCima.current = false;
-          if (!fixado && document.activeElement !== botao.current) fechar();
-        }}
         onFocus={() => {
           if (!aberto) abrir(false);
         }}
@@ -134,7 +148,7 @@ export function Termo({ termo, children }: { termo: ChaveTermo; children?: React
           id={idDica}
           role="tooltip"
           style={{ position: "fixed", top: pos?.top ?? 0, left: pos?.left ?? 0, width: pos?.largura ?? LARGURA_MAX, visibility: pos ? "visible" : "hidden" }}
-          className="z-50 block rounded-lg bg-ink px-3 py-2.5 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-white shadow-lg"
+          className="z-50 block whitespace-normal rounded-lg bg-ink px-3 py-2.5 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-white shadow-lg"
         >
           <span className="mb-0.5 block font-bold">{nome}</span>
           {texto}
@@ -144,11 +158,24 @@ export function Termo({ termo, children }: { termo: ChaveTermo; children?: React
   );
 
   if (children === undefined) return info;
-  // O espaço que não quebra mantém o «i» junto da última palavra quando o termo muda de linha.
+  // A última palavra e o «i» ficam juntos (whitespace-nowrap): o «i» nunca fica sozinho no início de uma linha.
+  if (typeof children === "string") {
+    const corte = children.lastIndexOf(" ");
+    return (
+      <span>
+        {children.slice(0, corte + 1)}
+        <span className="whitespace-nowrap">
+          {children.slice(corte + 1)}
+          {"\u00a0"}
+          {info}
+        </span>
+      </span>
+    );
+  }
   return (
     <span>
       {children}
-      {" "}
+      {"\u00a0"}
       {info}
     </span>
   );

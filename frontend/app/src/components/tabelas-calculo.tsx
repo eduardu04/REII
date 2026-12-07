@@ -129,7 +129,9 @@ export function TabelaPressupostos({ pressupostos }: { pressupostos: Pressuposto
             {LINHAS_PRESSUPOSTOS.map((l) => (
               <tr key={l.campo} className="border-b border-line last:border-0">
                 <th scope="row" className="py-2 pr-4 text-left font-medium text-ink-2">
-                  <Termo termo={l.termo}>{l.rotulo}</Termo>
+                  <Termo termo={l.termo} rotulo={l.rotulo}>
+                    {l.rotulo}
+                  </Termo>
                 </th>
                 <td className="py-2 pr-4 text-right font-bold">{l.texto(pressupostos)}</td>
                 <td className="py-2 text-xs text-ink-3">{pressupostos.origem[l.campo] ?? "—"}</td>
