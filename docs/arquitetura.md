@@ -43,19 +43,19 @@ Rendimento líquido, cash flow, ROI, IRS, mais-valias, IMI, VAL, TIR e payback (
 
 ## Fluxo de uma análise (CU01 Venda · CU02 Arrendamento, zona-piloto)
 
-1. O utilizador descreve o imóvel no chatbot. Não há conta: o MVP guarda um `sessao_id` no navegador.
+1. O utilizador descreve o imóvel no chatbot. O utilizador entra com a conta Clerk e a API identifica-o pelo `sub` do token (`utilizador_id`).
 2. O MVP envia o imóvel para `POST /api/imoveis` e, se o utilizador quiser, um valor real para `POST /api/contributos`. O registo do imóvel e o contributo colaborativo são separados.
 3. O MVP pede `POST /api/analises`. A API:
    1. junta os dados da zona (INE, BPstat, contributos) e os parâmetros fiscais;
    2. o agente Mercado escolhe os comparáveis; o motor de estimativa estima a venda e a renda; o motor financeiro calcula os indicadores;
    3. o agente de Explicação escreve a explicação;
    4. guarda tudo em `analises` e devolve o resultado.
-4. O MVP mostra a comparação e os cenários e desconta os créditos da sessão.
+4. O MVP mostra a comparação e os cenários; os créditos da conta são guardados na BD e debitados pela API ao criar a análise.
 
 ## Créditos e pagamentos
 
 - Produto: pacotes de créditos pagos por Stripe, sem subscrição, com um diagnóstico gratuito limitado.
-- Demo de 10/12: sem contas. O saldo fica guardado no navegador e o checkout do Stripe em modo de teste carrega créditos nessa sessão.
+- Demo de 10/12: com conta Clerk. O saldo fica guardado na BD, por utilizador, e o checkout do Stripe em modo de teste (por redirecionamento do servidor) carrega créditos na conta; a API debita-os.
 
 ## Dados e regras do Moodle
 
@@ -70,9 +70,9 @@ Rendimento líquido, cash flow, ROI, IRS, mais-valias, IMI, VAL, TIR e payback (
 | Análise e estimativa da zona (dados colaborativos) | ✓ | ✓ zona-piloto |
 | Análise financeira e comparação venda vs arrendamento | ✓ | ✓ |
 | Simulação de cenários com explicação por IA | ✓ | ✓ |
-| Créditos e Stripe | ✓ | ✓ modo de teste, sem conta |
+| Créditos e Stripe | ✓ | ✓ modo de teste, na conta Clerk |
 | Painel de administração (moderação, parâmetros fiscais, preços e pacotes) | ✓ | parâmetros fiscais na BD, sem painel |
-| Contas de utilizador e histórico | ✓ | ✗ |
+| Contas de utilizador e histórico | ✓ | ✓ conta Clerk e histórico das análises |
 | Relatório PDF automático | ✓ | ✗ |
 | Alojamento Local | fase posterior | ✗ |
 
@@ -88,5 +88,5 @@ Fora do âmbito: avaliação imobiliária certificada, aconselhamento jurídico 
 
 | Onde | Variável |
 |---|---|
-| backend (Render) | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY` (teste), `FRONTEND_ORIGIN` |
-| frontend/app (Vercel) | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (teste) |
+| backend (Render) | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY` (teste), `STRIPE_WEBHOOK_SECRET`, `CLERK_JWKS_URL`, `CLERK_ISSUER`, `APP_URL`, `FRONTEND_ORIGIN` |
+| frontend/app (Vercel) | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` |

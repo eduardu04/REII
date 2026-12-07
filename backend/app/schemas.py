@@ -4,7 +4,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, HttpUrl, model_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 
 Tipologia = Literal["T0", "T1", "T2", "T3", "T4", "T5+"]
 Estado = Literal["novo", "bom", "para_obras"]
@@ -13,9 +13,43 @@ Origem = Literal["utilizador", "fonte_publica"]
 RegimeIRS = Literal["autonoma", "englobamento", "nao_estimar"]
 
 CUSTO_ANALISE = 19
+MAX_ORIGEM_CHAVES = 20
+MAX_ORIGEM_VALOR = 200
 
 
 # --- Entradas ---------------------------------------------------------------
+
+
+def _validar_data_ref(data_ref: date) -> None:
+    """Regra das datas de mercado (R42): nem no futuro nem com mais de 24 meses."""
+    if data_ref > date.today():
+        raise ValueError("data_ref não pode estar no futuro")
+    from app.estimate import (
+        inicio_validade,  # import local: estimate importa este módulo
+    )
+
+    if data_ref < inicio_validade(date.today()):
+        raise ValueError("data_ref não pode ter mais de 24 meses")
+
+
+class ValorPraticado(BaseModel):
+    """RF01A: o preço ou a renda que o proprietário pratica de facto (também vira contributo anónimo).
+
+    É o que está guardado: não revalida a data, que com o tempo passa dos 24 meses.
+    """
+
+    tipo: TipoContributo  # venda: preço total; renda: renda mensal
+    valor: float = Field(gt=0)
+    data_ref: date
+
+
+class ValorPraticadoIn(ValorPraticado):
+    """O que o utilizador envia: a data segue a regra do contributo (R42)."""
+
+    @model_validator(mode="after")
+    def _validar(self) -> "ValorPraticadoIn":
+        _validar_data_ref(self.data_ref)
+        return self
 
 
 class ImovelIn(BaseModel):
@@ -28,6 +62,7 @@ class ImovelIn(BaseModel):
     valor_aquisicao: float | None = Field(default=None, gt=0)
     data_aquisicao: date | None = None
     encargos_aquisicao: float | None = Field(default=None, ge=0)
+    valor_praticado: ValorPraticadoIn | None = None
 
     @model_validator(mode="after")
     def _data_aquisicao_nao_futura(self) -> "ImovelIn":
@@ -39,6 +74,7 @@ class ImovelIn(BaseModel):
 class Imovel(ImovelIn):
     id: UUID
     criado_em: datetime
+    valor_praticado: ValorPraticado | None = None  # já guardado: sem revalidar a data
 
 
 class ContributoIn(BaseModel):
@@ -53,17 +89,16 @@ class ContributoIn(BaseModel):
 
     @model_validator(mode="after")
     def _validar(self) -> "ContributoIn":
-        if self.data_ref > date.today():
-            raise ValueError("data_ref não pode estar no futuro")
+        _validar_data_ref(self.data_ref)
         if self.origem == "fonte_publica" and self.fonte_url is None:
             raise ValueError("fonte_url é obrigatório quando a origem é fonte_publica")
         return self
 
 
 class Pressupostos(BaseModel):
-    valor_venda: float = Field(gt=0)
+    valor_venda: float = Field(gt=0, le=100_000_000)
     horizonte_anos: Literal[3, 5, 10, 15] = 5
-    renda_mensal: float = Field(gt=0)
+    renda_mensal: float = Field(gt=0, le=1_000_000)
     ocupacao: float = Field(default=0.94, ge=0.5, le=1)
     manutencao_anual: float = Field(ge=0)
     condominio_mensal: float = Field(default=0, ge=0)
@@ -74,6 +109,16 @@ class Pressupostos(BaseModel):
     taxa_marginal_irs: float | None = Field(default=None, ge=0, le=0.53)
     prestacao_mensal_credito: float | None = Field(default=None, ge=0)
     origem: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("origem")
+    @classmethod
+    def _origem_limitada(cls, origem: dict[str, str]) -> dict[str, str]:
+        """R47: a origem vai para a IA; sem limite, seria uma porta aberta ao gasto."""
+        if len(origem) > MAX_ORIGEM_CHAVES:
+            raise ValueError(f"origem não pode ter mais de {MAX_ORIGEM_CHAVES} entradas")
+        if any(len(v) > MAX_ORIGEM_VALOR for v in origem.values()):
+            raise ValueError(f"cada valor de origem não pode ter mais de {MAX_ORIGEM_VALOR} caracteres")
+        return origem
 
 
 # --- Saídas -----------------------------------------------------------------
@@ -179,8 +224,8 @@ class Creditos(BaseModel):
 
 
 class Perfil(BaseModel):
-    situacao: str | None = None
-    prioridade: str | None = None
+    situacao: str | None = Field(default=None, max_length=200)
+    prioridade: str | None = Field(default=None, max_length=200)
 
 
 PACOTES: list[Pacote] = [
