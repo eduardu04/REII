@@ -106,7 +106,7 @@ COM_COMPRA = {"valor_aquisicao": 200_000.0, "data_aquisicao": date(2015, 1, 1)}
 def test_pressupostos_por_omissao_usam_estimativa_bpstat_e_f30():
     p = pressupostos_por_omissao(estimativa(), 88.0, Ponto(periodo="2026-10", valor=2.98), PARAMETROS)
     assert p.valor_venda == VENDA_T2.mediana
-    assert p.renda_mensal == RENDA_T2.mediana
+    assert p.renda_mensal == round(RENDA_T2.mediana)  # 1310,32 € → 1310 €
     assert p.manutencao_anual == pytest.approx(792)  # 9 €/m² × 88 m² (F30: 800 €)
     assert p.taxa_desconto == pytest.approx(0.0298)
     assert p.valorizacao_anual == 0.05
@@ -126,6 +126,37 @@ def test_pressupostos_por_omissao_usam_estimativa_bpstat_e_f30():
     }
 
 
+def test_pressupostos_por_omissao_arredondam_euros_e_taxas():
+    """Euros às unidades e taxas a 4 casas da fração: o mesmo número no app, no relatório e na IA."""
+    est = estimativa(venda=intervalo(4392.37), renda=intervalo(14.893), valorizacao=0.0512345)
+    p = pressupostos_por_omissao(est, 88.3, Ponto(periodo="2026-10", valor=2.98765), PARAMETROS)
+    assert p.valor_venda == 386_529  # 4392,37 × 88 = 386 528,56
+    assert p.renda_mensal == 1_311  # 14,893 × 88 = 1310,58
+    assert p.manutencao_anual == 795  # 9 × 88,3 = 794,7
+    assert p.taxa_desconto == 0.0299
+    assert p.valorizacao_anual == 0.0512
+    assert p.custos_venda_pct == round(CUSTOS, 4)
+
+
+def test_pressupostos_arredondam_a_meio_para_cima_como_o_excel():
+    est = estimativa(venda=intervalo(386_528.5, area=1.0), renda=intervalo(1310.5, area=1.0), valorizacao=0.03125)
+    p = pressupostos_por_omissao(est, 88.5, Ponto(periodo="2026-10", valor=2.985), PARAMETROS)
+    assert (p.valor_venda, p.renda_mensal, p.manutencao_anual) == (386_529, 1_311, 797)  # 9 × 88,5 = 796,5
+    assert (p.taxa_desconto, p.valorizacao_anual) == (0.0299, 0.0313)
+
+
+def test_arredondar_depois_de_limitar_nao_diz_limitado():
+    p = pressupostos_por_omissao(estimativa(valorizacao=0.19996), 88.0, None, PARAMETROS)
+    assert p.valorizacao_anual == 0.2
+    assert p.origem["valorizacao_anual"] == "INE 0012234: crescimento médio anual em 5 anos"
+
+
+def test_pressupostos_nao_arredondam_o_valor_indicado_pelo_proprietario():
+    praticado = ValorPraticado(tipo="renda", valor=1800.5, data_ref=date(2026, 3, 15))
+    p = pressupostos_por_omissao(estimativa(), 88.0, None, PARAMETROS, praticado)
+    assert p.renda_mensal == 1800.5
+
+
 def test_pressupostos_usam_a_renda_praticada_com_origem():
     praticado = ValorPraticado(tipo="renda", valor=1800.0, data_ref=date(2026, 3, 15))
     p = pressupostos_por_omissao(estimativa(renda=None), 88.0, None, PARAMETROS, praticado)
@@ -140,7 +171,7 @@ def test_pressupostos_usam_o_preco_praticado_com_origem():
     p = pressupostos_por_omissao(estimativa(venda=None), 88.0, None, PARAMETROS, praticado)
     assert p.valor_venda == 420_000.0
     assert p.origem["valor_venda"] == "Indicado por si: preço praticado (03/2026)"
-    assert p.renda_mensal == RENDA_T2.mediana
+    assert p.renda_mensal == round(RENDA_T2.mediana)
     # o valor que o praticado não cobre continua a exigir estimativa (R52)
     with pytest.raises(ValueError):
         pressupostos_por_omissao(estimativa(renda=None), 88.0, None, PARAMETROS, praticado)

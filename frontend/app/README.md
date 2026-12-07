@@ -5,5 +5,5 @@ MVP do REII em Next.js 16. Ver o README na raiz do repositório e `docs/arquitet
 ```bash
 npm install
 cp .env.example .env.local
-npm run dev   # http://localhost:3000
+npm run dev -- -p 3010   # http://localhost:3010 (a porta do APP_URL do backend)
 ```

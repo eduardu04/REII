@@ -43,12 +43,12 @@ uvicorn app.main:app --reload       # http://localhost:8000/docs
 cd frontend/app
 npm install
 cp .env.example .env.local
-npm run dev                          # http://localhost:3000
+npm run dev -- -p 3010               # http://localhost:3010 (= APP_URL do backend)
 
 # site público (os botões «Entrar» e «Analisar» levam ao MVP em NEXT_PUBLIC_APP_URL)
 cd frontend/site
 npm install
-cp .env.example .env.local           # NEXT_PUBLIC_APP_URL=http://localhost:3000
+cp .env.example .env.local           # NEXT_PUBLIC_APP_URL=http://localhost:3010
 npm run dev -- -p 3001               # http://localhost:3001
 ```
 

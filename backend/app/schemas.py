@@ -154,6 +154,9 @@ class EstimativaZona(BaseModel):
     fonte_renda: Fonte
     valorizacao_anual: float | None
     serie_venda: list[Ponto]
+    # A série é sempre do INE, mesmo quando `fonte_venda` são os contributos; `None` sem série.
+    # Por omissão `None`: as análises gravadas antes deste campo continuam a ler-se.
+    fonte_serie_venda: Fonte | None = None
 
 
 class Estimativa(EstimativaZona):

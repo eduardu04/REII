@@ -102,6 +102,8 @@ export interface EstimativaZona {
   fonte_renda: Fonte;
   valorizacao_anual: number | null;
   serie_venda: Ponto[];
+  /** A fonte da série (sempre o INE): indicador, período e ligação. Falta nas análises gravadas antes do campo. */
+  fonte_serie_venda?: Fonte | null;
 }
 
 export interface Estimativa extends EstimativaZona {
