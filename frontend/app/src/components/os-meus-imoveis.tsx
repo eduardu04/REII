@@ -53,7 +53,7 @@ function CartaoImovel({ imovel, zona, analise }: { imovel: Imovel; zona: Zona | 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-sell/20 bg-sell-soft p-4">
               <p className="text-xs font-bold text-sell">Vender</p>
-              <p className="mt-2 text-xs text-ink-2">Daqui a {p.horizonte_anos} anos</p>
+              <p className="mt-2 text-xs text-ink-2">Valor daqui a {p.horizonte_anos} anos</p>
               <p className="text-xl font-extrabold">{formatarEuros(projecao.fim)}</p>
               <div className="mt-1">
                 <ChipVariacao ganho={projecao.ganho} fracao={projecao.fracao} />
@@ -96,7 +96,7 @@ export function OsMeusImoveis() {
   const analisadas = [...ultimas.values()];
   const potencial = analisadas.reduce((soma, a) => soma + ganhoNoHorizonte(a.pressupostos).ganho, 0);
   const horizontes = new Set(analisadas.map((a) => a.pressupostos.horizonte_anos));
-  const horizonte = horizontes.size === 1 ? ` (${[...horizontes][0]} anos)` : "";
+  const horizonte = horizontes.size === 1 ? ` (${[...horizontes][0]} anos)` : " (no horizonte de cada análise)";
 
   const erro = imoveis.erro ?? analises.erro;
   const aCarregar = imoveis.aCarregar || analises.aCarregar;

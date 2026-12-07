@@ -11,7 +11,7 @@ import { Fonte } from "./fonte";
 import { CartoesProjecao, GraficoProjecao, IndicadoresPrincipais, rotuloRendas } from "./projecao";
 import { ResumoImovel } from "./resumo-imovel";
 import { BlocoFiscal, TabelaFluxos, TabelaPressupostos } from "./tabelas-calculo";
-import { formatarData, formatarEuros, formatarEurosM2, formatarEurosMes, formatarPercentagem, formatarRendaM2 } from "@/lib/formato";
+import { formatarData, formatarEuros, formatarEurosM2, formatarEurosMes, formatarPercentagemSinal, formatarRendaM2 } from "@/lib/formato";
 import { ganhoNoHorizonte, rendasNoHorizonte } from "@/lib/projecao";
 import type { Analise, Fonte as FonteDados, Imovel } from "@/lib/tipos";
 
@@ -45,7 +45,7 @@ function Sintese({ analise }: { analise: Analise }) {
       <h2 className="text-base font-bold text-rent">O que os números mostram</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
         <li>
-          Potencial de valorização de {fracao == null ? "—" : formatarPercentagem(fracao)} em {p.horizonte_anos} anos: o imóvel passa de {formatarEuros(p.valor_venda)} para {formatarEuros(fim)}.
+          {fracao != null && fracao < 0 ? "Desvalorização" : "Potencial de valorização"} de {fracao == null ? "—" : formatarPercentagemSinal(fracao)} em {p.horizonte_anos} anos: o imóvel passa de {formatarEuros(p.valor_venda)} para {formatarEuros(fim)} (antes de custos de venda e impostos).
         </li>
         <li>
           Arrendar a {formatarEurosMes(p.renda_mensal)} dá {formatarEuros(rendasNoHorizonte(p))} de {rotuloRendas(p).charAt(0).toLowerCase() + rotuloRendas(p).slice(1)}.
@@ -90,7 +90,7 @@ function Relatorio({ analise, imovel, erroImovel }: { analise: Analise; imovel: 
 
         <Secao titulo="Estimativa de mercado">
           <div className="grid gap-4 sm:grid-cols-2">
-            <CartaoEstimativa compacto cor="sell" titulo="Venda" intervalo={est.venda} medida={formatarEuros} porM2={formatarEurosM2} insuficiente={est.dados_insuficientes_venda} vazio="Sem estimativa de venda para esta freguesia." />
+            <CartaoEstimativa compacto cor="sell" titulo="Venda" intervalo={est.venda} medida={formatarEuros} porM2={formatarEurosM2} insuficiente={est.dados_insuficientes_venda} vazio="Sem estimativa de venda para esta freguesia." fonte={est.fonte_venda} />
             <CartaoEstimativa compacto cor="rent" titulo="Arrendamento" intervalo={est.renda} medida={formatarEurosMes} porM2={formatarRendaM2} insuficiente={est.dados_insuficientes_renda} vazio="Sem estimativa de renda para esta freguesia." fonte={est.fonte_renda} />
           </div>
         </Secao>

@@ -5,15 +5,15 @@
 
 import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { formatarEuros, formatarEurosMes, formatarPercentagem, formatarVariacao } from "@/lib/formato";
+import { formatarEuros, formatarEurosMes, formatarPercentagem, formatarPercentagemSinal, formatarVariacao } from "@/lib/formato";
 import { ganhoNoHorizonte, rendasLiquidasPorAno, rendasNoHorizonte, serieProjecao } from "@/lib/projecao";
 import type { Pressupostos, Resultado } from "@/lib/tipos";
 
 const VENDER = "#b4532a";
 const ARRENDAR = "#0f4c45";
 
-/** «Rendas em 5 anos (92 % de ocupação)»: o mesmo rótulo em todos os ecrãs. */
-export const rotuloRendas = (p: Pressupostos) => `Rendas em ${p.horizonte_anos} anos (${formatarPercentagem(p.ocupacao).replace(",00", "")} de ocupação)`;
+/** «Rendas brutas em 5 anos (92 % de ocupação)»: o mesmo rótulo em todos os ecrãs. */
+export const rotuloRendas = (p: Pressupostos) => `Rendas brutas em ${p.horizonte_anos} anos (${formatarPercentagem(p.ocupacao).replace(",00", "")} de ocupação)`;
 
 /** O ganho em chip: verde se sobe, vermelho se desce. */
 export function ChipVariacao({ ganho, fracao }: { ganho: number; fracao: number | null }) {
@@ -29,12 +29,12 @@ export function CartoesProjecao({ pressupostos: p, resultado: r, compacto = fals
     <div className="grid gap-4 sm:grid-cols-2">
       <section className={`rounded-xl border border-sell/20 bg-sell-soft ${compacto ? "p-4" : "p-5"}`}>
         <h2 className="text-sm font-bold text-sell">Vender</h2>
-        <p className="mt-2 text-xs text-ink-2">Daqui a {p.horizonte_anos} anos</p>
+        <p className="mt-2 text-xs text-ink-2">Valor do imóvel daqui a {p.horizonte_anos} anos</p>
         <p className={`${numero} font-extrabold tracking-tight`}>{formatarEuros(fim)}</p>
         <div className="mt-2">
           <ChipVariacao ganho={ganho} fracao={fracao} />
         </div>
-        {!compacto ? <p className="mt-3 text-xs text-ink-2">Se vender hoje recebe {formatarEuros(r.vender.valor_liquido)} líquidos (depois de custos e impostos).</p> : null}
+        {!compacto ? <p className="mt-3 text-xs text-ink-2">Antes de custos de venda e impostos. Se vender hoje, recebe {formatarEuros(r.vender.valor_liquido)} líquidos.</p> : null}
       </section>
       <section className={`rounded-xl border border-rent/20 bg-rent-soft ${compacto ? "p-4" : "p-5"}`}>
         <h2 className="text-sm font-bold text-rent">Arrendar</h2>
@@ -74,7 +74,7 @@ export function GraficoProjecao({ pressupostos, resultado }: { pressupostos: Pre
       </div>
       <p className="mt-2 text-xs text-ink-3">
         Valorização de {formatarPercentagem(pressupostos.valorizacao_anual)} ao ano
-        {pressupostos.origem.valorizacao_anual ? ` (${pressupostos.origem.valorizacao_anual})` : ""}. Rendas líquidas de despesas, IMI e IRS.
+        {pressupostos.origem.valorizacao_anual ? ` (${pressupostos.origem.valorizacao_anual})` : ""}. Rendas líquidas de despesas, IMI, Selo e IRS (as «rendas brutas» dos cartões são antes destes custos).
       </p>
     </section>
   );
@@ -98,17 +98,17 @@ export function IndicadoresPrincipais({ pressupostos: p, resultado: r }: { press
       <div className="mt-3 rounded-lg bg-sell-soft p-4">
         <h3 className="text-sm font-bold text-sell">Venda</h3>
         <ul className="mt-1">
-          <Linha rotulo="Valor estimado" valor={formatarEuros(fim)} />
+          <Linha rotulo={`Valor daqui a ${p.horizonte_anos} anos`} valor={formatarEuros(fim)} />
           <Linha rotulo="Ganho estimado" valor={formatarVariacao(ganho, null)} />
-          <Linha rotulo="Valorização" valor={fracao == null ? "—" : `${fracao < 0 ? "−" : "+"}${formatarPercentagem(Math.abs(fracao))}`} />
+          <Linha rotulo="Valorização" valor={fracao == null ? "—" : formatarPercentagemSinal(fracao)} />
           <Linha rotulo="Horizonte" valor={`${p.horizonte_anos} anos`} />
         </ul>
       </div>
       <div className="mt-3 rounded-lg bg-rent-soft p-4">
         <h3 className="text-sm font-bold text-rent">Arrendamento</h3>
         <ul className="mt-1">
-          <Linha rotulo="Renda mensal" valor={formatarEuros(p.renda_mensal)} />
-          <Linha rotulo={`Rendas (${p.horizonte_anos} anos)`} valor={formatarEuros(rendasNoHorizonte(p))} />
+          <Linha rotulo="Renda mensal" valor={formatarEurosMes(p.renda_mensal)} />
+          <Linha rotulo={`Rendas brutas (${p.horizonte_anos} anos)`} valor={formatarEuros(rendasNoHorizonte(p))} />
           <Linha rotulo="TIR" valor={r.arrendar.tir == null ? "—" : `${formatarPercentagem(r.arrendar.tir)} ao ano`} />
           <Linha rotulo="VAL" valor={formatarEuros(r.arrendar.val)} />
         </ul>

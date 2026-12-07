@@ -45,9 +45,12 @@ export const hojeISO = () => paraISO(new Date());
 
 const variacao = new Intl.NumberFormat("pt-PT", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "always" });
 
+/** Fração com sinal e uma casa, como no PDF: 0.163 → «+16,3 %». */
+export const formatarPercentagemSinal = (fracao: number) => variacao.format(fracao).replace(/\s?%$/, " %").replace("-", "−");
+
 /** Variação com sinal, como nos chips do PDF: «+52 000 € (+16,3 %)». */
 export function formatarVariacao(euros: number, fracao: number | null): string {
   const sinal = euros > 0 ? "+" : euros < 0 ? "−" : "";
   const parte = `${sinal}${formatarEuros(Math.abs(euros))}`;
-  return fracao == null ? parte : `${parte} (${variacao.format(fracao).replace(/\s?%$/, " %").replace("-", "−")})`;
+  return fracao == null ? parte : `${parte} (${formatarPercentagemSinal(fracao)})`;
 }
