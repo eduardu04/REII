@@ -37,6 +37,6 @@ def get_settings() -> Settings:
         stripe_webhook_secret=env("STRIPE_WEBHOOK_SECRET") or None,
         clerk_jwks_url=env("CLERK_JWKS_URL") or None,
         clerk_issuer=env("CLERK_ISSUER") or None,
-        app_url=env("APP_URL") or "http://localhost:3000",
+        app_url=env("APP_URL") or "http://localhost:3010",
         frontend_origin=env("FRONTEND_ORIGIN") or None,
     )

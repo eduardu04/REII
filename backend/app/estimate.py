@@ -97,11 +97,16 @@ def _estimar_tipo(
         fonte = Fonte(nome=f"Contributos REII (n={n})", periodo="últimos 24 meses", url="")
         return statistics.median(validos), n, False, fonte
     if serie_ine:
-        ultimo = serie_ine[-1]
-        codigo = CODIGO_INE[INDICADOR[tipo]]
-        fonte = Fonte(nome=f"INE, indicador {codigo}", periodo=ultimo.periodo, url=url_xurl(codigo))
-        return ultimo.valor, n, True, fonte
+        return serie_ine[-1].valor, n, True, _fonte_ine(tipo, serie_ine)
     return None, n, True, SEM_DADOS
+
+
+def _fonte_ine(tipo: TipoContributo, serie_ine: list[Ponto]) -> Fonte | None:
+    """O indicador do INE, o período do último ponto da série (já ordenada) e a ligação; `None` sem série."""
+    if not serie_ine:
+        return None
+    codigo = CODIGO_INE[INDICADOR[tipo]]
+    return Fonte(nome=f"INE, indicador {codigo}", periodo=serie_ine[-1].periodo, url=url_xurl(codigo))
 
 
 def estimar_zona(
@@ -137,6 +142,7 @@ def estimar_zona(
         fonte_renda=fonte_renda,
         valorizacao_anual=valorizacao_anual(serie_venda),
         serie_venda=serie_venda,
+        fonte_serie_venda=_fonte_ine("venda", serie_venda),
     )
 
 
