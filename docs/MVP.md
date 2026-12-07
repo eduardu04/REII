@@ -16,11 +16,21 @@ O MVP tem cerca de **30 % das funcionalidades do produto final**, numa zona-pilo
 
 O registo do imóvel e o contributo colaborativo são passos separados.
 
+## Contas e créditos (demo de 10/12)
+
+- **Login com Clerk** (instância de desenvolvimento). Login, registo e perfil não contam como funcionalidades principais.
+- A base de dados guarda só o identificador do Clerk, o saldo de créditos e o perfil opcional. O nome e o email ficam no Clerk, não na nossa base (NF04).
+- **Créditos** (os números da página de preços do site):
+  - a estimativa de mercado é grátis;
+  - a análise completa gasta 19 créditos; ver uma análise já feita ou simular não gasta;
+  - uma conta nova começa com 0 créditos.
+- **Pacotes**, comprados num checkout do Stripe **em modo de teste** (sem pagamentos reais): Uma análise, 19 créditos por 19 €; Família, 64 créditos por 49 €; Investidor, 150 créditos por 109 €.
+- Na apresentação entra-se com uma conta de teste do grupo, com a sessão já iniciada.
+- Em GPTSI, o login e o Stripe de teste são os pedidos de alteração PA-08 e PA-07 (T5_1), à espera da decisão do Sponsor.
+
 ## Fora do MVP
 
-Contas de utilizador e histórico · relatório PDF automático · Alojamento Local · painel de administração.
-
-Os créditos funcionam sem conta: o saldo fica no navegador e o Stripe corre em modo de teste.
+Histórico de versões das análises · pagamentos reais · relatório PDF automático · Alojamento Local · painel de administração.
 
 ## Website
 
