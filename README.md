@@ -23,7 +23,7 @@ Detalhe em [`docs/arquitetura.md`](docs/arquitetura.md).
 
 | Pasta | O quê |
 |---|---|
-| `frontend/site/` | Website corporativo (Next.js) |
+| `frontend/site/` | Website corporativo em Next.js: Início, Como funciona, Para quem é, Preços (ver `frontend/site/README.md`) |
 | `frontend/app/` | MVP (Next.js) |
 | `backend/` | API FastAPI + motores de estimativa e financeiro |
 | `supabase/` | Migrações da base de dados |
@@ -44,6 +44,12 @@ cd frontend/app
 npm install
 cp .env.example .env.local
 npm run dev                          # http://localhost:3000
+
+# site público (os botões «Entrar» e «Analisar» levam ao MVP em NEXT_PUBLIC_APP_URL)
+cd frontend/site
+npm install
+cp .env.example .env.local           # NEXT_PUBLIC_APP_URL=http://localhost:3000
+npm run dev -- -p 3001               # http://localhost:3001
 ```
 
 ## Regras do repositório
