@@ -4,24 +4,52 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { AvisoInformativo } from "./aviso-informativo";
 import { BlocoExplicacao } from "./bloco-explicacao";
-import { ComparacaoEstrategias, ListaAvisos, RendaEquilibrio, TabelaCenarios } from "./blocos-resultado";
+import { ListaAvisos, RendaEquilibrio, TabelaCenarios } from "./blocos-resultado";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "./campos";
 import { ComAnalise } from "./com-analise";
 import { PainelSimulacao } from "./painel-simulacao";
 import { Passos } from "./passos";
+import { CartoesProjecao, GraficoProjecao, IndicadoresPrincipais } from "./projecao";
 import { ResumoImovel } from "./resumo-imovel";
-import type { Analise, Imovel, Resultado } from "@/lib/tipos";
+import { formatarEuros, formatarEurosMes } from "@/lib/formato";
+import type { Analise, Imovel, Pressupostos, Resultado } from "@/lib/tipos";
+
+/** «Resumo da análise» do PDF: valor de hoje, renda e horizonte, e a ligação para os detalhes. */
+function ResumoAnalise({ pressupostos: p, analiseId }: { pressupostos: Pressupostos; analiseId: string }) {
+  const itens = [
+    { rotulo: "Valor atual do imóvel", valor: formatarEuros(p.valor_venda) },
+    { rotulo: "Renda mensal estimada", valor: formatarEurosMes(p.renda_mensal) },
+    { rotulo: "Horizonte da análise", valor: `${p.horizonte_anos} anos` },
+  ];
+  return (
+    <section className="rounded-xl border border-line bg-background p-5">
+      <h2 className="text-base font-bold">Resumo da análise</h2>
+      <dl className="mt-3 grid gap-4 sm:grid-cols-3">
+        {itens.map((i) => (
+          <div key={i.rotulo}>
+            <dt className="text-xs text-ink-2">{i.rotulo}</dt>
+            <dd className="mt-0.5 text-sm font-bold">{i.valor}</dd>
+          </div>
+        ))}
+      </dl>
+      <Link href={`/analises/${analiseId}/detalhes`} className={`${CLASSE_BOTAO_PRIMARIO} mt-4`}>
+        Ver detalhes da análise →
+      </Link>
+    </section>
+  );
+}
 
 function Resultados({ analise, imovel, erroImovel }: { analise: Analise; imovel: Imovel | null; erroImovel: ReactNode }) {
-  const [simulado, setSimulado] = useState<Resultado | null>(null);
-  const resultado = simulado ?? analise.resultado;
+  const [simulado, setSimulado] = useState<{ resultado: Resultado; pressupostos: Pressupostos } | null>(null);
+  const resultado = simulado?.resultado ?? analise.resultado;
+  const pressupostos = simulado?.pressupostos ?? analise.pressupostos;
   const id = analise.id;
   return (
     <div>
       <Passos atual={4} hrefs={[undefined, `/imoveis/${analise.imovel_id}/pressupostos`, `/imoveis/${analise.imovel_id}/estimativa`]} />
-      <p className="text-xs font-semibold text-ink-3">Passo 4 de 4</p>
-      <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Resultados</h1>
-      <p className="mb-6 mt-2 text-sm text-ink-2">Vender ou arrendar, lado a lado, com os pressupostos que definiu. A decisão é sua.</p>
+      <p className="inline-flex rounded-full bg-rent-soft px-2.5 py-0.5 text-xs font-bold text-rent">Resultados da análise</p>
+      <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Projeção do seu imóvel a {pressupostos.horizonte_anos} anos</h1>
+      <p className="mb-6 mt-2 text-sm text-ink-2">Os dois caminhos, lado a lado, com os pressupostos que definiu. A IA explica cada número; a decisão é sua.</p>
       {erroImovel ?? <ResumoImovel imovel={imovel} />}
 
       {simulado ? (
@@ -32,9 +60,10 @@ function Resultados({ analise, imovel, erroImovel }: { analise: Analise; imovel:
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
-          <ComparacaoEstrategias resultado={resultado} />
+          <CartoesProjecao pressupostos={pressupostos} resultado={resultado} />
+          <GraficoProjecao pressupostos={pressupostos} resultado={resultado} />
+          <ResumoAnalise pressupostos={pressupostos} analiseId={id} />
           <TabelaCenarios cenarios={resultado.cenarios} />
-          <RendaEquilibrio resultado={resultado} />
           <ListaAvisos resultado={resultado} />
           <BlocoExplicacao analise={analise} emSimulacao={simulado !== null} />
           <AvisoInformativo />
@@ -47,8 +76,10 @@ function Resultados({ analise, imovel, erroImovel }: { analise: Analise; imovel:
             </Link>
           </div>
         </div>
-        <aside className="lg:self-start">
-          <PainelSimulacao analise={analise} aoSimular={setSimulado} />
+        <aside className="space-y-6 lg:self-start">
+          <IndicadoresPrincipais pressupostos={pressupostos} resultado={resultado} />
+          <RendaEquilibrio resultado={resultado} />
+          <PainelSimulacao analise={analise} aoSimular={(r, p) => setSimulado(r && p ? { resultado: r, pressupostos: p } : null)} />
         </aside>
       </div>
     </div>

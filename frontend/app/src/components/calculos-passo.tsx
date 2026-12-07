@@ -5,6 +5,7 @@ import { AvisoInformativo } from "./aviso-informativo";
 import { ComparacaoEstrategias } from "./blocos-resultado";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "./campos";
 import { ComAnalise } from "./com-analise";
+import { GraficoFluxos, GraficoProjecao, MosaicosIndicadores } from "./projecao";
 import { ResumoImovel } from "./resumo-imovel";
 import { SeparadoresDetalhes } from "./separadores-detalhes";
 import { BlocoFiscal, TabelaFluxos, TabelaPressupostos } from "./tabelas-calculo";
@@ -22,6 +23,11 @@ export function CalculosPasso() {
           {erroImovel ?? <ResumoImovel imovel={imovel} />}
           <SeparadoresDetalhes analiseId={analise.id} atual="calculos" />
           <div className="space-y-6">
+            <MosaicosIndicadores resultado={analise.resultado} pressupostos={analise.pressupostos} />
+            <div className="grid gap-6 lg:grid-cols-2">
+              <GraficoProjecao pressupostos={analise.pressupostos} resultado={analise.resultado} />
+              <GraficoFluxos resultado={analise.resultado} />
+            </div>
             <ComparacaoEstrategias resultado={analise.resultado} />
             <TabelaFluxos resultado={analise.resultado} />
             <BlocoFiscal fiscal={analise.resultado.fiscal} resultado={analise.resultado} />

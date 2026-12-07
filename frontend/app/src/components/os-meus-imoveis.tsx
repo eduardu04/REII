@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { AvisoInformativo } from "@/components/aviso-informativo";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "@/components/campos";
-import { formatarData, formatarEuros, formatarEurosMes, formatarNumero } from "@/lib/formato";
+import { ChipVariacao, rotuloRendas } from "@/components/projecao";
+import { formatarData, formatarEuros, formatarEurosMes, formatarNumero, formatarVariacao } from "@/lib/formato";
+import { ganhoNoHorizonte, rendasNoHorizonte } from "@/lib/projecao";
 import { rotuloEstado } from "@/lib/rotulos";
-import { useSaldo } from "@/lib/saldo";
 import type { Analise, Imovel } from "@/lib/tipos";
 import { useDados } from "@/lib/use-api";
 import type { Zona } from "@/lib/zona";
@@ -21,17 +22,19 @@ function ultimaPorImovel(analises: Analise[]): Map<string, Analise> {
   return mapa;
 }
 
-function Total({ rotulo, valor }: { rotulo: string; valor: string }) {
+function Total({ rotulo, valor, nota }: { rotulo: string; valor: string; nota?: string }) {
   return (
     <div className="rounded-xl border border-line bg-background p-5">
       <p className="text-sm text-ink-2">{rotulo}</p>
       <p className="mt-1 text-3xl font-extrabold tracking-tight">{valor}</p>
+      {nota ? <p className="mt-1 text-xs text-ink-3">{nota}</p> : null}
     </div>
   );
 }
 
 function CartaoImovel({ imovel, zona, analise }: { imovel: Imovel; zona: Zona | undefined; analise: Analise | undefined }) {
-  const anos = analise?.pressupostos.horizonte_anos;
+  const p = analise?.pressupostos;
+  const projecao = p ? ganhoNoHorizonte(p) : null;
   return (
     <li className="rounded-xl border border-line bg-background p-5">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto] lg:items-center">
@@ -46,19 +49,22 @@ function CartaoImovel({ imovel, zona, analise }: { imovel: Imovel; zona: Zona | 
             {analise ? <li>Última análise: {formatarData(analise.criado_em)}</li> : <li>Ainda sem análise</li>}
           </ul>
         </div>
-        {analise ? (
+        {analise && p && projecao ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-sell/20 bg-sell-soft p-4">
               <p className="text-xs font-bold text-sell">Vender</p>
-              <p className="mt-2 text-xs text-ink-2">Valor líquido hoje</p>
-              <p className="text-xl font-extrabold">{formatarEuros(analise.resultado.vender.valor_liquido)}</p>
+              <p className="mt-2 text-xs text-ink-2">Daqui a {p.horizonte_anos} anos</p>
+              <p className="text-xl font-extrabold">{formatarEuros(projecao.fim)}</p>
+              <div className="mt-1">
+                <ChipVariacao ganho={projecao.ganho} fracao={projecao.fracao} />
+              </div>
             </div>
             <div className="rounded-xl border border-rent/20 bg-rent-soft p-4">
               <p className="text-xs font-bold text-rent">Arrendar</p>
-              <p className="mt-2 text-xs text-ink-2">Renda considerada</p>
-              <p className="text-xl font-extrabold">{formatarEurosMes(analise.pressupostos.renda_mensal)}</p>
+              <p className="mt-2 text-xs text-ink-2">Renda estimada</p>
+              <p className="text-xl font-extrabold">{formatarEurosMes(p.renda_mensal)}</p>
               <p className="mt-1 text-xs text-ink-2">
-                VAL a {anos} anos: <span className="font-bold text-ink">{formatarEuros(analise.resultado.arrendar.val)}</span>
+                {rotuloRendas(p)}: <span className="font-bold text-ink">{formatarEuros(rendasNoHorizonte(p))}</span>
               </p>
             </div>
           </div>
@@ -84,9 +90,13 @@ export function OsMeusImoveis() {
   const imoveis = useDados<Imovel[]>("/api/imoveis");
   const analises = useDados<Analise[]>("/api/analises");
   const zonas = useDados<Zona[]>("/api/zonas");
-  const { creditos } = useSaldo();
   const ultimas = useMemo(() => ultimaPorImovel(analises.dados ?? []), [analises.dados]);
   const lista = useMemo(() => [...(imoveis.dados ?? [])].sort((a, b) => b.criado_em.localeCompare(a.criado_em)), [imoveis.dados]);
+
+  const analisadas = [...ultimas.values()];
+  const potencial = analisadas.reduce((soma, a) => soma + ganhoNoHorizonte(a.pressupostos).ganho, 0);
+  const horizontes = new Set(analisadas.map((a) => a.pressupostos.horizonte_anos));
+  const horizonte = horizontes.size === 1 ? ` (${[...horizontes][0]} anos)` : "";
 
   const erro = imoveis.erro ?? analises.erro;
   const aCarregar = imoveis.aCarregar || analises.aCarregar;
@@ -104,9 +114,13 @@ export function OsMeusImoveis() {
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <Total rotulo="Imóveis" valor={imoveis.dados ? formatarNumero(imoveis.dados.length) : "…"} />
-        <Total rotulo="Análises" valor={analises.dados ? formatarNumero(analises.dados.length) : "…"} />
-        <Total rotulo="Créditos" valor={creditos ? formatarNumero(creditos.saldo) : "…"} />
+        <Total rotulo="Imóveis analisados" valor={analises.dados ? formatarNumero(ultimas.size) : "…"} nota={imoveis.dados ? `De ${formatarNumero(imoveis.dados.length)} imóveis registados` : undefined} />
+        <Total
+          rotulo={`Potencial de valorização${horizonte}`}
+          valor={analises.dados ? (analisadas.length ? formatarVariacao(potencial, null) : "—") : "…"}
+          nota={analisadas.length ? `Soma ${analisadas.length === 1 ? "do imóvel analisado" : `dos ${analisadas.length} imóveis analisados`}, cenário central` : undefined}
+        />
+        <Total rotulo="Análises guardadas" valor={analises.dados ? formatarNumero(analises.dados.length) : "…"} />
       </div>
 
       <div className="mt-8">

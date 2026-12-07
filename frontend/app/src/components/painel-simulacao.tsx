@@ -33,7 +33,7 @@ const textosIniciais = (p: Pressupostos): Textos =>
  * `POST /simular` (sem debitar nem gravar). Espera ~400 ms depois da última alteração; só a última resposta conta.
  * `aoSimular(null)` = voltar aos valores da análise.
  */
-export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSimular: (resultado: Resultado | null) => void }) {
+export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSimular: (resultado: Resultado | null, pressupostos?: Pressupostos) => void }) {
   const chamar = useApi();
   const original = analise.pressupostos;
   const [textosDaAnalise] = useState<Textos>(() => textosIniciais(original));
@@ -89,7 +89,7 @@ export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSi
       try {
         const resultado = await chamar<Resultado>(`/api/analises/${analise.id}/simular`, { metodo: "POST", corpo: { pressupostos }, repetir: true });
         if (sequencia.current !== minha) return;
-        aoSimular(resultado);
+        aoSimular(resultado, pressupostos);
       } catch (e) {
         if (sequencia.current === minha) setErroPedido(e instanceof Error ? e.message : "Não foi possível simular.");
       } finally {

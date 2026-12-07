@@ -17,7 +17,7 @@ const ICONES: Record<Icone, string> = {
   graficos: "M5 20V10M12 20V4M19 20v-7",
   documento: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
   contribuir: "M12 20V8M7 12l5-5 5 5M5 20h14",
-  creditos: "M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 10a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4M12 17.5v.01",
+  creditos: "M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5",
   conta: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",
 };
 
@@ -146,9 +146,9 @@ function ConchaVisivel({ children }: { children: ReactNode }) {
         </div>
         <Navegacao aoNavegar={() => setAberto(false)} />
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col bg-page print:bg-white">
         <div className="print:hidden">{MODO_EXEMPLO ? FAIXA_EXEMPLO : null}</div>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8 print:max-w-none print:p-0">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8 print:max-w-none print:p-0">
           <div className="print:hidden">
             <AAcordarGlobal />
           </div>

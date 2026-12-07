@@ -8,9 +8,11 @@ import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "./campos";
 import { ComAnalise } from "./com-analise";
 import { Explicacao } from "./explicacao";
 import { Fonte } from "./fonte";
+import { CartoesProjecao, GraficoProjecao, IndicadoresPrincipais, rotuloRendas } from "./projecao";
 import { ResumoImovel } from "./resumo-imovel";
 import { BlocoFiscal, TabelaFluxos, TabelaPressupostos } from "./tabelas-calculo";
-import { formatarData, formatarEuros, formatarEurosM2, formatarEurosMes, formatarRendaM2 } from "@/lib/formato";
+import { formatarData, formatarEuros, formatarEurosM2, formatarEurosMes, formatarPercentagem, formatarRendaM2 } from "@/lib/formato";
+import { ganhoNoHorizonte, rendasNoHorizonte } from "@/lib/projecao";
 import type { Analise, Fonte as FonteDados, Imovel } from "@/lib/tipos";
 
 /** As fontes distintas da análise, na ordem em que aparecem. */
@@ -33,6 +35,31 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
   );
 }
 
+/** «O que os números mostram» (PDF p. 11): a síntese da análise em três frases, só com números dela. */
+function Sintese({ analise }: { analise: Analise }) {
+  const p = analise.pressupostos;
+  const { fim, fracao } = ganhoNoHorizonte(p);
+  const val = analise.resultado.arrendar.val;
+  return (
+    <section className="mb-8 rounded-xl border border-rent/20 bg-rent-soft p-5">
+      <h2 className="text-base font-bold text-rent">O que os números mostram</h2>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
+        <li>
+          Potencial de valorização de {fracao == null ? "—" : formatarPercentagem(fracao)} em {p.horizonte_anos} anos: o imóvel passa de {formatarEuros(p.valor_venda)} para {formatarEuros(fim)}.
+        </li>
+        <li>
+          Arrendar a {formatarEurosMes(p.renda_mensal)} dá {formatarEuros(rendasNoHorizonte(p))} de {rotuloRendas(p).charAt(0).toLowerCase() + rotuloRendas(p).slice(1)}.
+        </li>
+        {val != null ? (
+          <li>
+            {val >= 0 ? "Arrendar e vender no fim vale mais do que vender hoje" : "Vender hoje vale mais do que arrendar e vender no fim"}, a valores de hoje (VAL de {formatarEuros(val)}).
+          </li>
+        ) : null}
+      </ul>
+    </section>
+  );
+}
+
 function Relatorio({ analise, imovel, erroImovel }: { analise: Analise; imovel: Imovel | null; erroImovel: React.ReactNode }) {
   const est = analise.estimativa;
   const fontes = fontesDaAnalise(analise);
@@ -50,11 +77,20 @@ function Relatorio({ analise, imovel, erroImovel }: { analise: Analise; imovel: 
       <h1 className="hidden text-2xl font-extrabold tracking-tight print:block">REII · Relatório da análise</h1>
       <p className="mb-6 mt-2 text-sm text-ink-2">Vender ou arrendar, tudo junto: estimativa, pressupostos, resultados e fontes. Analisado em {formatarData(analise.criado_em)}.</p>
       {erroImovel ?? <ResumoImovel imovel={imovel} />}
+      <Sintese analise={analise} />
 
       <div className="space-y-8">
+        <Secao titulo={`Projeção a ${analise.pressupostos.horizonte_anos} anos`}>
+          <CartoesProjecao pressupostos={analise.pressupostos} resultado={analise.resultado} />
+          <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+            <GraficoProjecao pressupostos={analise.pressupostos} resultado={analise.resultado} />
+            <IndicadoresPrincipais pressupostos={analise.pressupostos} resultado={analise.resultado} />
+          </div>
+        </Secao>
+
         <Secao titulo="Estimativa de mercado">
           <div className="grid gap-4 sm:grid-cols-2">
-            <CartaoEstimativa compacto cor="sell" titulo="Venda" intervalo={est.venda} medida={formatarEuros} porM2={formatarEurosM2} insuficiente={est.dados_insuficientes_venda} vazio="Sem estimativa de venda para esta freguesia." fonte={est.fonte_venda} />
+            <CartaoEstimativa compacto cor="sell" titulo="Venda" intervalo={est.venda} medida={formatarEuros} porM2={formatarEurosM2} insuficiente={est.dados_insuficientes_venda} vazio="Sem estimativa de venda para esta freguesia." />
             <CartaoEstimativa compacto cor="rent" titulo="Arrendamento" intervalo={est.renda} medida={formatarEurosMes} porM2={formatarRendaM2} insuficiente={est.dados_insuficientes_renda} vazio="Sem estimativa de renda para esta freguesia." fonte={est.fonte_renda} />
           </div>
         </Secao>
