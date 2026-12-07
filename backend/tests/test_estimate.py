@@ -201,3 +201,15 @@ def test_areas_no_limite():
     z = estimar_zona(ZONA, indicadores(venda=5000.0, renda=15.0), [], [], HOJE)
     assert estimar_imovel(z, 10, "bom", [], []).venda.mediana == pytest.approx(50_000)
     assert estimar_imovel(z, 1000, "bom", [], []).renda.mediana == pytest.approx(15_000)
+
+
+def test_fonte_da_serie_de_venda_e_sempre_a_do_ine():
+    """Com 5 contributos a `fonte_venda` passa a ser a do REII; a série continua a ser do INE (m33)."""
+    z = estimar_zona(ZONA, indicadores(), vendas(5000, 5100, 5200, 5300, 5400), [], HOJE)
+    assert z.fonte_venda.nome == "Contributos REII (n=5)"
+    assert z.fonte_serie_venda == FONTE_INE_VENDA
+    assert estimar_imovel(z, 80, "bom", [], []).fonte_serie_venda == FONTE_INE_VENDA
+
+
+def test_sem_serie_de_venda_nao_ha_fonte_da_serie():
+    assert estimar_zona(ZONA, {}, [], [], HOJE).fonte_serie_venda is None

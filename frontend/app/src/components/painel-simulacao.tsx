@@ -9,7 +9,7 @@ import { soErros, validarNumero, type Erros } from "@/lib/validacao";
 import { Campo, CLASSE_BOTAO_SECUNDARIO, CLASSE_ENTRADA, EntradaNumero } from "./campos";
 import { ORIGEM_UTILIZADOR } from "./pressupostos-form";
 
-type CampoSimulavel = "valor_venda" | "renda_mensal" | "taxa_desconto" | "ocupacao";
+type CampoSimulavel = "valor_venda" | "renda_mensal" | "taxa_desconto" | "ocupacao" | "valorizacao_anual";
 
 // Limites de `Pressupostos` em backend/app/schemas.py (percentagens já em %).
 const CAMPOS: { campo: CampoSimulavel; etiqueta: string; unidade: string; min: number; max: number; excluirMin?: boolean; pct?: boolean }[] = [
@@ -17,6 +17,7 @@ const CAMPOS: { campo: CampoSimulavel; etiqueta: string; unidade: string; min: n
   { campo: "renda_mensal", etiqueta: "Renda mensal", unidade: "€/mês", min: 0, max: 1_000_000, excluirMin: true },
   { campo: "taxa_desconto", etiqueta: "Taxa de desconto (juro)", unidade: "%", min: 0, max: 20, pct: true },
   { campo: "ocupacao", etiqueta: "Ocupação", unidade: "%", min: 50, max: 100, pct: true },
+  { campo: "valorizacao_anual", etiqueta: "Valorização anual", unidade: "%", min: -10, max: 20, pct: true },
 ];
 
 const ESPERA_MS = 400;
@@ -29,7 +30,7 @@ const textosIniciais = (p: Pressupostos): Textos =>
   Object.fromEntries(CAMPOS.map((c) => [c.campo, textoArredondado(valorDoCampo(c, p), casasDoCampo(c.unidade))])) as Textos;
 
 /**
- * Simulação (RF09): muda valor de venda, renda, taxa de desconto, ocupação e horizonte e mostra as contas refeitas por
+ * Simulação (RF09): muda valor de venda, renda, taxa de desconto, ocupação, valorização anual e horizonte e mostra as contas refeitas por
  * `POST /simular` (sem debitar nem gravar). Espera ~400 ms depois da última alteração; só a última resposta conta.
  * `aoSimular(null)` = voltar aos valores da análise.
  */

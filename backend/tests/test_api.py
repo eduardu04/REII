@@ -252,8 +252,8 @@ def test_pressupostos_com_bpstat_em_baixo_usa_taxa_guardada(cliente, repo):
     assert p["origem"]["taxa_desconto"] == (
         "BPstat, série 12904069, 2026-09 · cópia guardada (BPstat indisponível)"
     )
-    assert p["valor_venda"] == pytest.approx(VENDA_A[-1].valor * AREA)
-    assert p["renda_mensal"] == pytest.approx(RENDA_A[-1].valor * AREA)
+    assert p["valor_venda"] == round(VENDA_A[-1].valor * AREA)
+    assert p["renda_mensal"] == round(RENDA_A[-1].valor * AREA)
 
 
 def test_pressupostos_com_bpstat_ativa_usa_e_guarda_a_taxa_nova(cliente, repo):
