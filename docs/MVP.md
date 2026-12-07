@@ -18,7 +18,7 @@ O registo do imóvel e o contributo colaborativo são passos separados.
 
 ## Contas e créditos (demo de 10/12)
 
-- **Login com Clerk** (instância de desenvolvimento). Login, registo e perfil não contam como funcionalidades principais.
+- **Login com Clerk** (instância de desenvolvimento), com «Os meus imóveis» e o histórico das análises de cada utilizador. Login, registo e perfil não contam como funcionalidades principais.
 - A base de dados guarda só o identificador do Clerk, o saldo de créditos e o perfil opcional. O nome e o email ficam no Clerk, não na nossa base (NF04).
 - **Créditos** (os números da página de preços do site):
   - a estimativa de mercado é grátis;
@@ -30,7 +30,7 @@ O registo do imóvel e o contributo colaborativo são passos separados.
 
 ## Fora do MVP
 
-Histórico de versões das análises · pagamentos reais · relatório PDF automático · Alojamento Local · painel de administração.
+Pagamentos reais · relatório PDF automático · Alojamento Local · painel de administração.
 
 ## Website
 
