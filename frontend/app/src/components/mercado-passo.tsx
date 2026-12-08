@@ -6,6 +6,7 @@ import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "./campos";
 import { ComAnalise } from "./com-analise";
 import { ResumoImovel } from "./resumo-imovel";
 import { SeparadoresDetalhes } from "./separadores-detalhes";
+import { Termo } from "./termo";
 import { formatarData, formatarEurosM2, formatarNumero, formatarRendaM2 } from "@/lib/formato";
 import { LIMIAR_CONTRIBUTOS, TEXTO_DADOS_INSUFICIENTES } from "@/lib/rotulos";
 import type { Imovel, Origem, Tipologia, TipoContributo } from "@/lib/tipos";
@@ -35,7 +36,9 @@ function Contagem({ titulo, n }: { titulo: string; n: number }) {
   const suficiente = n >= LIMIAR_CONTRIBUTOS;
   return (
     <section className="rounded-xl border border-line bg-background p-5">
-      <h2 className="text-sm font-bold text-ink-2">{titulo}</h2>
+      <h2 className="text-sm font-bold text-ink-2">
+        <Termo termo="contributos">{titulo}</Termo>
+      </h2>
       <p className="mt-3 text-2xl font-extrabold tracking-tight">
         {formatarNumero(n)} <span className="text-sm font-semibold text-ink-3">(mínimo {LIMIAR_CONTRIBUTOS})</span>
       </p>
@@ -54,7 +57,9 @@ function TabelaContributos({ lista }: { lista: ContributoPublico[] }) {
         <thead>
           <tr className="border-b border-line text-left text-xs text-ink-3">
             <th scope="col" className="py-2 pr-4 font-semibold">Tipo</th>
-            <th scope="col" className="py-2 pr-4 text-right font-semibold">€/m²</th>
+            <th scope="col" className="py-2 pr-4 text-right font-semibold">
+              <Termo termo="eur_m2">€/m²</Termo>
+            </th>
             <th scope="col" className="py-2 pr-4 font-semibold">Tipologia</th>
             <th scope="col" className="py-2 pr-4 font-semibold">Data</th>
             <th scope="col" className="py-2 font-semibold">Origem</th>

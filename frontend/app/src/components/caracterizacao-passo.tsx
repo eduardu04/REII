@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Cartao, Campo, CLASSE_BOTAO_PRIMARIO, CLASSE_ENTRADA, EntradaNumero } from "@/components/campos";
 import { Passos } from "@/components/passos";
+import { Termo } from "@/components/termo";
 import { hojeISO } from "@/lib/formato";
 import { lerNumero } from "@/lib/numeros";
 import { ESTADOS, TIPOLOGIAS } from "@/lib/rotulos";
@@ -191,12 +192,18 @@ export function CaracterizacaoPasso() {
             </div>
           </Cartao>
 
-          <Cartao titulo="Para incluir IMI e mais-valias" descricao="Opcional. Sem estes dados, o IMI e as mais-valias ficam de fora das contas, e a análise diz-lho.">
+          <Cartao
+            titulo={
+              <>
+                Para incluir <Termo termo="imi">IMI</Termo> e <Termo termo="mais_valia">mais-valias</Termo>
+              </>
+            }
+            descricao="Opcional. Sem estes dados, o IMI e as mais-valias ficam de fora das contas, e a análise diz-lho.">
             <div className="grid gap-5 sm:grid-cols-2">
               <Campo id="ano_construcao" etiqueta="Ano de construção" erro={erros.ano_construcao}>
                 <EntradaNumero id="ano_construcao" valor={f.ano_construcao} aoMudar={(v) => mudar("ano_construcao", v)} erro={erros.ano_construcao} />
               </Campo>
-              <Campo id="vpt" etiqueta="Valor patrimonial tributário (VPT)" erro={erros.vpt} ajuda="Está na caderneta predial.">
+              <Campo id="vpt" etiqueta="Valor patrimonial tributário (VPT)" termo="vpt" erro={erros.vpt} ajuda="Está na caderneta predial.">
                 <EntradaNumero id="vpt" valor={f.vpt} aoMudar={(v) => mudar("vpt", v)} sufixo="€" erro={erros.vpt} />
               </Campo>
               <Campo id="valor_aquisicao" etiqueta="Valor de aquisição" erro={erros.valor_aquisicao}>
