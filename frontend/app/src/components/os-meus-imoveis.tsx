@@ -55,7 +55,9 @@ function CartaoImovel({ imovel, zona, analise }: { imovel: Imovel; zona: Zona | 
             <div className="rounded-xl border border-sell/20 bg-sell-soft p-4">
               <p className="text-xs font-bold text-sell">Vender</p>
               <p className="mt-2 text-xs text-ink-2">
-                <Termo termo="valorizacao_anual">Valor daqui a {p.horizonte_anos} anos</Termo>
+                <Termo termo="valorizacao_anual" rotulo={`Valor daqui a ${p.horizonte_anos} anos`}>
+                  Valor daqui a {p.horizonte_anos} anos
+                </Termo>
               </p>
               <p className="text-xl font-extrabold">{formatarEuros(projecao.fim)}</p>
               <div className="mt-1">
@@ -65,7 +67,9 @@ function CartaoImovel({ imovel, zona, analise }: { imovel: Imovel; zona: Zona | 
             <div className="rounded-xl border border-rent/20 bg-rent-soft p-4">
               <p className="text-xs font-bold text-rent">Arrendar</p>
               <p className="mt-2 text-xs text-ink-2">
-                <Termo termo="renda_mensal">Renda estimada</Termo>
+                <Termo termo="renda_mensal" rotulo="Renda estimada">
+                  Renda estimada
+                </Termo>
               </p>
               <p className="text-xl font-extrabold">{formatarEurosMes(p.renda_mensal)}</p>
               <p className="mt-1 text-xs text-ink-2">

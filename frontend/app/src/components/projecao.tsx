@@ -7,7 +7,9 @@ import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatarEuros, formatarEurosMes, formatarPercentagem, formatarPercentagemSinal, formatarVariacao } from "@/lib/formato";
 import { ganhoNoHorizonte, rendasLiquidasPorAno, rendasNoHorizonte, serieProjecao } from "@/lib/projecao";
+import type { ChaveTermo } from "@/lib/glossario";
 import type { Pressupostos, Resultado } from "@/lib/tipos";
+import { Termo } from "./termo";
 
 const VENDER = "#b4532a";
 const ARRENDAR = "#0f4c45";
@@ -80,10 +82,18 @@ export function GraficoProjecao({ pressupostos, resultado }: { pressupostos: Pre
   );
 }
 
-function Linha({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
+function Linha({ rotulo, valor, termo }: { rotulo: string; valor: ReactNode; termo?: ChaveTermo }) {
   return (
     <li className="flex items-baseline justify-between gap-4 py-1.5 text-sm">
-      <span className="text-ink-2">{rotulo}</span>
+      <span className="text-ink-2">
+        {termo ? (
+          <Termo termo={termo} rotulo={rotulo}>
+            {rotulo}
+          </Termo>
+        ) : (
+          rotulo
+        )}
+      </span>
       <span className="text-right font-bold text-ink">{valor}</span>
     </li>
   );
@@ -101,16 +111,16 @@ export function IndicadoresPrincipais({ pressupostos: p, resultado: r }: { press
           <Linha rotulo={`Valor daqui a ${p.horizonte_anos} anos`} valor={formatarEuros(fim)} />
           <Linha rotulo="Ganho estimado" valor={formatarVariacao(ganho, null)} />
           <Linha rotulo="Valorização" valor={fracao == null ? "—" : formatarPercentagemSinal(fracao)} />
-          <Linha rotulo="Horizonte" valor={`${p.horizonte_anos} anos`} />
+          <Linha rotulo="Horizonte" termo="horizonte" valor={`${p.horizonte_anos} anos`} />
         </ul>
       </div>
       <div className="mt-3 rounded-lg bg-rent-soft p-4">
         <h3 className="text-sm font-bold text-rent">Arrendamento</h3>
         <ul className="mt-1">
-          <Linha rotulo="Renda mensal" valor={formatarEurosMes(p.renda_mensal)} />
-          <Linha rotulo={`Rendas brutas (${p.horizonte_anos} anos)`} valor={formatarEuros(rendasNoHorizonte(p))} />
-          <Linha rotulo="TIR" valor={r.arrendar.tir == null ? "—" : `${formatarPercentagem(r.arrendar.tir)} ao ano`} />
-          <Linha rotulo="VAL" valor={formatarEuros(r.arrendar.val)} />
+          <Linha rotulo="Renda mensal" termo="renda_mensal" valor={formatarEurosMes(p.renda_mensal)} />
+          <Linha rotulo={`Rendas brutas (${p.horizonte_anos} anos)`} termo="ocupacao" valor={formatarEuros(rendasNoHorizonte(p))} />
+          <Linha rotulo="TIR" termo="tir" valor={r.arrendar.tir == null ? "—" : `${formatarPercentagem(r.arrendar.tir)} ao ano`} />
+          <Linha rotulo="VAL" termo="val" valor={formatarEuros(r.arrendar.val)} />
         </ul>
       </div>
     </section>
@@ -121,15 +131,17 @@ export function IndicadoresPrincipais({ pressupostos: p, resultado: r }: { press
 export function MosaicosIndicadores({ resultado: r, pressupostos: p }: { resultado: Resultado; pressupostos: Pressupostos }) {
   const a = r.arrendar;
   const mosaicos = [
-    { rotulo: "VAL", valor: formatarEuros(a.val), nota: a.val == null ? a.nao_aplicavel.val : `Arrendar ${p.horizonte_anos} anos e vender no fim, a valores de hoje (taxa de ${formatarPercentagem(p.taxa_desconto)})` },
-    { rotulo: "TIR", valor: a.tir == null ? "—" : `${formatarPercentagem(a.tir)} ao ano`, nota: a.tir == null ? a.nao_aplicavel.tir : "Rendimento anual de arrendar" },
-    { rotulo: "Cash-on-Cash", valor: formatarPercentagem(a.cash_on_cash), nota: a.cash_on_cash == null ? a.nao_aplicavel.cash_on_cash : "Fluxo do 1.º ano sobre o valor líquido de hoje" },
+    { rotulo: "VAL", termo: "val" as ChaveTermo, valor: formatarEuros(a.val), nota: a.val == null ? a.nao_aplicavel.val : `Arrendar ${p.horizonte_anos} anos e vender no fim, a valores de hoje (taxa de ${formatarPercentagem(p.taxa_desconto)})` },
+    { rotulo: "TIR", termo: "tir" as ChaveTermo, valor: a.tir == null ? "—" : `${formatarPercentagem(a.tir)} ao ano`, nota: a.tir == null ? a.nao_aplicavel.tir : "Rendimento anual de arrendar" },
+    { rotulo: "Cash-on-Cash", termo: "cash_on_cash" as ChaveTermo, valor: formatarPercentagem(a.cash_on_cash), nota: a.cash_on_cash == null ? a.nao_aplicavel.cash_on_cash : "Fluxo do 1.º ano sobre o valor líquido de hoje" },
   ];
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {mosaicos.map((m) => (
         <section key={m.rotulo} className="rounded-xl border border-line bg-background p-5">
-          <h2 className="text-sm font-bold text-ink-2">{m.rotulo}</h2>
+          <h2 className="text-sm font-bold text-ink-2">
+            <Termo termo={m.termo}>{m.rotulo}</Termo>
+          </h2>
           <p className="mt-1 text-2xl font-extrabold tracking-tight text-rent">{m.valor}</p>
           {m.nota ? <p className="mt-1 text-xs text-ink-3">{m.nota}</p> : null}
         </section>
