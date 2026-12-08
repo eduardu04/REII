@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { AvisoInformativo } from "./aviso-informativo";
 import { BlocoExplicacao } from "./bloco-explicacao";
-import { ComparacaoEstrategias, ListaAvisos, RendaEquilibrio, TabelaCenarios } from "./blocos-resultado";
+import { ListaAvisos, RendaEquilibrio, TabelaCenarios } from "./blocos-resultado";
 import { CLASSE_BOTAO_SECUNDARIO } from "./campos";
 import { ComAnalise } from "./com-analise";
 import { CartaoEstimativa } from "./cartao-estimativa";
 import { Perguntas } from "./perguntas";
+import { CartoesProjecao, GraficoProjecao, IndicadoresPrincipais } from "./projecao";
 import { ResumoImovel } from "./resumo-imovel";
 import { SeparadoresDetalhes } from "./separadores-detalhes";
 import { Termo } from "./termo";
@@ -28,6 +29,11 @@ export function DetalhesPasso() {
             <SeparadoresDetalhes analiseId={analise.id} atual="detalhes" />
             <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
               <div className="space-y-6">
+                <section aria-labelledby="oportunidade" className="space-y-3">
+                  <h2 id="oportunidade" className="text-base font-bold">Oportunidade de investimento</h2>
+                  <CartoesProjecao compacto pressupostos={analise.pressupostos} resultado={analise.resultado} />
+                </section>
+                <GraficoProjecao pressupostos={analise.pressupostos} resultado={analise.resultado} />
                 <section className="rounded-xl border border-line bg-background p-5">
                   <h2 className="text-base font-bold">
                     <Termo termo="estimativa" rotulo="Estimativa de mercado">Estimativa de mercado</Termo>
@@ -37,7 +43,7 @@ export function DetalhesPasso() {
                     <CartaoEstimativa compacto cor="rent" titulo="Arrendamento" intervalo={est.renda} medida={formatarEurosMes} porM2={formatarRendaM2} insuficiente={est.dados_insuficientes_renda} vazio="Sem estimativa para esta freguesia." fonte={est.fonte_renda} />
                   </div>
                 </section>
-                <ComparacaoEstrategias resultado={analise.resultado} />
+                <IndicadoresPrincipais pressupostos={analise.pressupostos} resultado={analise.resultado} />
                 <TabelaCenarios cenarios={analise.resultado.cenarios} />
                 <RendaEquilibrio resultado={analise.resultado} />
                 <ListaAvisos resultado={analise.resultado} />

@@ -8,6 +8,7 @@ import { AvisoInformativo } from "@/components/aviso-informativo";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "@/components/campos";
 import { Fonte } from "@/components/fonte";
 import { GraficoSerie } from "@/components/grafico-serie";
+import { ProjecaoPressupostos } from "@/components/projecao";
 import { Passos } from "@/components/passos";
 import { ResumoImovel } from "@/components/resumo-imovel";
 import { Termo } from "@/components/termo";
@@ -147,6 +148,8 @@ export function EstimativaPasso() {
                 vazio="Sem estimativa de renda para esta freguesia."
               />
             </div>
+
+            {pressupostos ? <ProjecaoPressupostos pressupostos={pressupostos} /> : null}
 
             {est.serie_venda.length > 0 ? (
               <section className="rounded-xl border border-line bg-background p-5">

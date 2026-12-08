@@ -2,8 +2,9 @@
 
 /*
  * REII · MVP
- * Mesmo sistema visual do website (frontend/site): Manrope, fundo branco, preto como cor principal.
- * As cores só aparecem nos dados: terracota = Vender, verde-escuro = Arrendar.
+ * Mesmo sistema visual do website (frontend/site) e dos ecrãs aprovados (PDF de 21/11): Manrope, verde da marca
+ * (#0f4c45) nos botões e no item ativo, texto quase preto, área de conteúdo creme com cartões brancos.
+ * Nos dados: terracota = Vender, verde-escuro = Arrendar.
  */
 
 :root {
@@ -16,6 +17,7 @@
   --rent-soft: #e6efeb;
   --sell: #b4532a;
   --sell-soft: #fbf1eb;
+  --page: #f7f5f0;
   --background: #ffffff;
   --foreground: var(--ink);
   --radius: 0.75rem;
@@ -31,6 +33,7 @@
   --color-rent-soft: var(--rent-soft);
   --color-sell: var(--sell);
   --color-sell-soft: var(--sell-soft);
+  --color-page: var(--page);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-manrope);

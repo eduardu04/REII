@@ -60,18 +60,23 @@ function TabelaContributos({ lista }: { lista: ContributoPublico[] }) {
             <th scope="col" className="py-2 pr-4 text-right font-semibold">
               <Termo termo="eur_m2">€/m²</Termo>
             </th>
-            <th scope="col" className="py-2 pr-4 font-semibold">Tipologia</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">Data</th>
+            <th scope="col" className="hidden py-2 pr-4 font-semibold sm:table-cell">Tipologia</th>
+            <th scope="col" className="hidden py-2 pr-4 font-semibold sm:table-cell">Data</th>
             <th scope="col" className="py-2 font-semibold">Origem</th>
           </tr>
         </thead>
         <tbody>
           {lista.map((c, i) => (
             <tr key={i} className="border-b border-line last:border-0">
-              <th scope="row" className={`py-2 pr-4 text-left font-semibold ${c.tipo === "venda" ? "text-sell" : "text-rent"}`}>{TEXTO_TIPO[c.tipo]}</th>
+              <th scope="row" className={`py-2 pr-4 text-left font-semibold ${c.tipo === "venda" ? "text-sell" : "text-rent"}`}>
+                {TEXTO_TIPO[c.tipo]}
+                <span className="block text-xs font-normal text-ink-2 sm:hidden">
+                  {c.tipologia} · {formatarData(c.data_ref)}
+                </span>
+              </th>
               <td className="py-2 pr-4 text-right font-bold">{c.tipo === "renda" ? formatarRendaM2(c.eur_m2) : formatarEurosM2(c.eur_m2)}</td>
-              <td className="py-2 pr-4">{c.tipologia}</td>
-              <td className="py-2 pr-4">{formatarData(c.data_ref)}</td>
+              <td className="hidden py-2 pr-4 sm:table-cell">{c.tipologia}</td>
+              <td className="hidden py-2 pr-4 sm:table-cell">{formatarData(c.data_ref)}</td>
               <td className="py-2">
                 {c.origem === "fonte_publica" && c.fonte_url ? (
                   <a href={c.fonte_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-rent underline underline-offset-2">
