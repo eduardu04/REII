@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { casasDoCampo, fracaoParaPercentagem, lerNumero, percentagemParaFracao, textoArredondado } from "@/lib/numeros";
+import type { ChaveTermo } from "@/lib/glossario";
 import { HORIZONTES } from "@/lib/rotulos";
 import type { Analise, Pressupostos, Resultado } from "@/lib/tipos";
 import { useApi } from "@/lib/use-api";
@@ -12,12 +13,12 @@ import { ORIGEM_UTILIZADOR } from "./pressupostos-form";
 type CampoSimulavel = "valor_venda" | "renda_mensal" | "taxa_desconto" | "ocupacao" | "valorizacao_anual";
 
 // Limites de `Pressupostos` em backend/app/schemas.py (percentagens já em %).
-const CAMPOS: { campo: CampoSimulavel; etiqueta: string; unidade: string; min: number; max: number; excluirMin?: boolean; pct?: boolean }[] = [
-  { campo: "valor_venda", etiqueta: "Valor de venda hoje", unidade: "€", min: 0, max: 100_000_000, excluirMin: true },
-  { campo: "renda_mensal", etiqueta: "Renda mensal", unidade: "€/mês", min: 0, max: 1_000_000, excluirMin: true },
-  { campo: "taxa_desconto", etiqueta: "Taxa de desconto (juro)", unidade: "%", min: 0, max: 20, pct: true },
-  { campo: "ocupacao", etiqueta: "Ocupação", unidade: "%", min: 50, max: 100, pct: true },
-  { campo: "valorizacao_anual", etiqueta: "Valorização anual", unidade: "%", min: -10, max: 20, pct: true },
+const CAMPOS: { campo: CampoSimulavel; etiqueta: string; termo: ChaveTermo; unidade: string; min: number; max: number; excluirMin?: boolean; pct?: boolean }[] = [
+  { campo: "valor_venda", etiqueta: "Valor de venda hoje", termo: "valor_venda", unidade: "€", min: 0, max: 100_000_000, excluirMin: true },
+  { campo: "renda_mensal", etiqueta: "Renda mensal", termo: "renda_mensal", unidade: "€/mês", min: 0, max: 1_000_000, excluirMin: true },
+  { campo: "taxa_desconto", etiqueta: "Taxa de desconto (juro)", termo: "taxa_desconto", unidade: "%", min: 0, max: 20, pct: true },
+  { campo: "ocupacao", etiqueta: "Ocupação", termo: "ocupacao", unidade: "%", min: 50, max: 100, pct: true },
+  { campo: "valorizacao_anual", etiqueta: "Valorização anual", termo: "valorizacao_anual", unidade: "%", min: -10, max: 20, pct: true },
 ];
 
 const ESPERA_MS = 400;
@@ -116,7 +117,7 @@ export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSi
       <p className="mt-1 text-sm text-ink-2">Altere os valores para ver as contas refeitas. A simulação não se guarda e não gasta créditos.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
         {CAMPOS.map((c) => (
-          <Campo key={c.campo} id={`sim-${c.campo}`} etiqueta={c.etiqueta} erro={erros[c.campo]}>
+          <Campo key={c.campo} id={`sim-${c.campo}`} etiqueta={c.etiqueta} termo={c.termo} erro={erros[c.campo]}>
             <EntradaNumero
               id={`sim-${c.campo}`}
               valor={textos[c.campo]}
@@ -130,7 +131,7 @@ export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSi
             />
           </Campo>
         ))}
-        <Campo id="sim-horizonte" etiqueta="Horizonte">
+        <Campo id="sim-horizonte" etiqueta="Horizonte" termo="horizonte">
           <select
             id="sim-horizonte"
             value={horizonte}

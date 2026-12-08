@@ -11,6 +11,7 @@ import { Perguntas } from "./perguntas";
 import { CartoesProjecao, GraficoProjecao, IndicadoresPrincipais } from "./projecao";
 import { ResumoImovel } from "./resumo-imovel";
 import { SeparadoresDetalhes } from "./separadores-detalhes";
+import { Termo } from "./termo";
 import { formatarData, formatarEuros, formatarEurosM2, formatarEurosMes, formatarRendaM2 } from "@/lib/formato";
 
 /** Passo ⑥: visão detalhada da análise e «Pergunte sobre esta análise». */
@@ -34,7 +35,9 @@ export function DetalhesPasso() {
                 </section>
                 <GraficoProjecao pressupostos={analise.pressupostos} resultado={analise.resultado} />
                 <section className="rounded-xl border border-line bg-background p-5">
-                  <h2 className="text-base font-bold">Estimativa de mercado</h2>
+                  <h2 className="text-base font-bold">
+                    <Termo termo="estimativa" rotulo="Estimativa de mercado">Estimativa de mercado</Termo>
+                  </h2>
                   <div className="mt-3 grid gap-4 sm:grid-cols-2">
                     <CartaoEstimativa compacto cor="sell" titulo="Venda" intervalo={est.venda} medida={formatarEuros} porM2={formatarEurosM2} insuficiente={est.dados_insuficientes_venda} vazio="Sem estimativa para esta freguesia." fonte={est.fonte_venda} />
                     <CartaoEstimativa compacto cor="rent" titulo="Arrendamento" intervalo={est.renda} medida={formatarEurosMes} porM2={formatarRendaM2} insuficiente={est.dados_insuficientes_renda} vazio="Sem estimativa para esta freguesia." fonte={est.fonte_renda} />

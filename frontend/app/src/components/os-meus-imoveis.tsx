@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { AvisoInformativo } from "@/components/aviso-informativo";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "@/components/campos";
+import { Termo } from "@/components/termo";
 import { ChipVariacao, rotuloRendas } from "@/components/projecao";
 import { formatarData, formatarEuros, formatarEurosMes, formatarNumero, formatarVariacao } from "@/lib/formato";
 import { ganhoNoHorizonte, rendasNoHorizonte } from "@/lib/projecao";
@@ -53,7 +54,9 @@ function CartaoImovel({ imovel, zona, analise }: { imovel: Imovel; zona: Zona | 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-sell/20 bg-sell-soft p-4">
               <p className="text-xs font-bold text-sell">Vender</p>
-              <p className="mt-2 text-xs text-ink-2">Valor daqui a {p.horizonte_anos} anos</p>
+              <p className="mt-2 text-xs text-ink-2">
+                <Termo termo="valorizacao_anual">Valor daqui a {p.horizonte_anos} anos</Termo>
+              </p>
               <p className="text-xl font-extrabold">{formatarEuros(projecao.fim)}</p>
               <div className="mt-1">
                 <ChipVariacao ganho={projecao.ganho} fracao={projecao.fracao} />
@@ -61,7 +64,9 @@ function CartaoImovel({ imovel, zona, analise }: { imovel: Imovel; zona: Zona | 
             </div>
             <div className="rounded-xl border border-rent/20 bg-rent-soft p-4">
               <p className="text-xs font-bold text-rent">Arrendar</p>
-              <p className="mt-2 text-xs text-ink-2">Renda estimada</p>
+              <p className="mt-2 text-xs text-ink-2">
+                <Termo termo="renda_mensal">Renda estimada</Termo>
+              </p>
               <p className="text-xl font-extrabold">{formatarEurosMes(p.renda_mensal)}</p>
               <p className="mt-1 text-xs text-ink-2">
                 {rotuloRendas(p)}: <span className="font-bold text-ink">{formatarEuros(rendasNoHorizonte(p))}</span>

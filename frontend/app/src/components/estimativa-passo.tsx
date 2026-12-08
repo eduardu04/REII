@@ -11,19 +11,23 @@ import { GraficoSerie } from "@/components/grafico-serie";
 import { ProjecaoPressupostos } from "@/components/projecao";
 import { Passos } from "@/components/passos";
 import { ResumoImovel } from "@/components/resumo-imovel";
+import { Termo } from "@/components/termo";
 import { SemDadosDeMercado } from "@/components/sem-dados";
 import { CreditosInsuficientes, ErroApi } from "@/lib/api";
 import { formatarEuros, formatarEurosM2, formatarEurosMes, formatarPercentagem, formatarRendaM2 } from "@/lib/formato";
 import { usePressupostosGuardados } from "@/lib/pressupostos-guardados";
 import { useSaldo } from "@/lib/saldo";
+import type { ChaveTermo } from "@/lib/glossario";
 import { CUSTO_ANALISE, type Analise, type Creditos, type Estimativa, type Imovel, type Pressupostos } from "@/lib/tipos";
 import { useApi, useDados } from "@/lib/use-api";
 import { fonteDaSerie } from "@/lib/zona";
 
-function Linha({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
+function Linha({ rotulo, termo, valor }: { rotulo: string; termo: ChaveTermo; valor: ReactNode }) {
   return (
     <li className="flex items-baseline justify-between gap-4 border-b border-line py-2 last:border-0">
-      <span className="text-sm text-ink-2">{rotulo}</span>
+      <span className="text-sm text-ink-2">
+        <Termo termo={termo}>{rotulo}</Termo>
+      </span>
       <span className="text-sm font-bold text-ink">{valor}</span>
     </li>
   );
@@ -149,7 +153,9 @@ export function EstimativaPasso() {
 
             {est.serie_venda.length > 0 ? (
               <section className="rounded-xl border border-line bg-background p-5">
-                <h2 className="text-base font-bold">Evolução do preço de venda na freguesia</h2>
+                <h2 className="text-base font-bold">
+                  <Termo termo="serie_ine">Evolução do preço de venda na freguesia</Termo>
+                </h2>
                 <p className="mb-3 mt-1 text-xs text-ink-3">Euros por metro quadrado, por período.</p>
                 <GraficoSerie pontos={est.serie_venda} descricao="Gráfico da evolução do preço de venda por metro quadrado na freguesia" />
                 <Fonte fonte={fonteDaSerie(est)} className="mt-3" />
@@ -178,11 +184,11 @@ export function EstimativaPasso() {
               <h2 className="text-base font-bold">Pressupostos utilizados</h2>
               {pressupostos ? (
                 <ul className="mt-2">
-                  <Linha rotulo="Horizonte" valor={`${pressupostos.horizonte_anos} anos`} />
-                  <Linha rotulo="Valorização anual" valor={formatarPercentagem(pressupostos.valorizacao_anual)} />
-                  <Linha rotulo="Taxa de ocupação" valor={formatarPercentagem(pressupostos.ocupacao)} />
-                  <Linha rotulo="Manutenção anual" valor={formatarEuros(pressupostos.manutencao_anual)} />
-                  <Linha rotulo="Taxa de desconto" valor={formatarPercentagem(pressupostos.taxa_desconto)} />
+                  <Linha rotulo="Horizonte" termo="horizonte" valor={`${pressupostos.horizonte_anos} anos`} />
+                  <Linha rotulo="Valorização anual" termo="valorizacao_anual" valor={formatarPercentagem(pressupostos.valorizacao_anual)} />
+                  <Linha rotulo="Taxa de ocupação" termo="ocupacao" valor={formatarPercentagem(pressupostos.ocupacao)} />
+                  <Linha rotulo="Manutenção anual" termo="manutencao_anual" valor={formatarEuros(pressupostos.manutencao_anual)} />
+                  <Linha rotulo="Taxa de desconto" termo="taxa_desconto" valor={formatarPercentagem(pressupostos.taxa_desconto)} />
                 </ul>
               ) : (
                 <p className="mt-2 text-sm text-ink-2">A carregar…</p>
@@ -197,7 +203,7 @@ export function EstimativaPasso() {
                 <Fonte fonte={est.fonte_venda} />
                 <Fonte fonte={est.fonte_renda} />
                 <p className="text-xs text-ink-3">
-                  Contributos da freguesia: {est.comparaveis_venda} de venda e {est.comparaveis_renda} de renda.
+                  <Termo termo="contributos">Contributos da freguesia:</Termo> {est.comparaveis_venda} de venda e {est.comparaveis_renda} de renda.
                 </p>
               </div>
             </section>

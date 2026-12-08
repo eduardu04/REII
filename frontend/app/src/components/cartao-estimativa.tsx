@@ -1,4 +1,5 @@
 import { Fonte } from "./fonte";
+import { Termo } from "./termo";
 import { TEXTO_DADOS_INSUFICIENTES } from "@/lib/rotulos";
 import type { Fonte as FonteDados, Intervalo } from "@/lib/tipos";
 
@@ -23,18 +24,24 @@ export function CartaoEstimativa({ cor, titulo, rotulo, intervalo, medida, porM2
       <Titulo className="text-sm font-bold">{titulo}</Titulo>
       {intervalo ? (
         <>
-          {rotulo ? <p className="mt-4 text-xs text-ink-2">{rotulo}</p> : null}
+          {rotulo ? (
+            <p className="mt-4 text-xs text-ink-2">
+              <Termo termo="estimativa">{rotulo}</Termo>
+            </p>
+          ) : null}
           <p className={`${rotulo ? "mt-1" : "mt-2"} font-extrabold tracking-tight ${compacto ? "text-xl" : "text-2xl"}`}>{medida(intervalo.mediana)}</p>
           {compacto ? (
             <p className="mt-1 text-xs text-ink-2">
-              Entre {medida(intervalo.minimo)} e {medida(intervalo.maximo)} · {porM2(intervalo.eur_m2)}
+              Entre {medida(intervalo.minimo)} e {medida(intervalo.maximo)} · <Termo termo="eur_m2">{porM2(intervalo.eur_m2)}</Termo>
             </p>
           ) : (
             <>
               <p className="mt-2 text-sm text-ink-2">
                 Entre {medida(intervalo.minimo)} e {medida(intervalo.maximo)}
               </p>
-              <p className="mt-1 text-sm text-ink-2">{porM2(intervalo.eur_m2)}</p>
+              <p className="mt-1 text-sm text-ink-2">
+                <Termo termo="eur_m2">{porM2(intervalo.eur_m2)}</Termo>
+              </p>
             </>
           )}
           {compacto ? (

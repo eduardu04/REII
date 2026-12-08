@@ -6,6 +6,7 @@ import { CLASSE_BOTAO_SECUNDARIO } from "./campos";
 import { ComAnalise } from "./com-analise";
 import { Fonte } from "./fonte";
 import { GraficoSerie } from "./grafico-serie";
+import { Termo } from "./termo";
 import { ResumoImovel } from "./resumo-imovel";
 import { SeparadoresDetalhes } from "./separadores-detalhes";
 import { formatarData, formatarEurosM2, formatarPercentagem, formatarRendaM2 } from "@/lib/formato";
@@ -13,7 +14,7 @@ import type { Imovel } from "@/lib/tipos";
 import { useDados } from "@/lib/use-api";
 import { fonteDaSerie, type ZonaComEstimativa } from "@/lib/zona";
 
-function Indicador({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function Indicador({ titulo, children }: { titulo: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border border-line bg-background p-5">
       <h2 className="text-sm font-bold text-ink-2">{titulo}</h2>
@@ -43,15 +44,15 @@ function DadosDaZona({ imovel }: { imovel: Imovel }) {
         <p className="text-sm text-ink-2">{freguesia.concelho}</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
-        <Indicador titulo="Preço de venda na freguesia">
+        <Indicador titulo={<Termo termo="eur_m2" rotulo="Preço de venda na freguesia">Preço de venda na freguesia</Termo>}>
           <p className="mt-3 text-2xl font-extrabold tracking-tight">{est.venda_eur_m2 === null ? "Sem dados" : formatarEurosM2(est.venda_eur_m2)}</p>
           <Fonte fonte={est.fonte_venda} className="mt-3" />
         </Indicador>
-        <Indicador titulo="Renda na freguesia">
+        <Indicador titulo={<Termo termo="eur_m2" rotulo="Renda na freguesia">Renda na freguesia</Termo>}>
           <p className="mt-3 text-2xl font-extrabold tracking-tight">{est.renda_eur_m2 === null ? "Sem dados" : formatarRendaM2(est.renda_eur_m2)}</p>
           <Fonte fonte={est.fonte_renda} className="mt-3" />
         </Indicador>
-        <Indicador titulo="Valorização anual média">
+        <Indicador titulo={<Termo termo="valorizacao_zona">Valorização anual média</Termo>}>
           <p className="mt-3 text-2xl font-extrabold tracking-tight">{est.valorizacao_anual === null ? "Sem dados" : formatarPercentagem(est.valorizacao_anual)}</p>
           <p className="mt-3 text-xs text-ink-3">Calculada a partir da série de preços de venda do INE, em baixo.</p>
         </Indicador>
@@ -61,7 +62,9 @@ function DadosDaZona({ imovel }: { imovel: Imovel }) {
         <h2 className="text-base font-bold">Evolução do preço de venda na freguesia</h2>
         {est.serie_venda.length > 0 ? (
           <>
-            <p className="mb-3 mt-1 text-xs text-ink-3">Euros por metro quadrado, por período (série do INE).</p>
+            <p className="mb-3 mt-1 text-xs text-ink-3">
+              <Termo termo="serie_ine">Euros por metro quadrado, por período (série do INE).</Termo>
+            </p>
             <GraficoSerie pontos={est.serie_venda} descricao="Gráfico da evolução do preço de venda por metro quadrado na freguesia" />
             <Fonte fonte={fonteDaSerie(est)} className="mt-3" />
           </>

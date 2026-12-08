@@ -3,9 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { Campo, Cartao, CLASSE_BOTAO_PRIMARIO, CLASSE_ENTRADA, EntradaNumero } from "@/components/campos";
 import { casasDoCampo, fracaoParaPercentagem, lerNumero, percentagemParaFracao, textoArredondado } from "@/lib/numeros";
+import type { ChaveTermo } from "@/lib/glossario";
 import { HORIZONTES, REGIMES_IRS } from "@/lib/rotulos";
 import type { Pressupostos, RegimeIRS } from "@/lib/tipos";
 import { soErros, validarNumero, type Erros } from "@/lib/validacao";
+import { Termo } from "./termo";
 
 export const ORIGEM_UTILIZADOR = "Indicado por si";
 
@@ -14,6 +16,7 @@ type CampoNumerico = "valor_venda" | "renda_mensal" | "ocupacao" | "manutencao_a
 interface DefinicaoCampo {
   campo: CampoNumerico;
   etiqueta: string;
+  termo: ChaveTermo;
   /** Unidade no campo. `%` = o campo mostra percentagem e a API recebe fração. */
   unidade: string;
   min: number;
@@ -23,14 +26,14 @@ interface DefinicaoCampo {
 
 // Limites de `Pressupostos` em backend/app/schemas.py (percentagens já em %).
 const CAMPOS: DefinicaoCampo[] = [
-  { campo: "valor_venda", etiqueta: "Valor de venda hoje", unidade: "€", min: 0, max: 100_000_000, excluirMin: true },
-  { campo: "renda_mensal", etiqueta: "Renda mensal", unidade: "€/mês", min: 0, max: 1_000_000, excluirMin: true },
-  { campo: "ocupacao", etiqueta: "Taxa de ocupação", unidade: "%", min: 50, max: 100 },
-  { campo: "manutencao_anual", etiqueta: "Manutenção anual", unidade: "€/ano", min: 0 },
-  { campo: "condominio_mensal", etiqueta: "Condomínio mensal", unidade: "€/mês", min: 0 },
-  { campo: "custos_venda_pct", etiqueta: "Custos de venda", unidade: "%", min: 0, max: 15 },
-  { campo: "taxa_desconto", etiqueta: "Taxa de desconto", unidade: "%", min: 0, max: 20 },
-  { campo: "valorizacao_anual", etiqueta: "Valorização anual", unidade: "%", min: -10, max: 20 },
+  { campo: "valor_venda", etiqueta: "Valor de venda hoje", termo: "valor_venda", unidade: "€", min: 0, max: 100_000_000, excluirMin: true },
+  { campo: "renda_mensal", etiqueta: "Renda mensal", termo: "renda_mensal", unidade: "€/mês", min: 0, max: 1_000_000, excluirMin: true },
+  { campo: "ocupacao", etiqueta: "Taxa de ocupação", termo: "ocupacao", unidade: "%", min: 50, max: 100 },
+  { campo: "manutencao_anual", etiqueta: "Manutenção anual", termo: "manutencao_anual", unidade: "€/ano", min: 0 },
+  { campo: "condominio_mensal", etiqueta: "Condomínio mensal", termo: "condominio_mensal", unidade: "€/mês", min: 0 },
+  { campo: "custos_venda_pct", etiqueta: "Custos de venda", termo: "custos_venda", unidade: "%", min: 0, max: 15 },
+  { campo: "taxa_desconto", etiqueta: "Taxa de desconto", termo: "taxa_desconto", unidade: "%", min: 0, max: 20 },
+  { campo: "valorizacao_anual", etiqueta: "Valorização anual", termo: "valorizacao_anual", unidade: "%", min: -10, max: 20 },
 ];
 
 interface Estado {
@@ -133,11 +136,11 @@ export function PressupostosForm({
       <Cartao titulo="Valores da análise" descricao="Partimos dos valores do mercado da freguesia. Pode alterar qualquer um; o que alterar passa a constar como «Indicado por si».">
         <div className="grid gap-5 sm:grid-cols-2">
           {CAMPOS.map((d) => (
-            <Campo key={d.campo} id={d.campo} etiqueta={d.etiqueta} erro={erros[d.campo]} origem={origemDe(d)}>
+            <Campo key={d.campo} id={d.campo} etiqueta={d.etiqueta} termo={d.termo} erro={erros[d.campo]} origem={origemDe(d)}>
               <EntradaNumero id={d.campo} valor={e.numeros[d.campo]} aoMudar={(v) => mudarNumero(d.campo, v)} sufixo={d.unidade} erro={erros[d.campo]} />
             </Campo>
           ))}
-          <Campo id="horizonte_anos" etiqueta="Horizonte de análise" origem={horizonteMudou ? ORIGEM_UTILIZADOR : original.origem.horizonte_anos}>
+          <Campo id="horizonte_anos" etiqueta="Horizonte de análise" termo="horizonte" origem={horizonteMudou ? ORIGEM_UTILIZADOR : original.origem.horizonte_anos}>
             <select id="horizonte_anos" value={e.horizonte} onChange={(ev) => setE((a) => ({ ...a, horizonte: ev.target.value }))} className={CLASSE_ENTRADA}>
               {HORIZONTES.map((h) => (
                 <option key={h} value={h}>
@@ -149,6 +152,7 @@ export function PressupostosForm({
           <Campo
             id="prestacao"
             etiqueta="Prestação mensal do crédito à habitação"
+            termo="prestacao_credito"
             erro={erros.prestacao}
             ajuda="Opcional. Deixe em branco se não tem crédito."
             origem={prestacaoMudou ? ORIGEM_UTILIZADOR : original.origem.prestacao_mensal_credito}
@@ -158,7 +162,7 @@ export function PressupostosForm({
         </div>
       </Cartao>
 
-      <Cartao titulo="IRS sobre as rendas" descricao="Como quer que se estime o IRS das rendas.">
+      <Cartao titulo={<Termo termo="irs_rendas">IRS sobre as rendas</Termo>} descricao="Como quer que se estime o IRS das rendas.">
         <fieldset>
           <legend className="sr-only">Regime de IRS</legend>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -174,7 +178,7 @@ export function PressupostosForm({
           </div>
         </fieldset>
         {e.regime === "englobamento" ? (
-          <Campo id="marginal" etiqueta="Taxa marginal de IRS" obrigatorio erro={erros.marginal} ajuda="Entre 0 e 53 %." origem={marginalMudou ? ORIGEM_UTILIZADOR : original.origem.taxa_marginal_irs} className="mt-5 max-w-xs">
+          <Campo id="marginal" etiqueta="Taxa marginal de IRS" termo="taxa_marginal" obrigatorio erro={erros.marginal} ajuda="Entre 0 e 53 %." origem={marginalMudou ? ORIGEM_UTILIZADOR : original.origem.taxa_marginal_irs} className="mt-5 max-w-xs">
             <EntradaNumero id="marginal" valor={e.marginal} aoMudar={(v) => { setE((a) => ({ ...a, marginal: v })); limpar("marginal"); }} sufixo="%" erro={erros.marginal} />
           </Campo>
         ) : null}
