@@ -54,7 +54,7 @@ def criar_checkout(pedido: PedidoCheckout, uid: str = Depends(utilizador_atual))
         sessao = stripe.checkout.Session.create(
             api_key=s.stripe_secret_key,
             mode="payment",
-            payment_method_types=["card"],
+            allowed_payment_method_types=["card"],
             line_items=[
                 {
                     "quantity": 1,
