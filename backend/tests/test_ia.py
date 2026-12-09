@@ -91,7 +91,7 @@ def test_explicar_envia_so_o_resultado_do_motor(cliente, repo):
     (pedido,) = falso.pedidos
     assert pedido["model"] == "claude-sonnet-5-5"
     # Em produção (09/12) a explicação real pedia ~1160 tokens e era cortada a 700 («explicação indisponível»).
-    assert pedido["max_tokens"] == 1500
+    assert pedido["max_tokens"] == 1000
     assert pedido["thinking"] == {"type": "between_tools"}
     assert pedido["output_config"] == {"effort": "low"}
     assert pedido["system"] == ia.PROMPT_SISTEMA

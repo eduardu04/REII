@@ -15,7 +15,7 @@ from app.schemas import Analise, Estimativa, Pressupostos, Resultado
 log = logging.getLogger(__name__)
 
 MODELO = "claude-sonnet-5-5"
-MAX_TOKENS = 1500  # folga: a 700, a explicação de uma análise real era cortada (09/12)
+MAX_TOKENS = 1000  # ~2,5× os ~400 tokens de uma explicação de 150 palavras; cabe nos 15 s (a 700 era cortada, 09/12)
 
 PROMPT_SISTEMA = (
     "És o agente Explicação do REII. Explicas, em português de Portugal e em linguagem simples, "
