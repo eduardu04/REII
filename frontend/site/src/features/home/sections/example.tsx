@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 import { example } from "@/content/home";
 
 /**
- * 8 · Exemplo de demonstração: um T2 herdado em Coimbra, com o título em grande,
+ * 8 · Exemplo de demonstração: um T2 herdado em Lisboa, com o título em grande,
  * as fotografias da casa e os números-chave num painel.
  */
 export function Example() {

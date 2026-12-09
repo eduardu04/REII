@@ -1,7 +1,7 @@
 /**
  * Copy e dados da página Início.
  * Fontes: mockup "REII_Pagina_Inicio_Mockup.pdf" e ecrãs da app "REII_Ecras.pdf".
- * Todos os números são valores de demonstração do exemplo T2 Coimbra, até serem validados.
+ * Todos os números são valores de demonstração do exemplo T2 Marvila, até serem validados.
  * Imagens geradas a partir de site/docs/prompts-imagens.md.
  */
 import capa from "@/assets/photos/capa-lisboa.jpg";
@@ -29,8 +29,8 @@ export const photos = {
 export const demo = {
   label: "Valores de demonstração",
   property: {
-    title: "T2 na Sé Nova, Coimbra",
-    short: "T2 · Coimbra",
+    title: "T2 em Marvila, Lisboa",
+    short: "T2 · Marvila",
     details: "88 m², 2 quartos, em bom estado",
   },
   valueToday: 320_000,
@@ -186,11 +186,11 @@ export const sources = {
 };
 
 export const example = {
-  title: "Um exemplo: um T2 herdado em Coimbra.",
-  lead: "Um apartamento de 88 m² na Sé Nova, num prédio de 2008. É um caso de demonstração, com valores de demonstração, para mostrar o tipo de resposta que a análise dá. No MVP, a análise funciona numa zona-piloto em Lisboa.",
+  title: "Um exemplo: um T2 herdado em Lisboa.",
+  lead: "Um apartamento de 88 m² em Marvila, num prédio de 2008. É um caso de demonstração, com valores de demonstração, para mostrar o tipo de resposta que a análise dá. No MVP, a análise funciona na zona-piloto, o concelho de Lisboa.",
   cta: { label: "Analisar o meu imóvel", note: "Quer ver estes números para a sua casa?" },
   gallery: [
-    { image: t2Sala, alt: "Sala do T2 com varanda e vista para a torre da Universidade de Coimbra" },
+    { image: t2Sala, alt: "Sala do T2 com varanda e vista sobre os telhados da cidade" },
     { image: t2Cozinha, alt: "Cozinha do T2 com janela sobre os telhados" },
     { image: t2Fachada, alt: "Fachada do prédio do T2, com varandas e garagem" },
   ],

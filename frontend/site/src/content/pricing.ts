@@ -3,13 +3,12 @@
  * A estimativa de mercado é grátis; a análise completa gasta 19 créditos (docs/MVP.md). Os pacotes compram-se
  * num checkout da Stripe, em modo de teste no MVP.
  *
- * TODO(equipa): os valores em euros dos pacotes ainda não estão definidos. Enquanto `pricesAnnounced` for `false`,
- * o site mostra só os créditos de cada pacote e «Preço a anunciar» (Preços, calculadora, Para quem é).
- * Quando houver decisão, preencher `price` em cada pacote e passar a flag a `true`.
+ * Preços dos pacotes (FACTOS F36, iguais ao app e ao checkout da Stripe): 19 créditos por 19 €, 64 por 49 € e 150 por 109 €.
+ * Com `pricesAnnounced` a `false`, o site mostraria só os créditos e «Preço a anunciar».
  */
 
 /** `false` esconde os valores em euros em todo o site. */
-export const pricesAnnounced = false;
+export const pricesAnnounced = true;
 
 export const priceTbaLabel = "Preço a anunciar";
 
@@ -41,7 +40,7 @@ export const packs: Pack[] = [
     name: "Uma análise",
     audience: "Para uma casa",
     credits: 19,
-    price: null,
+    price: 19,
     includesTitle: "Inclui",
     items: [
       "1 análise completa de um imóvel",
@@ -57,7 +56,7 @@ export const packs: Pack[] = [
     name: "Família",
     audience: "Para 2 ou 3 casas",
     credits: 64,
-    price: null,
+    price: 49,
     featured: true,
     includesTitle: "Tudo da Uma análise, mais",
     items: ["3 análises completas", "7 créditos de sobra", "Todas as análises guardadas na mesma conta"],
@@ -67,7 +66,7 @@ export const packs: Pack[] = [
     name: "Investidor",
     audience: "Para quem tem vários imóveis",
     credits: 150,
-    price: null,
+    price: 109,
     includesTitle: "Tudo do Família, mais",
     items: ["7 análises completas", "17 créditos de sobra"],
   },
@@ -122,7 +121,7 @@ export const pricingCalculator = {
 
 export const pricingValue = {
   title: "O que uma análise lhe mostra",
-  before: "No exemplo do T2 na Sé Nova, arrendar 5 anos e vender no fim vale mais",
+  before: "No exemplo do T2 em Marvila, arrendar 5 anos e vender no fim vale mais",
   middle: "em dinheiro de hoje do que vender já. Para fazer a mesma conta com a sua casa, a análise completa gasta",
   credits: costs.analysis,
   npv: 41_800,

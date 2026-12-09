@@ -1,7 +1,7 @@
 /**
  * Copy da página Como funciona.
  * As regras seguem docs/motor.md e backend/app/{estimate,finance,fiscal}.py.
- * Números do exemplo T2 Coimbra: valores de demonstração.
+ * Números do exemplo T2 Marvila: valores de demonstração.
  */
 
 export const howHero = {
@@ -92,7 +92,7 @@ export const howMath = {
       text: "O que rende o 1.º ano face ao valor de vender hoje e, se indicar a prestação, se as rendas a cobrem.",
     },
   ],
-  note: "Valores de demonstração do exemplo T2 na Sé Nova, Coimbra, sem dados fiscais. O IRS das rendas e das mais-valias entra se indicar o regime e a taxa marginal; o IMI, se indicar o VPT.",
+  note: "Valores de demonstração do exemplo T2 em Marvila, Lisboa, sem dados fiscais. O IRS das rendas e das mais-valias entra se indicar o regime e a taxa marginal; o IMI, se indicar o VPT.",
 };
 
 export const howScenarios = {
@@ -119,13 +119,13 @@ export const howScenarios = {
     },
   ],
   chartTitle: "Valor do imóvel daqui a 5 anos, por cenário",
-  chartNote: "Valor do T2 na Sé Nova daqui a 5 anos, em cada cenário. Hoje vale 320 000 €. Valores de demonstração.",
+  chartNote: "Valor do T2 em Marvila daqui a 5 anos, em cada cenário. Hoje vale 320 000 €. Valores de demonstração.",
 };
 
 export const howTurning = {
   title: "Três cenários e o ponto em que a resposta muda.",
   lead: "Três hipóteses para o mercado e a renda de equilíbrio: abaixo dela, vender hoje compensa mais do que arrendar.",
-  context: "No exemplo do T2 na Sé Nova, com os pressupostos do cenário central:",
+  context: "No exemplo do T2 em Marvila, com os pressupostos do cenário central:",
   min: 800,
   max: 1400,
   turning: 1050,
