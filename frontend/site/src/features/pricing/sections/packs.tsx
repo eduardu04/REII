@@ -1,6 +1,6 @@
 import { Reveal } from "@/components/motion/reveal";
 import { siteConfig } from "@/config/site";
-import { bonusPercent, packs, pricingPacks } from "@/content/pricing";
+import { packPriceLabel, packs, pricesAnnounced, pricingPacks } from "@/content/pricing";
 import { formatEuro } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,6 @@ export function PricingPacks() {
           {packs.map((p, i) => {
             // Sobre o verde: os planos em verde translúcido; o destacado em branco.
             const dark = !p.featured;
-            const bonus = bonusPercent(p);
             return (
               <li key={p.id}>
                 <Reveal
@@ -33,17 +32,16 @@ export function PricingPacks() {
                 >
                   <div className="flex min-h-7 items-center justify-between gap-3">
                     <h2 className="text-[1.5rem] font-semibold tracking-[-0.03em]">{p.name}</h2>
-                    {!dark && <span className="rounded-full bg-rent-soft px-3 py-1 text-[0.75rem] font-semibold text-rent">O mais escolhido</span>}
                   </div>
                   <p className={cn("mt-1.5 text-[0.95rem]", dark ? "text-white/70" : "text-ink-2")}>{p.audience}</p>
 
                   <p className="mt-8 flex items-baseline gap-2">
-                    <span className="text-[3.25rem] leading-none font-semibold tracking-[-0.05em] tabular">{formatEuro(p.price)}</span>
-                    <span className={cn("text-[0.9rem]", dark ? "text-white/65" : "text-ink-3")}>pagamento único</span>
+                    <span className="text-[3.25rem] leading-none font-semibold tracking-[-0.05em] tabular">{p.credits}</span>
+                    <span className={cn("text-[0.9rem]", dark ? "text-white/65" : "text-ink-3")}>créditos</span>
                   </p>
                   <p className={cn("mt-3 text-[0.9rem]", dark ? "text-white/75" : "text-ink-2")}>
-                    {p.credits} créditos
-                    {bonus > 0 && <span className={cn("font-semibold", dark ? "text-mint" : "text-rent")}> · +{bonus} % de bónus</span>}
+                    {packPriceLabel(p, formatEuro)}
+                    {pricesAnnounced && " · pagamento único"}
                   </p>
 
                   <a
@@ -72,6 +70,7 @@ export function PricingPacks() {
 
         <Reveal immediate delay={0.4} className="mx-auto mt-10 max-w-3xl text-center text-[0.92rem] leading-relaxed text-white/65">
           {pricingPacks.facts.join("  ·  ")}
+          {!pricesAnnounced && <span className="mt-2 block text-white/50">{pricingPacks.tbaNote}</span>}
         </Reveal>
       </div>
     </section>

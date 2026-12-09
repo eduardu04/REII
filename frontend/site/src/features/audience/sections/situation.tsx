@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Reveal } from "@/components/motion/reveal";
 import type { Situation as SituationData } from "@/content/audience";
-import { packById } from "@/content/pricing";
+import { packById, pricesAnnounced } from "@/content/pricing";
 import { formatEuro } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +69,8 @@ export function Situation({ data: s, index }: { data: SituationData; index: numb
               className="inline-flex items-center rounded-full bg-rent-soft px-5 py-3 text-[0.95rem] text-ink underline-offset-4 transition-colors hover:bg-mint hover:underline"
             >
               <span>
-                Indicado: <b className="font-semibold">{pack.name}</b>, {formatEuro(pack.price)}
+                Indicado: <b className="font-semibold">{pack.name}</b>, {pack.credits} créditos
+                {pricesAnnounced && pack.price !== null ? `, ${formatEuro(pack.price)}` : ""}
               </span>
             </Link>
           </Reveal>

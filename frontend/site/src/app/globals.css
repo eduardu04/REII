@@ -204,3 +204,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Clique do cursor da demonstração animada (features/demo). */
+@keyframes demo-click {
+  0% {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}

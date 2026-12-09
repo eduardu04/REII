@@ -1,7 +1,6 @@
 import { Reveal } from "@/components/motion/reveal";
 import { howHero } from "@/content/how";
-import { ScaledScreen } from "@/features/home/mockups/scaled-screen";
-import { EstimateScreen } from "@/features/home/mockups/step-screens";
+import { LiveDemo } from "@/features/demo/live-demo";
 
 /**
  * 1 · Abertura em verde: a promessa da página, atalhos para cada parte e o ecrã de resultados
@@ -41,9 +40,7 @@ export function HowHero() {
       <div className="shell mt-14 sm:mt-20">
         <Reveal immediate delay={0.3} index={4} y={32} className="relative lg:mr-[-12vw]">
           <div className="overflow-hidden rounded-t-[1.25rem] shadow-[0_-30px_80px_-30px_rgb(0_0_0/0.5)] ring-1 ring-white/10">
-            <ScaledScreen viewport={640} cursor>
-              <EstimateScreen />
-            </ScaledScreen>
+            <LiveDemo scenes={["estimativa"]} height={{ wide: 640, compact: 760 }} />
           </div>
 
           {/* A origem de um número, como aparece na app ao passar o rato */}
@@ -53,15 +50,15 @@ export function HowHero() {
             <dl className="mt-4 space-y-2 rounded-[0.9rem] bg-surface p-3.5 text-[0.82rem]">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-2">Fontes</dt>
-                <dd className="font-semibold">Idealista e INE</dd>
+                <dd className="font-semibold">Contributos REII (n=6)</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink-2">Data</dt>
-                <dd className="font-semibold">06 mai 2026</dd>
+                <dt className="text-ink-2">Período</dt>
+                <dd className="font-semibold">Últimos 24 meses</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink-2">Confiança</dt>
-                <dd className="font-semibold text-rent">Alta, 85&nbsp;%</dd>
+                <dt className="text-ink-2">Intervalo</dt>
+                <dd className="font-semibold text-rent">1.º ao 3.º quartil</dd>
               </div>
             </dl>
           </div>

@@ -5,6 +5,7 @@ import { SignOutButton, UserProfile } from "@clerk/nextjs";
 import { CLASSE_BOTAO_SECUNDARIO } from "@/components/campos";
 import { aspetoClerk } from "@/lib/clerk-aspeto";
 import { CLERK_ATIVO } from "@/lib/sessao";
+import { SITE_URL } from "@/lib/site";
 
 /** Conta: o perfil do Clerk e «Sair» (com login ativo); sempre «Alterar respostas do início». */
 export function ContaPagina() {
@@ -24,7 +25,7 @@ export function ContaPagina() {
         <>
           <section className="mt-6 card">
             <h2 className="text-base font-bold">Sessão</h2>
-            <SignOutButton redirectUrl="/entrar">
+            <SignOutButton redirectUrl={SITE_URL ?? "/entrar"}>
               <button type="button" className={`${CLASSE_BOTAO_SECUNDARIO} mt-4`}>
                 Sair
               </button>

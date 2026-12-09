@@ -42,10 +42,10 @@ export function HowSources() {
                 <p className="text-[1rem] font-semibold">Fontes e referências</p>
                 <ul className="mt-3 space-y-2 text-[0.9rem] text-ink-2">
                   {[
-                    "INE – Estatísticas da habitação",
-                    "SIR – Confidencial Imobiliário",
-                    "Anúncios comparáveis (últimos 6 meses)",
-                    "Tendência da zona – Sé Nova",
+                    "INE, indicador 0012234 (vendas)",
+                    "Contributos REII (n=6), últimos 24 meses",
+                    "BPstat, série 12904069 (taxa de juro)",
+                    "INE: evolução dos preços em 5 anos",
                   ].map((t) => (
                     <li key={t} className="flex gap-2.5">
                       {t}
@@ -54,12 +54,12 @@ export function HowSources() {
                 </ul>
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <p className="rounded-[0.9rem] bg-surface p-3">
-                    <span className="block text-[0.75rem] text-ink-2">Data da estimativa</span>
-                    <span className="mt-0.5 block text-[0.95rem] font-semibold">06 mai 2026</span>
+                    <span className="block text-[0.75rem] text-ink-2">Período</span>
+                    <span className="mt-0.5 block text-[0.95rem] font-semibold">2026-T2</span>
                   </p>
                   <p className="rounded-[0.9rem] bg-surface p-3">
-                    <span className="block text-[0.75rem] text-ink-2">Nível de confiança</span>
-                    <span className="mt-0.5 block text-[0.95rem] font-semibold text-rent">Alta, 85&nbsp;%</span>
+                    <span className="block text-[0.75rem] text-ink-2">Base da estimativa</span>
+                    <span className="mt-0.5 block text-[0.95rem] font-semibold text-rent">6 contributos</span>
                   </p>
                 </div>
               </div>

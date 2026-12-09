@@ -8,7 +8,7 @@ function Level({ filled, label }: { filled: number; label: string }) {
     <p className="flex items-center gap-3 text-[0.92rem]">
       <span aria-hidden className="flex gap-1">
         {Array.from({ length: 5 }, (_, i) => (
-          <span key={i} className={cn("h-2.5 w-5 rounded-full", i < filled ? (filled === 1 ? "bg-sell" : "bg-rent") : "bg-surface-2")} />
+          <span key={i} className={cn("h-2.5 w-5 rounded-full", i < filled ? (filled <= 2 ? "bg-sell" : "bg-rent") : "bg-surface-2")} />
         ))}
       </span>
       {label}
@@ -16,7 +16,7 @@ function Level({ filled, label }: { filled: number; label: string }) {
   );
 }
 
-/** 8 · Os limites: o que pesa na confiança de cada estimativa e o que fica fora das contas. */
+/** 8 · Os limites: as regras da estimativa da freguesia e o que fica fora das contas. */
 export function HowConfidence() {
   return (
     <section id="limites" className="scroll-mt-24 bg-surface py-24 sm:py-32">
@@ -36,13 +36,13 @@ export function HowConfidence() {
             ))}
           </ol>
           <Reveal index={3} className="flex flex-col justify-between rounded-[1.75rem] bg-white p-7 lg:col-span-4">
-            <p className="text-[1.05rem] font-semibold">Nível de confiança</p>
+            <p className="text-[1.05rem] font-semibold">{c.levelsTitle}</p>
             <div className="mt-6 space-y-4">
               {c.levels.map((l) => (
                 <Level key={l.label} {...l} />
               ))}
             </div>
-            <p className="mt-6 text-[0.85rem] leading-relaxed text-ink-2">Com confiança baixa, a análise mostra um aviso e diz porquê.</p>
+            <p className="mt-6 text-[0.85rem] leading-relaxed text-ink-2">{c.levelsNote}</p>
           </Reveal>
         </div>
 

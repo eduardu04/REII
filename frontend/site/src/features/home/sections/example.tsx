@@ -1,13 +1,14 @@
 import Image from "next/image";
 
 import { ImageReveal } from "@/components/motion/editorial";
+import { DemoBadge } from "@/components/shared/demo-badge";
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/shared/button-link";
 import { siteConfig } from "@/config/site";
 import { example } from "@/content/home";
 
 /**
- * 8 · Exemplo real, como caso de estudo: a frase da Francisca em grande,
+ * 8 · Exemplo de demonstração: um T2 herdado em Lisboa, com o título em grande,
  * as fotografias da casa e os números-chave num painel.
  */
 export function Example() {
@@ -35,6 +36,7 @@ export function Example() {
         </div>
 
         <Reveal className="mt-3 rounded-[1.75rem] bg-white p-7 sm:p-10">
+          <DemoBadge className="mb-6" />
           <dl className="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
             {example.figures.map((f) => (
               <div key={f.label}>
