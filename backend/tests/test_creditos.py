@@ -90,7 +90,9 @@ def test_checkout_devolve_url(cliente, stripe_configurado, monkeypatch):
     assert r.json() == {"url": "https://checkout.stripe.com/c/pay/cs_test_abc"}
     p = chamadas[0]
     assert p["mode"] == "payment"
-    assert p["payment_method_types"] == ["card"]
+    # API 2026-11-18.endive (stripe 17): `payment_method_types` foi removido nos Checkout Sessions.
+    assert "payment_method_types" not in p
+    assert p["allowed_payment_method_types"] == ["card"]
     assert p["api_key"] == CHAVE_TESTE
     assert p["client_reference_id"] == UTILIZADOR
     assert p["metadata"] == {"pacote_id": "familia"}
