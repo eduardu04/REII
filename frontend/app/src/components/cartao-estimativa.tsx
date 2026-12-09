@@ -1,7 +1,17 @@
 import { Fonte } from "./fonte";
 import { Icone } from "./icone";
-import { Termo } from "./termo";
+import { Dica, Termo } from "./termo";
 import { TEXTO_DADOS_INSUFICIENTES } from "@/lib/rotulos";
+
+/** RF03: o aviso de poucos dados vê-se sempre (triângulo + «Poucos dados»); o texto completo fica no aviso. */
+export function AvisoPoucosDados({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold text-sell ${className}`}>
+      <Dica aviso nome="Dados insuficientes" rotulo="Dados insuficientes" texto={TEXTO_DADOS_INSUFICIENTES} />
+      Poucos dados
+    </span>
+  );
+}
 import type { Fonte as FonteDados, Intervalo } from "@/lib/tipos";
 
 /** O cartão de uma estimativa de mercado (venda: terracota; arrendamento: verde-escuro). `compacto` é o dos Detalhes e do Relatório. */
@@ -37,12 +47,10 @@ export function CartaoEstimativa({ cor, titulo, rotulo, intervalo, medida, porM2
           <span className="t-sm txt">
             Entre {medida(intervalo.minimo)} e {medida(intervalo.maximo)} · <Termo termo="eur_m2">{porM2(intervalo.eur_m2)}</Termo>
           </span>
-          {compacto ? (
-            insuficiente ? <span className="t-cap txt">{TEXTO_DADOS_INSUFICIENTES}</span> : null
-          ) : (
-            <span className="badge outline mt-1 h-auto self-start !whitespace-normal bg-white py-1">
-              {insuficiente ? TEXTO_DADOS_INSUFICIENTES : `Com base em ${comparaveis} contributos da freguesia.`}
-            </span>
+          {insuficiente ? (
+            <AvisoPoucosDados className="mt-1" />
+          ) : compacto ? null : (
+            <span className="badge outline mt-1 h-auto self-start !whitespace-normal bg-white py-1">Com base em {comparaveis} contributos da freguesia.</span>
           )}
         </>
       ) : (

@@ -117,7 +117,7 @@ def test_pressupostos_por_omissao_usam_estimativa_bpstat_e_f30():
         "valor_venda": "INE, indicador 0012234, 2025T4",
         "renda_mensal": "INE, indicador 0012600, 2024",
         "taxa_desconto": "BPstat, série 12904069, 2026-10",
-        "manutencao_anual": "9 €/m² por ano (F30: 800 € para 88 m²)",
+        "manutencao_anual": "Valor por omissão do REII: 9 €/m² por ano",
         "valorizacao_anual": "INE 0012234: crescimento médio anual em 5 anos",
         "custos_venda_pct": "Comissão de 5 % + IVA de 23 %",
         "ocupacao": "Valor por omissão do REII",

@@ -65,7 +65,8 @@ export function DetalhesPasso() {
                   </Link>
                 </div>
               </div>
-              <aside className="l-aside lg:max-w-[22rem]">
+              {/* O chat acompanha o scroll ao lado dos números (no computador). */}
+              <aside className="l-aside lg:sticky lg:top-24 lg:max-w-[22rem]">
                 <Perguntas analise={analise} />
               </aside>
             </div>

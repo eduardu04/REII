@@ -22,6 +22,18 @@ type Posicao = { top: number; left: number; largura: number; acima: boolean };
  */
 export function Termo({ termo, rotulo, children }: { termo: ChaveTermo; rotulo?: string; children?: ReactNode }) {
   const { nome, texto } = GLOSSARIO[termo];
+  return (
+    <Dica nome={nome} texto={texto} rotulo={rotulo}>
+      {children}
+    </Dica>
+  );
+}
+
+/**
+ * O mesmo «i» do `Termo`, com um texto que não vem do glossário (ex.: o motivo de um indicador não se aplicar).
+ * `aviso`: em vez do «i», um triângulo de aviso (ex.: dados insuficientes), com o texto completo ao abrir.
+ */
+export function Dica({ nome, texto, rotulo, aviso = false, children }: { nome: string; texto: string; rotulo?: string; aviso?: boolean; children?: ReactNode }) {
   const idDica = useId();
   const botao = useRef<HTMLButtonElement>(null);
   const caixa = useRef<HTMLSpanElement>(null);
@@ -115,7 +127,7 @@ export function Termo({ termo, rotulo, children }: { termo: ChaveTermo; rotulo?:
       <button
         ref={botao}
         type="button"
-        aria-label={`O que é ${rotulo ?? nome}?`}
+        aria-label={aviso ? `Aviso: ${rotulo ?? nome}` : `O que é ${rotulo ?? nome}?`}
         aria-expanded={aberto}
         aria-describedby={aberto ? idDica : undefined}
         onClick={() => {
@@ -138,9 +150,20 @@ export function Termo({ termo, rotulo, children }: { termo: ChaveTermo; rotulo?:
           if (!aberto) abrir(false);
         }}
         onBlur={fechar}
-        className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-ink-3/60 bg-background text-[10px] font-bold not-italic leading-none text-ink-2 transition-colors after:absolute after:-inset-2 after:content-[''] hover:border-rent hover:text-rent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rent/40 aria-expanded:border-rent aria-expanded:bg-rent aria-expanded:text-white"
+        className={
+          aviso
+            ? "relative inline-flex h-4 w-4 shrink-0 items-center justify-center text-sell transition-colors after:absolute after:-inset-2 after:content-[''] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sell/40 rounded"
+            : "relative inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-ink-3/60 bg-background text-[10px] font-bold not-italic leading-none text-ink-2 transition-colors after:absolute after:-inset-2 after:content-[''] hover:border-rent hover:text-rent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rent/40 aria-expanded:border-rent aria-expanded:bg-rent aria-expanded:text-white"
+        }
       >
-        <span aria-hidden>i</span>
+        {aviso ? (
+          <svg aria-hidden viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+            <path d="M12 9v4M12 17h.01" />
+          </svg>
+        ) : (
+          <span aria-hidden>i</span>
+        )}
       </button>
       {aberto ? (
         <span

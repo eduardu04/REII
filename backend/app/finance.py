@@ -153,7 +153,7 @@ def pressupostos_por_omissao(
             "valor_venda": origem_venda,
             "renda_mensal": origem_renda,
             "taxa_desconto": origem_taxa,
-            "manutencao_anual": "9 €/m² por ano (F30: 800 € para 88 m²)",
+            "manutencao_anual": f"{ORIGEM_OMISSAO}: 9 €/m² por ano",
             "valorizacao_anual": origem_valorizacao,
             "custos_venda_pct": "Comissão de 5 % + IVA de 23 %",
             "ocupacao": ORIGEM_OMISSAO,

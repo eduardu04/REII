@@ -5,6 +5,9 @@ import { Termo } from "./termo";
 /** O campo do design system (`.input`): 48 px, borda suave e anel verde ao focar; nos `select` leva a seta própria. */
 export const CLASSE_ENTRADA = "input";
 
+/** Uma origem que só diz «é o valor por omissão», sem fonte nem conta: não se mostra por baixo do campo (fica na tabela de Detalhes). */
+const ORIGEM_SO_OMISSAO = "Valor por omissão do REII";
+
 /** Um campo de formulário: etiqueta, ajuda e erro à volta do controlo (`children`). */
 export function Campo({
   id,
@@ -50,7 +53,7 @@ export function Campo({
         </p>
       ) : null}
       {ajuda ? <p className="help">{ajuda}</p> : null}
-      {origem ? <p className="help">Origem: {origem}</p> : null}
+      {origem && origem !== ORIGEM_SO_OMISSAO ? <p className="help">Origem: {origem}</p> : null}
     </div>
   );
 }

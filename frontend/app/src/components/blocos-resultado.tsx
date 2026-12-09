@@ -4,7 +4,7 @@ import { avisosVisiveis, motivoRendaEquilibrio } from "@/lib/resultado";
 import type { ChaveTermo } from "@/lib/glossario";
 import type { Cenario, Estrategia, Resultado } from "@/lib/tipos";
 import { Icone } from "./icone";
-import { Termo } from "./termo";
+import { Dica, Termo } from "./termo";
 
 type Metrica = "valor_liquido" | "val" | "tir" | "cash_on_cash" | "dscr";
 
@@ -16,14 +16,20 @@ const METRICAS: { campo: Metrica; rotulo: string; termo: ChaveTermo; formatar: (
   { campo: "dscr", rotulo: "DSCR", termo: "dscr", formatar: formatarNumero },
 ];
 
-/** O valor de um indicador, ou «Não aplicável: <motivo>» quando a API o dá como nulo. */
+/** O valor de um indicador, ou «—» com o motivo num «i» quando a API o dá como nulo. */
 export function ValorIndicador({ estrategia, campo }: { estrategia: Estrategia; campo: Metrica }) {
   const valor = estrategia[campo];
   const def = METRICAS.find((m) => m.campo === campo)!;
   if (valor !== null) return <span className="text-sm font-bold text-ink">{def.formatar(valor)}</span>;
   const motivo = estrategia.nao_aplicavel[campo];
-  // O motivo da API já explica o «Não aplicável»; sem motivo, o «i» diz o que quer dizer.
-  return <span className="max-w-[60%] text-right text-xs text-ink-2">{motivo ? `Não aplicável: ${motivo}` : <Termo termo="nao_aplicavel">Não aplicável</Termo>}</span>;
+  // RF04: o indicador que não se aplica fica identificado («—») e justificado no «i» (o motivo da API ou o do glossário).
+  return (
+    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-3">
+      <span aria-hidden>—</span>
+      <span className="sr-only">Não aplicável</span>
+      {motivo ? <Dica nome={`${def.rotulo}: não se aplica`} rotulo={`${def.rotulo} não se aplica`} texto={motivo} /> : <Termo termo="nao_aplicavel" />}
+    </span>
+  );
 }
 
 /** Os indicadores de uma estratégia (valor líquido, VAL, TIR, Cash-on-Cash, DSCR) numa lista. */

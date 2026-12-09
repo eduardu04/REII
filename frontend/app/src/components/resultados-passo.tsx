@@ -92,9 +92,10 @@ function Resultados({ analise, imovel, erroImovel }: { analise: Analise; imovel:
           </div>
         </div>
         <aside className="l-aside">
+          {/* RF09: a simulação fica ao lado dos cartões e do gráfico, que se refazem a cada alteração (sem botão «Aplicar»). */}
+          <PainelSimulacao analise={analise} aoSimular={(r, p) => setSimulado(r && p ? { resultado: r, pressupostos: p } : null)} />
           <IndicadoresPrincipais pressupostos={pressupostos} resultado={resultado} />
           <RendaEquilibrio resultado={resultado} />
-          <PainelSimulacao analise={analise} aoSimular={(r, p) => setSimulado(r && p ? { resultado: r, pressupostos: p } : null)} />
         </aside>
       </div>
     </div>
