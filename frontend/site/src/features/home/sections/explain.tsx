@@ -30,14 +30,14 @@ export function Explain() {
         <SectionIntro title={explain.title} lead={explain.lead} />
 
         <Reveal className="mt-14 lg:mt-20">
-          <div {...bind} className="grid gap-3 rounded-[2rem] bg-white p-3 sm:p-4 lg:grid-cols-12">
+          <div {...bind} className="grid grid-cols-1 gap-3 rounded-[2rem] bg-white p-3 sm:p-4 lg:grid-cols-12">
             {/* Excerto do relatório */}
             <div className="rounded-[1.5rem] bg-cream p-5 sm:p-8 lg:col-span-7">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <span className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl">
                   <Image src={photos.t2Fachada} alt="" fill sizes="80px" className="object-cover" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[1.05rem] font-semibold text-ink">{demo.property.title}</p>
                   <p className="text-[0.85rem] text-ink-2">Relatório de análise · cenário central</p>
                 </div>
@@ -96,7 +96,7 @@ export function Explain() {
             </div>
 
             {/* Painel do assistente (como na app) */}
-            <div className="flex flex-col rounded-[1.5rem] bg-white p-5 ring-1 ring-line sm:p-8 lg:col-span-5">
+            <div className="flex min-w-0 flex-col rounded-[1.5rem] bg-white p-5 ring-1 ring-line sm:p-8 lg:col-span-5">
               <div className="flex items-center gap-3">
                 <span className="grid size-11 place-items-center rounded-xl bg-rent text-white">
                   <Logo className="h-[0.55rem]" />
