@@ -1,11 +1,10 @@
 import { CountUp } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
-import { packById, pricingValue as v } from "@/content/pricing";
-import { formatEuro } from "@/lib/format";
+import { pricingValue as v } from "@/content/pricing";
 
 /**
- * O valor de uma boa decisão, dito numa frase grande ao centro: o que está em jogo no exemplo
- * e quanto custa saber a resposta. Só tipografia, sem gráficos nem cartões.
+ * O que uma análise mostra, dito numa frase grande ao centro: o VAL de arrendar no exemplo
+ * e quantos créditos custa saber a resposta. Só tipografia, sem gráficos nem cartões.
  */
 export function PricingValue() {
   return (
@@ -18,8 +17,8 @@ export function PricingValue() {
           <Reveal index={1}>
             <p className="mt-8 text-[2rem] leading-[1.15] font-semibold tracking-[-0.035em] text-ink sm:text-[3rem] lg:text-[3.75rem]">
               {v.before}{" "}
-              <CountUp value={v.rent - v.sell} format="euro" className="whitespace-nowrap text-rent tabular" />. {v.middle}{" "}
-              <span className="whitespace-nowrap text-sell tabular">{formatEuro(packById("uma").price)}</span>.
+              <CountUp value={v.npv} format="euro" className="whitespace-nowrap text-rent tabular" /> {v.middle}{" "}
+              <span className="whitespace-nowrap text-sell tabular">{v.credits} créditos</span>.
             </p>
           </Reveal>
           <Reveal index={2}>

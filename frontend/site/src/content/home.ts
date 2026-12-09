@@ -31,7 +31,7 @@ export const demo = {
   property: {
     title: "T2 na Sé Nova, Coimbra",
     short: "T2 · Coimbra",
-    details: "88 m², 2 quartos, garagem, certificado energético B",
+    details: "88 m², 2 quartos, em bom estado",
   },
   valueToday: 320_000,
   sell: { value: 372_000, gain: 52_000, change: 16.3 },
@@ -45,9 +45,8 @@ export const demo = {
 export const hero = {
   title: "Vender ou arrendar? Veja os dois caminhos lado a lado.",
   subtitle:
-    "Diga-nos onde fica o imóvel e como é. O REII estima quanto vale hoje, quanto pode render em renda e como fica cada opção daqui a 5 ou 10 anos, com a fonte de cada número.",
-  // TODO(equipa): condição de entrada (ex.: primeira análise grátis) ainda por definir.
-  notes: ["Primeira estimativa grátis", "Sem mensalidades", "A decisão é sempre sua"],
+    "Diga-nos onde fica o imóvel e como é. O REII estima quanto vale hoje, quanto pode render em renda e compara vender hoje com arrendar durante 3, 5, 10 ou 15 anos, com a fonte de cada número.",
+  notes: ["Estimativa de mercado grátis", "Sem mensalidades", "A decisão é sempre sua"],
 };
 
 export const problem = {
@@ -115,26 +114,26 @@ export const steps = {
     },
     {
       title: "Pressupostos",
-      text: "Escolha o prazo: 3, 5, 10 ou 15 anos. As taxas técnicas ficam por nossa conta.",
+      text: "Escolha o prazo: 3, 5, 10 ou 15 anos. Os valores por omissão vêm do INE e do Banco de Portugal, e pode mudar qualquer um.",
     },
     {
       title: "Estimativa de mercado",
-      text: "Valor hoje e renda provável, com a fonte, a data e o nível de confiança.",
+      text: "Valor hoje e renda provável, com a fonte e a data. Se a zona tiver poucos dados, a app diz-lho.",
     },
     {
       title: "Resultados",
-      text: "Vender e arrendar lado a lado, em três cenários, com o ponto de viragem.",
+      text: "Vender hoje e arrendar lado a lado, em três cenários, com a renda de equilíbrio e uma explicação da IA.",
     },
   ],
 };
 
 export const product = {
   title: "Uma resposta clara, num só ecrã.",
-  lead: "Todos os seus imóveis num só sítio, cada um com os dois caminhos lado a lado. Pode rever, comparar e partilhar quando quiser.",
+  lead: "Todos os seus imóveis num só sítio, cada um com os dois caminhos lado a lado. Pode voltar a cada análise e simular outros pressupostos quando quiser.",
   screens: [
     { label: "Os meus imóveis", text: "Todos os imóveis, cada um com os dois caminhos." },
-    { label: "Mercado comparativo", text: "As casas parecidas que sustentam o valor." },
-    { label: "Relatório", text: "Para guardar, partilhar com a família ou exportar." },
+    { label: "Mercado comparativo", text: "Os contributos da freguesia e a referência do INE." },
+    { label: "Relatório", text: "A análise toda numa página, para ler ou imprimir." },
   ],
 };
 
@@ -149,8 +148,8 @@ export const explain = {
       tone: "sell",
       question: "Como chegaram aos 372 000 €?",
       answer:
-        "Partimos do valor de hoje, 320 000 €, estimado a partir de 6 imóveis comparáveis num raio de 1,2 km. Aplicámos uma valorização de 3,1 % ao ano, estimada a partir da evolução da zona.",
-      source: "SIR e INE · 6 de maio de 2026",
+        "Partimos do valor de hoje, 320 000 €: o €/m² mediano da freguesia × 88 m² × o fator do estado (bom = 1,00; novo = 1,05; para obras = 0,85). Depois aplicámos 3,1 % ao ano durante 5 anos, o crescimento médio anual dos preços da freguesia no INE nos últimos 5 anos.",
+      source: "INE, indicador 0012234 · valores de demonstração",
     },
     {
       key: "rent",
@@ -159,8 +158,8 @@ export const explain = {
       tone: "rent",
       question: "Como chegaram aos 1 200 € de renda?",
       answer:
-        "É a renda mais comum de T2 com 80 a 95 m² arrendados na Sé Nova e em Celas nos últimos 6 meses, entre 1 150 € e 1 350 €. Ajustámos ao seu imóvel porque tem garagem e certificado energético B.",
-      source: "Idealista e INE · 6 de maio de 2026",
+        "É a mediana dos €/m² das rendas que os utilizadores registaram na freguesia nos últimos 24 meses, × 88 m² × o fator do estado. Só contam quando há pelo menos 5; com menos, usamos a renda mediana do INE e avisamos que os dados são poucos.",
+      source: "Contributos REII e INE, indicador 0012600 · valores de demonstração",
     },
     {
       key: "npv",
@@ -169,8 +168,8 @@ export const explain = {
       tone: "ink",
       question: "O que quer dizer o ganho de 41 800 €?",
       answer:
-        "É quanto vale hoje arrendar durante 5 anos e vender no fim, já descontando o que o dinheiro renderia noutra aplicação, a 5 % ao ano. Como é positivo, nestes pressupostos arrendar rende mais.",
-      source: "Motor financeiro REII · pressupostos que pode alterar",
+        "É o VAL de arrendar: quanto vale hoje arrendar durante 5 anos e vender no fim, comparado com vender já. As rendas e a venda futura são descontadas à taxa de juro do crédito à habitação do Banco de Portugal (5 % neste exemplo). Como é positivo, nestes pressupostos arrendar compensa mais.",
+      source: "Motor financeiro REII · BPstat, série 12904069 · pressupostos que pode alterar",
     },
   ],
   guarantees: ["Fonte e data em todos os valores", "Aviso claro quando os dados da zona são poucos", "O que fica de fora, dito por escrito"],
@@ -178,18 +177,17 @@ export const explain = {
 
 export const sources = {
   title: "De onde vêm os números.",
-  lead: "Dados públicos e de mercado, sempre com a data em que foram recolhidos.",
+  lead: "Dados públicos e contributos dos utilizadores, sempre com a fonte e o período a que se referem. Os anúncios da Idealista e da CASAFARI estão previstos, mas dependem de licença.",
   items: [
-    { name: "INE", text: "Estatísticas oficiais da habitação e dos preços por zona." },
-    { name: "SIR", text: "Confidencial Imobiliário: vendas e rendas efetivamente registadas." },
-    { name: "Idealista", text: "Anúncios de venda e arrendamento dos últimos 6 meses." },
-    { name: "Câmaras Municipais", text: "Obras e projetos previstos perto do imóvel." },
+    { name: "INE", text: "Valores medianos das vendas e das rendas por m², por freguesia, e a evolução dos preços nos últimos 5 anos." },
+    { name: "BPstat", text: "Banco de Portugal: a taxa de juro do crédito à habitação (série 12904069), que serve de taxa de desconto." },
+    { name: "Contributos", text: "Vendas e rendas reais registadas pelos utilizadores. Contam a partir de 5 na mesma freguesia, dos últimos 24 meses." },
   ],
 };
 
 export const example = {
-  title: "A Francisca herdou um T2 em Coimbra. Foi isto que o REII lhe mostrou.",
-  lead: "Um apartamento de 88 m² na Sé Nova, num prédio de 2008. Não sabia se o devia vender ou arrendar. Estes foram os números que viu, com a mesma análise que recebe para a sua casa.",
+  title: "Um exemplo: um T2 herdado em Coimbra.",
+  lead: "Um apartamento de 88 m² na Sé Nova, num prédio de 2008. É um caso de demonstração, com valores de demonstração, para mostrar o tipo de resposta que a análise dá. No MVP, a análise funciona numa zona-piloto em Lisboa.",
   cta: { label: "Analisar o meu imóvel", note: "Quer ver estes números para a sua casa?" },
   gallery: [
     { image: t2Sala, alt: "Sala do T2 com varanda e vista para a torre da Universidade de Coimbra" },
@@ -200,19 +198,17 @@ export const example = {
     { label: "Valor hoje", value: "320 000 €" },
     { label: "Vender, daqui a 5 anos", value: "372 000 €" },
     { label: "Arrendar", value: "1 200 €/mês" },
-    { label: "A resposta muda abaixo de", value: "1 050 €/mês" },
+    { label: "Renda de equilíbrio", value: "1 050 €/mês" },
   ],
 };
 
 export const faq = {
   title: "Perguntas frequentes",
   lead: "Não encontra a sua? Escreva-nos para",
-  // TODO(equipa): confirmar o endereço de apoio.
-  email: "ajuda@reii.pt",
   items: [
     {
       q: "Como funcionam os créditos?",
-      a: "A primeira estimativa é grátis. Para a análise completa, compra um pacote de créditos e usa-os quando precisar, sem mensalidades. O custo de cada operação está na página Preços.",
+      a: "A estimativa de mercado é grátis. A análise completa gasta 19 créditos, que compra num pacote e usa quando precisar, sem mensalidades. O que custa cada operação está na página Preços.",
     },
     {
       q: "O REII substitui a avaliação de um perito?",
@@ -220,11 +216,15 @@ export const faq = {
     },
     {
       q: "O meu imóvel está numa zona coberta?",
-      a: "Para já, cobrimos as zonas com dados de mercado suficientes. Se a sua não estiver incluída, dizemos-lhe logo no primeiro passo.",
+      a: "Para já, o MVP funciona numa zona-piloto em Lisboa. Quando uma freguesia tem poucos dados, a estimativa diz-lho e usa a referência do INE.",
     },
     {
       q: "O que acontece aos dados do meu imóvel?",
-      a: "Ficam guardados na sua conta, para poder rever e partilhar a análise. Nunca os vendemos nem os passamos a agentes ou imobiliárias.",
+      a: "Ficam guardados na sua conta, para poder rever as análises. Não os vendemos nem os passamos a agentes ou imobiliárias. Os pormenores estão na página Privacidade.",
+    },
+    {
+      q: "Os impostos entram nas contas?",
+      a: "Entram se nos der os dados. O IRS das rendas e das mais-valias conta se indicar o regime e a taxa marginal; o IMI, se indicar o VPT. Sem esses dados, a análise avisa o que ficou de fora.",
     },
     {
       q: "O REII diz-me o que devo fazer?",

@@ -47,11 +47,11 @@ export function HowAssistant() {
                 </p>
                 <div className="max-w-[92%] rounded-[1.25rem] rounded-bl-[0.4rem] bg-white p-5 text-ink shadow-[0_24px_50px_-24px_rgb(0_0_0/0.45)]">
                   <p className="text-[0.95rem] leading-relaxed">
-                    É quanto vale hoje arrendar 5 anos e vender no fim, depois de descontar o custo de oportunidade de 5&nbsp;% ao ano. Acima de zero,
-                    o arrendamento rende mais do que essa taxa.
+                    É quanto vale hoje arrendar 5 anos e vender no fim, face a vender já, com tudo descontado à taxa de juro do crédito à habitação.
+                    Acima de zero, nestes pressupostos, arrendar compensa mais do que vender hoje.
                   </p>
                   <p className="mt-3 rounded-[0.8rem] bg-surface px-3.5 py-2.5 text-[0.8rem] leading-relaxed text-ink-2">
-                    <b className="text-ink">Fonte:</b> Motor financeiro REII · 06 mai 2026
+                    <b className="text-ink">Fonte:</b> Motor financeiro REII · BPstat, série 12904069 · valores de demonstração
                     <br />
                     <b className="text-ink">Pressuposto:</b> taxa de desconto 5,0&nbsp;%; renda 1&nbsp;200&nbsp;€/mês
                   </p>
