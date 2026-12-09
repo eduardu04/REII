@@ -1,22 +1,22 @@
 /**
- * Copy e valores da página Preços. Modelo: pagamento por uso, com pacotes de créditos pré-pagos
- * (sem subscrição). 1 crédito ≈ 1 €; os pacotes maiores dão créditos de bónus.
+ * Copy e valores da página Preços. Modelo: pagamento por uso, com pacotes de créditos pré-pagos (sem subscrição).
+ * A estimativa de mercado é grátis; a análise completa gasta 19 créditos (docs/MVP.md). Os pacotes compram-se
+ * num checkout da Stripe, em modo de teste no MVP.
  *
- * TODO(equipa): preços, créditos e prazos são uma PROPOSTA. Estão todos neste ficheiro: mudando aqui,
- * a página inteira (pacotes, tabela, calculadora, FAQ) e a página Para quem é atualizam-se.
+ * TODO(equipa): os valores em euros dos pacotes ainda não estão definidos. Enquanto `pricesAnnounced` for `false`,
+ * o site mostra só os créditos de cada pacote e «Preço a anunciar» (Preços, calculadora, Para quem é).
+ * Quando houver decisão, preencher `price` em cada pacote e passar a flag a `true`.
  */
+
+/** `false` esconde os valores em euros em todo o site. */
+export const pricesAnnounced = false;
+
+export const priceTbaLabel = "Preço a anunciar";
 
 /** Créditos por operação. */
 export const costs = {
   analysis: 19,
-  refresh: 7,
 } as const;
-
-/** Validade dos créditos, em meses. */
-export const creditValidityMonths = 24;
-/** Créditos oferecidos na primeira compra e por cada amigo convidado. */
-export const welcomeBonus = 10;
-export const referralBonus = 10;
 
 export type PackId = "uma" | "familia" | "investidor";
 
@@ -25,11 +25,13 @@ export type Pack = {
   name: string;
   audience: string;
   credits: number;
-  price: number;
+  /** Em euros. Só aparece com `pricesAnnounced`. */
+  price: number | null;
   /** Cabeçalho da lista (padrão dos planos: "Inclui" ou "Tudo do X, mais"). */
   includesTitle: string;
   /** O que o pacote entrega, a começar pela quantidade. */
   items: string[];
+  /** Destacado no desenho (cartão branco). Não quer dizer «o mais escolhido». */
   featured?: boolean;
 };
 
@@ -39,16 +41,15 @@ export const packs: Pack[] = [
     name: "Uma análise",
     audience: "Para uma casa",
     credits: 19,
-    price: 19,
+    price: null,
     includesTitle: "Inclui",
     items: [
       "1 análise completa de um imóvel",
-      "Valor hoje e daqui a 5 anos, e renda provável",
-      "Três cenários e o ponto de viragem",
-      "Rentabilidade (TIR), ganho (VAL) e tempo de retorno, explicados",
-      "Casas comparáveis e dados da zona",
-      "Relatório em PDF para partilhar",
-      "Assistente com IA para perguntas sobre a análise",
+      "Vender hoje e arrendar, lado a lado",
+      "VAL, TIR, Cash-on-Cash, DSCR e renda de equilíbrio",
+      "Três cenários: conservador, central e otimista",
+      "Simulação dos pressupostos, sem gastar créditos",
+      "Explicação e perguntas à IA sobre a análise",
     ],
   },
   {
@@ -56,116 +57,107 @@ export const packs: Pack[] = [
     name: "Família",
     audience: "Para 2 ou 3 casas",
     credits: 64,
-    price: 49,
+    price: null,
     featured: true,
     includesTitle: "Tudo da Uma análise, mais",
-    items: ["3 análises completas e 1 atualização", "Comparar os imóveis lado a lado", "Todos os imóveis da família num só ecrã"],
+    items: ["3 análises completas", "7 créditos de sobra", "Todas as análises guardadas na mesma conta"],
   },
   {
     id: "investidor",
     name: "Investidor",
     audience: "Para quem tem vários imóveis",
     credits: 150,
-    price: 109,
+    price: null,
     includesTitle: "Tudo do Família, mais",
-    items: ["7 análises completas e 2 atualizações", "Atualizar quando o mercado mudar", "Potencial de valorização da carteira", "Apoio por email prioritário"],
+    items: ["7 análises completas", "17 créditos de sobra"],
   },
 ];
 
 export const packById = (id: PackId) => packs.find((p) => p.id === id)!;
 
-/** Créditos de bónus face a 1 crédito = 1 €, em %. */
-export const bonusPercent = (p: Pack) => Math.round((p.credits / p.price - 1) * 100);
 /** Para quantas análises completas dá o pacote. */
 export const analysesIn = (p: Pack) => Math.floor(p.credits / costs.analysis);
 
+/** O preço do pacote, ou «Preço a anunciar» enquanto os valores não estiverem definidos. */
+export function packPriceLabel(p: Pack, format: (n: number) => string): string {
+  return pricesAnnounced && p.price !== null ? format(p.price) : priceTbaLabel;
+}
+
 export const pricingPacks = {
   title: "Pague só o que usar.",
-  lead: "Sem mensalidades nem fidelização. Compra créditos e usa-os quando precisar, numa casa ou em várias.",
-  facts: [
-    "Primeira estimativa grátis",
-    `Créditos válidos ${creditValidityMonths} meses`,
-    `+${welcomeBonus} créditos na primeira compra`,
-    "Fatura com NIF",
-  ],
+  lead: "Sem mensalidades nem fidelização. Compra um pacote de créditos e usa-o quando precisar, numa casa ou em várias.",
+  facts: ["Estimativa de mercado grátis", `Análise completa: ${costs.analysis} créditos`, "Sem subscrição", "Fatura com NIF"],
+  tbaNote: "Os valores dos pacotes ainda estão a ser definidos. No MVP, os pagamentos estão em modo de teste e não há cobranças reais.",
 };
 
 export const pricingTable = {
   title: "Quanto custa cada operação.",
-  lead: "Sem surpresas. Antes de confirmar qualquer operação, a app mostra quantos créditos vai gastar e o saldo que fica.",
+  lead: "Antes de confirmar uma análise, a app mostra quantos créditos vai gastar.",
   rows: [
     {
       id: "quick",
-      name: "Estimativa rápida",
-      includes: "Valor do imóvel hoje e renda provável, com fonte e data. Sem cenários nem relatório. Uma por conta, sem cartão.",
+      name: "Estimativa de mercado",
+      includes: "Valor do imóvel hoje e renda provável, com a fonte e a data.",
       credits: 0,
     },
     {
       id: "analysis",
       name: "Análise completa",
-      includes: "Valor hoje e daqui a 5 anos, renda provável, três cenários, ponto de viragem, TIR, VAL e tempo de retorno, casas comparáveis, dados da zona e relatório em PDF.",
+      includes: "Vender hoje e arrendar lado a lado: VAL, TIR, Cash-on-Cash, DSCR, renda de equilíbrio, três cenários e explicação pela IA.",
       credits: costs.analysis,
     },
-    { id: "refresh", name: "Atualizar uma análise", includes: "Os mesmos números com os dados de mercado mais recentes, e o que mudou desde a última vez.", credits: costs.refresh },
     {
-      id: "questions",
-      name: "Assistente com IA",
-      includes: "Explica cada número e de onde veio, traduz termos como VAL e TIR e resume a análise para partilhar.",
+      id: "simulate",
+      name: "Rever e simular",
+      includes: "Ver uma análise já feita, mudar os pressupostos para simular e fazer perguntas à IA sobre a análise.",
       credits: 0,
     },
-    { id: "compare", name: "Comparar imóveis", includes: "Valor, renda e rentabilidade das suas análises, lado a lado.", credits: 0 },
   ],
 };
 
 export const pricingCalculator = {
   title: "Não sabe de quantos créditos precisa?",
-  lead: "Diga quantas casas quer analisar. Nós sugerimos o pacote certo e mostramos a conta.",
-  refreshLabel: "Atualizar cada uma daqui a uns meses",
+  lead: "Diga quantas casas quer analisar. Nós sugerimos o pacote e mostramos a conta em créditos.",
 };
 
 export const pricingValue = {
-  title: "Quanto pode valer uma boa decisão?",
-  before: "No exemplo do T2 na Sé Nova, a diferença entre arrendar e vender ao fim de 5 anos é de",
-  middle: "Saber qual dos dois compensa custa",
-  rent: 435_700,
-  sell: 372_000,
-  note: "Valores de demonstração do exemplo, no cenário central e antes de impostos pessoais. Arrendar: valor do imóvel mais rendas líquidas (435 700 €); vender: valor do imóvel (372 000 €).",
+  title: "O que uma análise lhe mostra",
+  before: "No exemplo do T2 na Sé Nova, arrendar 5 anos e vender no fim vale mais",
+  middle: "em dinheiro de hoje do que vender já. Para fazer a mesma conta com a sua casa, a análise completa gasta",
+  credits: costs.analysis,
+  npv: 41_800,
+  note: "Valores de demonstração do exemplo, no cenário central e sem dados fiscais (IRS e IMI não incluídos). O valor é o VAL de arrendar: a diferença face a vender hoje, descontada à taxa de juro do crédito à habitação.",
 };
 
 export const pricingFaq = {
   title: "Perguntas sobre créditos e pagamento",
   lead: "Outra dúvida? Escreva-nos para",
-  // TODO(equipa): confirmar o endereço de apoio.
-  email: "ajuda@reii.pt",
   items: [
     {
       q: "Há alguma coisa grátis?",
-      a: "Sim. A primeira estimativa rápida (valor hoje e renda provável) é grátis e não pede cartão. Também pode ver a análise completa do exemplo T2 em Coimbra.",
+      a: "Sim. A estimativa de mercado (valor hoje e renda provável, com fonte e data) é grátis. Só a análise completa gasta créditos.",
     },
     {
-      q: "Os créditos expiram?",
-      a: `Os créditos são válidos durante ${creditValidityMonths} meses. Sabemos que uma decisão destas pode demorar.`,
+      q: "Quanto custa cada pacote?",
+      a: "Os valores em euros ainda estão a ser definidos. Os créditos de cada pacote já estão fixados: 19, 64 e 150.",
     },
     {
-      // TODO(equipa): política de reembolso a confirmar.
-      q: "Posso pedir o reembolso de créditos que não usei?",
-      a: "Sim, nos 14 dias a seguir à compra, se ainda não tiver usado nenhum crédito do pacote.",
+      q: "Uma conta nova já tem créditos?",
+      a: "Não. Uma conta nova começa com 0 créditos. Pode fazer a estimativa de mercado na mesma e comprar um pacote quando quiser a análise completa.",
     },
-    { q: "Emitem fatura com NIF?", a: "Sim. Indica o NIF no pagamento e a fatura chega ao seu email." },
+    {
+      q: "Como se paga?",
+      a: "Num checkout da Stripe, que trata os dados do cartão: o REII não os vê nem os guarda. No MVP, a Stripe está em modo de teste e não há pagamentos reais.",
+    },
+    { q: "Emitem fatura com NIF?", a: "Sim. Indica o NIF no pagamento." },
     {
       q: "Posso usar os créditos nas casas da família?",
       a: "Sim. Os créditos são da sua conta e pode usá-los em qualquer imóvel, seu ou da família.",
     },
-    {
-      q: "Ganho créditos se recomendar o REII?",
-      a: `Sim. Por cada amigo que faça a primeira compra, os dois recebem ${referralBonus} créditos.`,
-    },
-    // TODO(equipa): confirmar os meios de pagamento.
-    { q: "Que formas de pagamento aceitam?", a: "Cartão de crédito ou débito e MB WAY." },
   ],
 };
 
 export const pricingCta = {
   title: "Comece pela sua casa.",
-  lead: "A primeira estimativa é grátis. Só escolhe um pacote quando quiser a análise completa.",
+  lead: "A estimativa de mercado é grátis. Só escolhe um pacote quando quiser a análise completa.",
 };

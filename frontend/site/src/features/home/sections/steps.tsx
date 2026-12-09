@@ -1,38 +1,36 @@
 "use client";
 
-import { AnimatePresence, m } from "motion/react";
+import { useReducedMotion } from "motion/react";
+import { useState } from "react";
 
-import { ProgressFill } from "@/components/motion/progress-line";
 import { Reveal } from "@/components/motion/reveal";
-import { useAutoAdvance } from "@/components/motion/use-auto-advance";
 import { SectionIntro } from "@/components/shared/section-heading";
 import { steps } from "@/content/home";
+import { LiveDemo } from "@/features/demo/live-demo";
+import type { SceneId } from "@/features/demo/scenes";
 import { cn } from "@/lib/utils";
 
-import { ScaledScreen } from "../mockups/scaled-screen";
-import { OnboardingScreen, ResultsScreen } from "../mockups/screens";
-import { AssumptionsScreen, EstimateScreen } from "../mockups/step-screens";
-
-const SCREENS = [OnboardingScreen, AssumptionsScreen, EstimateScreen, ResultsScreen];
-const EASE = [0.22, 1, 0.36, 1] as const;
+const SCENES: SceneId[] = ["caracterizacao", "pressupostos", "estimativa", "resultados"];
 
 /**
- * 4 · Três passos (padrão Libra): a lista avança sozinha com uma linha de progresso e,
- * ao lado, o ecrã real da app correspondente sobe para um palco fotográfico.
+ * 4 · Os 4 passos. À direita, a app recriada no site: o cursor preenche o imóvel, mostra a origem
+ * de cada pressuposto, calcula a análise e simula a valorização. A lista à esquerda segue o passo
+ * em que o cursor está; um clique num passo salta para ele.
  */
-export function Steps() {
-  const { active, setActive, running, paused, setPaused, reduce, bind, duration } = useAutoAdvance(steps.items.length, 9000);
-  const Screen = SCREENS[active];
+export function Steps({ data = steps, background = "bg-surface", id }: { data?: { title: string; lead: string; items: { title: string; text: string }[] }; background?: string; id?: string }) {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduce = useReducedMotion();
 
   return (
-    <section className="bg-surface py-24 sm:py-32">
+    <section id={id} className={cn("scroll-mt-24 py-24 sm:py-32", background)}>
       <div className="shell">
-        <SectionIntro title={steps.title} lead={steps.lead} />
+        <SectionIntro title={data.title} lead={data.lead} />
 
-        <div {...bind} className="mt-14 grid gap-8 lg:mt-20 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-14 grid gap-8 lg:mt-20 lg:grid-cols-12 lg:gap-8">
           <div className="flex flex-col lg:col-span-4">
-            <ol className="space-y-1" role="tablist" aria-label="Passos">
-              {steps.items.map((s, i) => {
+            <ol className="space-y-1" role="tablist" aria-label="Passos da análise">
+              {data.items.map((s, i) => {
                 const on = i === active;
                 return (
                   <li key={s.title}>
@@ -43,10 +41,9 @@ export function Steps() {
                       onClick={() => setActive(i)}
                       className={cn(
                         "relative w-full overflow-hidden rounded-[1.25rem] px-5 py-5 text-left transition-colors duration-500",
-                        on ? "bg-white" : "hover:bg-white/60",
+                        on ? (background === "bg-white" ? "bg-surface" : "bg-white") : background === "bg-white" ? "hover:bg-surface/60" : "hover:bg-white/60",
                       )}
                     >
-                      <ProgressFill active={on} running={running} duration={duration} reduce={reduce} resetKey={`${active}-${running}`} />
                       <span className="relative flex items-baseline gap-4">
                         <span className={cn("text-[0.85rem] font-semibold tabular transition-colors duration-500", on ? "text-rent" : "text-ink-3")}>
                           0{i + 1}
@@ -81,29 +78,17 @@ export function Steps() {
                 onClick={() => setPaused((p) => !p)}
                 className="mt-4 ml-5 inline-flex items-center gap-1.5 self-start text-[0.8rem] text-ink-3 hover:text-ink"
               >
-                {paused ? "Continuar" : "Pausar"}
+                {paused ? "Continuar a demonstração" : "Pausar a demonstração"}
               </button>
             )}
           </div>
 
           <Reveal className="lg:col-span-8">
-            <div className="relative overflow-hidden rounded-[1.75rem] bg-[radial-gradient(120%_90%_at_50%_0%,#145a51_0%,var(--rent-deep)_70%)]">
-              <div className="relative grid place-items-center p-3 sm:p-8">
-                <AnimatePresence mode="wait">
-                  <m.div
-                    key={active}
-                    className="w-full overflow-hidden rounded-[1rem] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55)] ring-1 ring-black/10"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, transition: { duration: 0.25 } }}
-                    transition={{ duration: 0.6, ease: EASE }}
-                  >
-                    <ScaledScreen viewport={900}>
-                      <Screen />
-                    </ScaledScreen>
-                  </m.div>
-                </AnimatePresence>
+            <div className="relative overflow-hidden rounded-[1.75rem] bg-[radial-gradient(120%_90%_at_50%_0%,#145a51_0%,var(--rent-deep)_70%)] p-3 sm:p-6">
+              <div className="overflow-hidden rounded-[1rem] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.55)] ring-1 ring-black/10">
+                <LiveDemo scenes={SCENES} active={active} onActiveChange={setActive} paused={paused} />
               </div>
+              <p className="mt-3 px-1 text-[0.8rem] text-white/70">A app recriada no site, com valores de demonstração. As contas seguem as regras do motor do REII.</p>
             </div>
           </Reveal>
         </div>

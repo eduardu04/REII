@@ -3,22 +3,23 @@
 import { Accordion } from "@base-ui/react/accordion";
 
 import { Reveal } from "@/components/motion/reveal";
+import { siteConfig } from "@/config/site";
 import { faq as homeFaq } from "@/content/home";
 import { cn } from "@/lib/utils";
 
-type FaqData = { title: string; lead: string; email: string; items: { q: string; a: string }[] };
+type FaqData = { title: string; lead: string; items: { q: string; a: string }[] };
 
 /** Perguntas frequentes. Por omissão as do Início; a página Preços passa as suas. */
 export function Faq({ data: faq = homeFaq, className }: { data?: FaqData; className?: string }) {
   return (
-    <section className={cn("bg-white py-24 sm:py-32", className)}>
+    <section id="perguntas" className={cn("scroll-mt-24 bg-white py-24 sm:py-32", className)}>
       <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-8">
         <Reveal className="lg:col-span-4">
           <h2 className="type-h2 max-w-[10ch] text-ink">{faq.title}</h2>
           <p className="type-lead mt-6 text-ink-2">
             {faq.lead}{" "}
-            <a href={`mailto:${faq.email}`} className="font-semibold text-rent hover:underline">
-              {faq.email}
+            <a href={`mailto:${siteConfig.supportEmail}`} className="font-semibold text-rent hover:underline">
+              {siteConfig.supportEmail}
             </a>
           </p>
         </Reveal>

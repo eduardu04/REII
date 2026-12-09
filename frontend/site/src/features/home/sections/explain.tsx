@@ -5,6 +5,7 @@ import { AnimatePresence, m } from "motion/react";
 
 import { Logo } from "@/components/brand/logo";
 import { ProgressFill } from "@/components/motion/progress-line";
+import { DemoBadge } from "@/components/shared/demo-badge";
 import { Reveal } from "@/components/motion/reveal";
 import { useAutoAdvance } from "@/components/motion/use-auto-advance";
 import { SectionIntro } from "@/components/shared/section-heading";
@@ -40,6 +41,7 @@ export function Explain() {
                   <p className="text-[1.05rem] font-semibold text-ink">{demo.property.title}</p>
                   <p className="text-[0.85rem] text-ink-2">Relatório de análise · cenário central</p>
                 </div>
+                <DemoBadge className="ml-auto" />
               </div>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">

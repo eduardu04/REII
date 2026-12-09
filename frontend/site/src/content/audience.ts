@@ -10,7 +10,7 @@ import segundaCasa from "@/assets/photos/situacao-segunda-casa.jpg";
  */
 
 export const audienceHero = {
-  title: "Uma casa, uma decisão, quatro pontos de partida.",
+  title: "Quatro situações em que esta decisão costuma aparecer.",
   lead: "O REII serve a quem tem um imóvel e precisa de decidir entre vender e arrendar. Encontre a sua situação e veja o que a análise lhe mostra.",
 };
 
@@ -37,9 +37,9 @@ export const situations: Situation[] = [
     alt: "Sala de jantar de família com caixas por arrumar e chaves em cima da mesa",
     questions: ["Vendemos e dividimos, ou arrendamos?", "Quanto vale a casa hoje?", "Quanto renderia por mês?"],
     shows: [
-      { title: "Os dois caminhos lado a lado", text: "Quanto fica a vender daqui a 5 anos e quanto rende a arrendar, no mesmo ecrã." },
-      { title: "Um relatório para partilhar", text: "Em PDF, para mostrar ao resto da família ou a um consultor." },
-      { title: "O ponto de viragem", text: "A partir de que renda vender passa a compensar mais." },
+      { title: "Os dois caminhos lado a lado", text: "Quanto recebe se vender hoje e quanto vale arrendar e vender mais tarde, no mesmo ecrã." },
+      { title: "Uma página para mostrar à família", text: "A análise toda numa página, para ler ou imprimir. O relatório em PDF vem a seguir." },
+      { title: "A renda de equilíbrio", text: "A renda abaixo da qual vender hoje compensa mais do que arrendar." },
     ],
     limit: "Partilhas, escrituras e impostos da herança continuam a precisar de um advogado ou de um solicitador.",
     packId: "familia",
@@ -53,11 +53,11 @@ export const situations: Situation[] = [
     alt: "Casa de férias caiada, com portadas azuis fechadas e um limoeiro",
     questions: ["Compensa mantê-la?", "Quanto renderia se a arrendasse?", "E se a vender agora?"],
     shows: [
-      { title: "Renda provável na zona", text: "Com base em casas parecidas, com fonte, data e nível de confiança." },
-      { title: "Custos que contam", text: "Manutenção e meses sem inquilino entram nas contas do arrendamento." },
-      { title: "Três cenários", text: "Prudente, central e otimista, para ver o que muda se o mercado mudar." },
+      { title: "Renda provável na zona", text: "Pelos contributos da freguesia ou, com poucos dados, pelo INE, sempre com a fonte e o período." },
+      { title: "Custos que contam", text: "Manutenção, condomínio e meses sem inquilino entram nas contas. O IMI e o IRS também, se nos der os dados." },
+      { title: "Três cenários", text: "Conservador, central e otimista: valorização e ocupação 1 ponto abaixo ou acima." },
     ],
-    limit: "O arrendamento de curta duração (alojamento local) tem regras próprias e não entra nesta análise.",
+    limit: "O arrendamento de curta duração (alojamento local) tem regras próprias e não entra nesta análise. Está previsto para mais tarde.",
     packId: "uma",
   },
   {
@@ -69,9 +69,9 @@ export const situations: Situation[] = [
     alt: "Apartamento vazio com chaves e cartas por abrir no parapeito",
     questions: ["Quanto vale como está?", "Quanto renderia arrendado?", "Vale a pena esperar para vender?"],
     shows: [
-      { title: "Valor hoje e daqui a 5 anos", text: "Pela evolução da zona e pelas obras previstas por perto." },
+      { title: "Valor hoje e daqui a 5 anos", text: "Pela evolução dos preços da freguesia no INE nos últimos 5 anos." },
       { title: "Rendimento em dinheiro de hoje", text: "O ganho de arrendar já descontado, explicado em português simples." },
-      { title: "O estado da casa conta", text: "Pode indicar o estado de conservação; as fotos ajudam a confirmá-lo." },
+      { title: "O estado da casa conta", text: "Novo, bom ou para obras: o valor ajusta-se em +5 %, 0 % ou −15 %." },
     ],
     limit: "Se a casa precisa de obras grandes, a análise não as orça: conte com um empreiteiro para isso.",
     packId: "uma",
@@ -85,9 +85,9 @@ export const situations: Situation[] = [
     alt: "Três prédios vizinhos com fachadas diferentes numa rua inclinada",
     questions: ["Qual rende mais?", "Qual devo vender primeiro?", "Como evolui cada zona?"],
     shows: [
-      { title: "Todos os imóveis num ecrã", text: "Valor, renda e rendimento de cada um, lado a lado." },
-      { title: "Indicadores de analista", text: "Rentabilidade anual (TIR), ganho em dinheiro de hoje (VAL) e tempo de retorno." },
-      { title: "Casas comparáveis", text: "Os imóveis parecidos que serviram de base a cada estimativa." },
+      { title: "Todos os imóveis num ecrã", text: "Em «Os meus imóveis», cada um com o valor, a renda e a última análise." },
+      { title: "Indicadores de analista", text: "VAL, TIR, Cash-on-Cash, DSCR e renda de equilíbrio, com o nome técnico explicado." },
+      { title: "Os dados de cada freguesia", text: "Os contributos e a referência do INE que serviram de base a cada estimativa." },
     ],
     limit: "O REII não faz planeamento fiscal nem gere carteiras: para isso, fale com o seu contabilista ou gestor.",
     packId: "investidor",
@@ -103,7 +103,7 @@ export const audienceNotFor = {
       text: "Para um crédito à habitação, uma partilha em tribunal ou uma escritura, é preciso um perito avaliador.",
     },
     { title: "Quer que alguém decida por si", text: "O REII mostra os dois caminhos e explica os números. A decisão é sempre sua." },
-    { title: "A sua zona ainda não tem dados suficientes", text: "Dizemos-lhe logo no primeiro passo, antes de gastar qualquer crédito." },
+    { title: "A sua casa fica fora da zona-piloto", text: "Para já, o MVP funciona numa zona-piloto em Lisboa. A estimativa de mercado, que é grátis, mostra logo se há dados." },
   ],
 };
 
