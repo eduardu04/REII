@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { formatarEuros, formatarEurosMes, formatarPercentagem } from "@/lib/formato";
 import { avisosVisiveis } from "@/lib/resultado";
 import type { ChaveTermo } from "@/lib/glossario";
-import { REGIMES_IRS } from "@/lib/rotulos";
+import { REGIMES_IRS, textoOrigem } from "@/lib/rotulos";
 import type { DetalheFiscal, MaisValia, Pressupostos, Resultado } from "@/lib/tipos";
 import { Termo } from "./termo";
 
@@ -134,7 +134,7 @@ export function TabelaPressupostos({ pressupostos }: { pressupostos: Pressuposto
                   </Termo>
                 </th>
                 <td className="py-2 pr-4 text-right font-bold">{l.texto(pressupostos)}</td>
-                <td className="py-2 text-xs text-ink-3">{pressupostos.origem[l.campo] ?? "—"}</td>
+                <td className="py-2 text-xs text-ink-3">{pressupostos.origem[l.campo] ? textoOrigem(pressupostos.origem[l.campo]) : "—"}</td>
               </tr>
             ))}
           </tbody>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ChaveTermo } from "@/lib/glossario";
+import { textoOrigem } from "@/lib/rotulos";
 import { Termo } from "./termo";
 
 /** O campo do design system (`.input`): 48 px, borda suave e anel verde ao focar; nos `select` leva a seta própria. */
@@ -53,7 +54,7 @@ export function Campo({
         </p>
       ) : null}
       {ajuda ? <p className="help">{ajuda}</p> : null}
-      {origem && origem !== ORIGEM_SO_OMISSAO ? <p className="help">Origem: {origem}</p> : null}
+      {origem && origem !== ORIGEM_SO_OMISSAO ? <p className="help">Origem: {textoOrigem(origem)}</p> : null}
     </div>
   );
 }
