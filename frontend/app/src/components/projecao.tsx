@@ -10,6 +10,7 @@ import { ganhoNoHorizonte, rendasLiquidasPorAno, rendasNoHorizonte, serieProjeca
 import type { ChaveTermo } from "@/lib/glossario";
 import type { Pressupostos, Resultado } from "@/lib/tipos";
 import { Icone } from "./icone";
+import { NumeroAnimado, useMenosMovimento } from "./numero-animado";
 import { Termo } from "./termo";
 
 const VENDER = "#b4532a";
@@ -19,11 +20,11 @@ const ARRENDAR = "#0f4c45";
 export const rotuloRendas = (p: Pressupostos) => `Rendas brutas em ${p.horizonte_anos} anos (${formatarPercentagem(p.ocupacao).replace(",00", "")} de ocupação)`;
 
 /** O ganho em chip: verde se sobe, vermelho se desce. */
-export function ChipVariacao({ ganho, fracao }: { ganho: number; fracao: number | null }) {
+export function ChipVariacao({ ganho, fracao, base }: { ganho: number; fracao: number | null; /** Com o valor de hoje, o ganho anima-se (simulação). */ base?: number }) {
   return (
     <span className={`delta self-start ${ganho < 0 ? "neg" : "pos"}`}>
       <Icone nome={ganho < 0 ? "arrowdown" : "arrowup"} tamanho={16} />
-      {formatarVariacao(ganho, fracao)}
+      {base ? <NumeroAnimado valor={ganho} formatar={(g) => (g == null ? "—" : formatarVariacao(g, base > 0 ? g / base : null))} /> : formatarVariacao(ganho, fracao)}
     </span>
   );
 }
@@ -39,9 +40,15 @@ export function CartoesProjecao({ pressupostos: p, resultado: r, compacto = fals
           Vender
         </h2>
         <span className="t-sm txt">Valor do imóvel daqui a {p.horizonte_anos} anos</span>
-        <span className="n-l">{formatarEuros(fim)}</span>
-        <ChipVariacao ganho={ganho} fracao={fracao} />
-        {!compacto ? <span className="t-sm txt">Antes de custos de venda e impostos. Se vender hoje, recebe {formatarEuros(r.vender.valor_liquido)} líquidos.</span> : null}
+        <span className="n-l">
+          <NumeroAnimado valor={fim} formatar={formatarEuros} />
+        </span>
+        <ChipVariacao ganho={ganho} fracao={fracao} base={p.valor_venda} />
+        {!compacto ? (
+          <span className="t-sm txt">
+            Antes de custos de venda e impostos. Se vender hoje, recebe <NumeroAnimado valor={r.vender.valor_liquido} formatar={formatarEuros} /> líquidos.
+          </span>
+        ) : null}
       </section>
       <section className="scen arrendar" aria-label="Arrendar">
         <h2 className="scen-head">
@@ -49,9 +56,14 @@ export function CartoesProjecao({ pressupostos: p, resultado: r, compacto = fals
           Arrendar
         </h2>
         <span className="t-sm txt">Renda estimada</span>
-        <span className="n-l">{formatarEurosMes(p.renda_mensal)}</span>
+        <span className="n-l">
+          <NumeroAnimado valor={p.renda_mensal} formatar={formatarEurosMes} />
+        </span>
         <span className="t-sm txt">
-          {rotuloRendas(p)}: <b className="num">{formatarEuros(rendasNoHorizonte(p))}</b>
+          {rotuloRendas(p)}:{" "}
+          <b className="num">
+            <NumeroAnimado valor={rendasNoHorizonte(p)} formatar={formatarEuros} />
+          </b>
         </span>
       </section>
     </div>
@@ -60,6 +72,8 @@ export function CartoesProjecao({ pressupostos: p, resultado: r, compacto = fals
 
 /** Gráfico «Valor estimado ao longo do tempo»: Vender = valor do imóvel; Arrendar = valor + rendas líquidas. */
 export function GraficoProjecao({ pressupostos, resultado }: { pressupostos: Pressupostos; resultado: Resultado }) {
+  // Na simulação as linhas passam suavemente para os valores novos (sem animação para quem pediu menos movimento).
+  const animar = !useMenosMovimento();
   const pontos = serieProjecao(pressupostos, resultado).map((p) => ({ ...p, rotulo: p.ano === 0 ? "Hoje" : `${p.ano}` }));
   const fim = pontos[pontos.length - 1];
   return (
@@ -77,8 +91,8 @@ export function GraficoProjecao({ pressupostos, resultado }: { pressupostos: Pre
             <YAxis tick={{ fontSize: 11, fill: "#56615e" }} tickLine={false} axisLine={false} width={80} domain={["auto", "auto"]} tickFormatter={(v: number) => formatarEuros(v)} />
             <Tooltip formatter={(v, nome) => [formatarEuros(Number(v)), nome]} labelFormatter={(l) => (l === "Hoje" ? "Hoje" : `Ano ${l}`)} />
             <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-            <Line type="monotone" dataKey="vender" name="Vender: valor do imóvel" stroke={VENDER} strokeWidth={2} dot={{ r: 3, fill: VENDER }} isAnimationActive={false} />
-            <Line type="monotone" dataKey="arrendar" name="Arrendar: valor + rendas líquidas" stroke={ARRENDAR} strokeWidth={2} dot={{ r: 3, fill: ARRENDAR }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="vender" name="Vender: valor do imóvel" stroke={VENDER} strokeWidth={2} dot={{ r: 3, fill: VENDER }} isAnimationActive={animar} animationDuration={700} animationEasing="ease-out" />
+            <Line type="monotone" dataKey="arrendar" name="Arrendar: valor + rendas líquidas" stroke={ARRENDAR} strokeWidth={2} dot={{ r: 3, fill: ARRENDAR }} isAnimationActive={animar} animationDuration={700} animationEasing="ease-out" />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -119,9 +133,9 @@ export function IndicadoresPrincipais({ pressupostos: p, resultado: r }: { press
           Venda
         </h3>
         <div className="dl">
-          <Linha rotulo={`Valor daqui a ${p.horizonte_anos} anos`} valor={formatarEuros(fim)} />
-          <Linha rotulo="Ganho estimado" valor={formatarVariacao(ganho, null)} />
-          <Linha rotulo="Valorização" valor={fracao == null ? "—" : formatarPercentagemSinal(fracao)} />
+          <Linha rotulo={`Valor daqui a ${p.horizonte_anos} anos`} valor={<NumeroAnimado valor={fim} formatar={formatarEuros} />} />
+          <Linha rotulo="Ganho estimado" valor={<NumeroAnimado valor={ganho} formatar={(g) => (g == null ? "—" : formatarVariacao(g, null))} />} />
+          <Linha rotulo="Valorização" valor={<NumeroAnimado valor={fracao} formatar={(f) => (f == null ? "—" : formatarPercentagemSinal(f))} />} />
           <Linha rotulo="Horizonte" termo="horizonte" valor={`${p.horizonte_anos} anos`} />
         </div>
       </div>
@@ -131,10 +145,10 @@ export function IndicadoresPrincipais({ pressupostos: p, resultado: r }: { press
           Arrendamento
         </h3>
         <div className="dl">
-          <Linha rotulo="Renda mensal" termo="renda_mensal" valor={formatarEurosMes(p.renda_mensal)} />
-          <Linha rotulo={`Rendas brutas (${p.horizonte_anos} anos)`} termo="ocupacao" valor={formatarEuros(rendasNoHorizonte(p))} />
-          <Linha rotulo="TIR" termo="tir" valor={r.arrendar.tir == null ? "—" : `${formatarPercentagem(r.arrendar.tir)} ao ano`} />
-          <Linha rotulo="VAL" termo="val" valor={formatarEuros(r.arrendar.val)} />
+          <Linha rotulo="Renda mensal" termo="renda_mensal" valor={<NumeroAnimado valor={p.renda_mensal} formatar={formatarEurosMes} />} />
+          <Linha rotulo={`Rendas brutas (${p.horizonte_anos} anos)`} termo="ocupacao" valor={<NumeroAnimado valor={rendasNoHorizonte(p)} formatar={formatarEuros} />} />
+          <Linha rotulo="TIR" termo="tir" valor={<NumeroAnimado valor={r.arrendar.tir} formatar={(t) => (t == null ? "—" : `${formatarPercentagem(t)} ao ano`)} />} />
+          <Linha rotulo="VAL" termo="val" valor={<NumeroAnimado valor={r.arrendar.val} formatar={formatarEuros} />} />
         </div>
       </div>
     </section>
