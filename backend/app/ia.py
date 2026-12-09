@@ -15,14 +15,15 @@ from app.schemas import Analise, Estimativa, Pressupostos, Resultado
 log = logging.getLogger(__name__)
 
 MODELO = "claude-sonnet-5-5"
-MAX_TOKENS = 700
+MAX_TOKENS = 1500  # folga: a 700, a explicação de uma análise real era cortada (09/12)
 
 PROMPT_SISTEMA = (
     "És o agente Explicação do REII. Explicas, em português de Portugal e em linguagem simples, "
     "os resultados que o motor de cálculo te dá. Não calculas números novos, não arredondas de "
     "outra forma e não recomendas vender nem arrendar: a decisão é do proprietário. Citas os "
     "pressupostos e as fontes que vêm nos dados. Se faltar um dado (IMI, mais-valias, IRS), dizes "
-    "que não foi incluído e porquê. Responde em texto simples, sem Markdown. Terminas com: "
+    "que não foi incluído e porquê. Responde em texto simples, sem Markdown. No máximo 150 palavras, "
+    "em parágrafos curtos: o essencial primeiro. Terminas com: "
     '"Informativo; não é aconselhamento financeiro, jurídico ou fiscal."'
 )
 
