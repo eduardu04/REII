@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./design-system.css";
 
 /*
  * REII · MVP
@@ -34,6 +35,20 @@
   --color-sell: var(--sell);
   --color-sell-soft: var(--sell-soft);
   --color-page: var(--page);
+  --color-muted: var(--muted);
+  --color-line-2: var(--line-2);
+  --color-sunken: var(--sunken);
+  --color-primary: var(--primary);
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-500: var(--primary-500);
+  --color-primary-700: var(--primary-700);
+  --color-accent: var(--accent);
+  --color-accent-50: var(--accent-50);
+  --color-accent-100: var(--accent-100);
+  --color-accent-700: var(--accent-700);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-manrope);

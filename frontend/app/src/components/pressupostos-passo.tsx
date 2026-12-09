@@ -24,10 +24,14 @@ export function PressupostosPasso() {
   return (
     <div>
       <Passos atual={2} />
-      <p className="text-xs font-semibold text-ink-3">Passo 2 de 4</p>
-      <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Pressupostos</h1>
-      <p className="mb-6 mt-2 text-sm text-ink-2">Confirme o cenário da análise. Cada valor mostra de onde vem.</p>
-      <ResumoImovel imovel={imovel.dados} />
+      <div className="mb-6 flex flex-col gap-2">
+        <span className="badge outline self-start">Passo 2 de 4</span>
+        <h1 className="t-h1">Pressupostos</h1>
+        <p className="txt max-w-3xl">Confirme o cenário da análise. Cada valor mostra de onde vem.</p>
+      </div>
+      <div className="mb-6">
+        <ResumoImovel imovel={imovel.dados} />
+      </div>
       {erro instanceof ErroApi && erro.status === 409 ? (
         <SemDadosDeMercado mensagem={erro.message} />
       ) : erro ? (
@@ -40,7 +44,7 @@ export function PressupostosPasso() {
       ) : inicial ? (
         <PressupostosForm
           inicial={inicial}
-          textoBotao="Continuar para a estimativa de mercado →"
+          textoBotao="Continuar para a estimativa de mercado"
           aoGuardar={(p) => {
             guardarPressupostos(id, p);
             router.push(`/imoveis/${id}/estimativa`);

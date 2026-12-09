@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Cartao, Campo, CLASSE_BOTAO_PRIMARIO, CLASSE_ENTRADA, EntradaNumero } from "@/components/campos";
+import { FotoImovel } from "@/components/foto-imovel";
+import { Icone } from "@/components/icone";
 import { Passos } from "@/components/passos";
 import { Termo } from "@/components/termo";
 import { hojeISO } from "@/lib/formato";
@@ -91,6 +93,24 @@ function paraImovelIn(f: Formulario): ImovelIn {
   return corpo;
 }
 
+/** A galeria do artefacto: todas as fotos são ilustrativas (a API não guarda fotos do imóvel). */
+function Galeria() {
+  return (
+    <section aria-label="Fotografias (ilustrativas)" className="flex flex-col gap-3">
+      <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
+        <FotoImovel tamanho="l" src="/imagens/sala.jpg" alt="Sala com sofá e varanda" className="h-[220px] md:h-[296px]" />
+        <div className="grid grid-cols-3 gap-3 md:grid-cols-2 md:gap-4">
+          <FotoImovel tamanho="l" src="/imagens/quarto.jpg" alt="Quarto" legenda={false} className="h-[96px] md:h-[140px]" />
+          <FotoImovel tamanho="l" src="/imagens/cozinha.jpg" alt="Cozinha" legenda={false} className="h-[96px] md:h-[140px]" />
+          <FotoImovel tamanho="l" src="/imagens/casa-de-banho.jpg" alt="Casa de banho" legenda={false} className="h-[96px] md:h-[140px]" />
+          <FotoImovel tamanho="l" alt="Fachada" legenda={false} className="hidden h-[140px] md:block" />
+        </div>
+      </div>
+      <p className="help">Imagens ilustrativas: o REII ainda não guarda fotografias do imóvel, e elas não entram no cálculo do preço.</p>
+    </section>
+  );
+}
+
 /** Passo ①: caracterização do imóvel. Cria o imóvel (`POST /api/imoveis`, sem repetição automática) e segue para ②. */
 export function CaracterizacaoPasso() {
   const router = useRouter();
@@ -133,14 +153,18 @@ export function CaracterizacaoPasso() {
   return (
     <div>
       <Passos atual={1} />
-      <p className="text-xs font-semibold text-ink-3">Passo 1 de 4</p>
-      <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Caracterização do imóvel</h1>
-      <p className="mt-2 text-sm text-ink-2">Indique os dados principais. Só precisa dos quatro campos obrigatórios; o resto melhora as contas de impostos e a comparação.</p>
+      <div className="flex flex-col gap-2">
+        <span className="badge outline self-start">Passo 1 de 4</span>
+        <h1 className="t-h1">Caracterização do imóvel</h1>
+        <p className="txt max-w-3xl">Indique os dados principais. Só precisa dos quatro campos obrigatórios; o resto melhora as contas de impostos e a comparação.</p>
+      </div>
 
-      <form onSubmit={enviar} noValidate className="mt-8 grid gap-6 lg:grid-cols-[1fr_18rem]">
-        <div className="space-y-6">
+      <form onSubmit={enviar} noValidate className="layout mt-6">
+        <div className="l-main">
+          <Galeria />
+
           <Cartao titulo="Dados principais">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Campo id="zona_id" etiqueta="Freguesia" obrigatorio erro={erros.zona_id} className="sm:col-span-2">
                 <select
                   id="zona_id"
@@ -199,7 +223,7 @@ export function CaracterizacaoPasso() {
               </>
             }
             descricao="Opcional. Sem estes dados, o IMI e as mais-valias ficam de fora das contas, e a análise diz-lho.">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Campo id="ano_construcao" etiqueta="Ano de construção" erro={erros.ano_construcao}>
                 <EntradaNumero id="ano_construcao" valor={f.ano_construcao} aoMudar={(v) => mudar("ano_construcao", v)} erro={erros.ano_construcao} />
               </Campo>
@@ -219,7 +243,7 @@ export function CaracterizacaoPasso() {
           </Cartao>
 
           <Cartao titulo="Valor praticado" descricao="Opcional. Indique o preço a que venderia, ou a renda que pratica, se já os tiver definidos.">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Campo id="praticado_tipo" etiqueta="Tipo" className="sm:col-span-2">
                 <select id="praticado_tipo" value={f.praticado_tipo} onChange={(e) => mudar("praticado_tipo", e.target.value as TipoContributo)} className={CLASSE_ENTRADA}>
                   <option value="venda">Venda (preço total)</option>
@@ -238,7 +262,7 @@ export function CaracterizacaoPasso() {
 
           <div id="formulario-erros" tabIndex={-1} className="focus:outline-none">
             {nErros > 0 ? (
-              <p role="alert" className="mb-3 text-sm font-semibold text-sell">
+              <p role="alert" className="err mb-3 text-sm">
                 Corrija os campos assinalados para continuar.
               </p>
             ) : null}
@@ -247,29 +271,59 @@ export function CaracterizacaoPasso() {
                 {erroApi}
               </p>
             ) : null}
-            <button type="submit" disabled={aEnviar} className={CLASSE_BOTAO_PRIMARIO}>
-              {aEnviar ? "A guardar…" : "Continuar para os pressupostos →"}
-            </button>
+            <div className="actions justify-end">
+              <button type="submit" disabled={aEnviar} className={CLASSE_BOTAO_PRIMARIO}>
+                {aEnviar ? "A guardar…" : "Continuar para os pressupostos"}
+                {aEnviar ? null : <Icone nome="right" />}
+              </button>
+            </div>
           </div>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
-          <section className="rounded-xl border border-line bg-background p-5">
-            <h2 className="text-base font-bold">Resumo do imóvel</h2>
-            <p className="mt-3 text-sm font-semibold text-ink">
-              {[f.tipologia, zona?.nome].filter(Boolean).join(" · ") || "Ainda sem dados"}
-            </p>
-            <ul className="mt-2 space-y-1 text-sm text-ink-2">
-              {lerNumero(f.area) !== null && !Number.isNaN(lerNumero(f.area)) ? <li>{f.area.trim()} m²</li> : null}
-              {f.estado ? <li>{ESTADOS.find((x) => x.valor === f.estado)?.texto}</li> : null}
-            </ul>
+        <div className="l-aside lg:sticky lg:top-8">
+          <section className="card flex flex-col gap-4" aria-labelledby="resumo-imovel">
+            <h2 id="resumo-imovel" className="card-title">
+              Resumo do imóvel
+            </h2>
+            <FotoImovel tamanho="l" />
+            <h3 className="t-h4">{[f.tipologia, zona?.nome].filter(Boolean).join(" · ") || "Ainda sem dados"}</h3>
+            <div className="flex flex-col gap-2">
+              {zona ? (
+                <span className="meta">
+                  <Icone nome="pin" tamanho={16} />
+                  {zona.nome}, {zona.concelho}
+                </span>
+              ) : null}
+              {lerNumero(f.area) !== null && !Number.isNaN(lerNumero(f.area)) ? (
+                <span className="meta">
+                  <Icone nome="area" tamanho={16} />
+                  {f.area.trim()} m²
+                </span>
+              ) : null}
+              {f.estado ? (
+                <span className="meta">
+                  <Icone nome="checkc" tamanho={16} />
+                  {ESTADOS.find((x) => x.valor === f.estado)?.texto}
+                </span>
+              ) : null}
+              {f.ano_construcao.trim() && !erros.ano_construcao ? (
+                <span className="meta">
+                  <Icone nome="cal" tamanho={16} />
+                  {f.ano_construcao.trim()}
+                </span>
+              ) : null}
+            </div>
           </section>
           {zona ? (
-            <section className="rounded-xl border border-rent/20 bg-rent-soft p-5">
-              <h2 className="text-sm font-bold text-rent">Dentro da zona-piloto: concelho de {zona.concelho}</h2>
-            </section>
+            <aside className="notice">
+              <Icone nome="checkc" tamanho={24} />
+              <div className="flex flex-col gap-1">
+                <strong className="t-h4">Dentro da zona-piloto</strong>
+                <span>Este imóvel está numa zona com dados de mercado: concelho de {zona.concelho}.</span>
+              </div>
+            </aside>
           ) : null}
-        </aside>
+        </div>
       </form>
     </div>
   );

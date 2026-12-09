@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Campo, Cartao, CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO, CLASSE_ENTRADA, EntradaNumero } from "@/components/campos";
+import { AvisoPoucosDados } from "@/components/cartao-estimativa";
 import { Fonte } from "@/components/fonte";
+import { Dica } from "@/components/termo";
 import { formatarEurosM2, formatarNumero, formatarRendaM2, hojeISO } from "@/lib/formato";
 import { lerNumero } from "@/lib/numeros";
-import { TEXTO_DADOS_INSUFICIENTES, TIPOLOGIAS } from "@/lib/rotulos";
+import { LIMIAR_CONTRIBUTOS, TIPOLOGIAS } from "@/lib/rotulos";
 import type { ContributoCriado, ContributoIn, EstimativaZona, Fonte as FonteDados, Origem, Tipologia, TipoContributo } from "@/lib/tipos";
 import { useApi, useDados } from "@/lib/use-api";
 import { inicioValidade, soErros, validarData, validarNumero, type Erros } from "@/lib/validacao";
@@ -69,7 +72,7 @@ function Linha({ rotulo, eurM2, comparaveis, insuficiente, fonte, renda }: { rot
       <p className="text-xs text-ink-2">{rotulo}</p>
       <p className="text-lg font-extrabold">{renda ? formatarRendaM2(eurM2) : formatarEurosM2(eurM2)}</p>
       <p className="text-xs text-ink-2">{formatarNumero(comparaveis)} comparáveis</p>
-      {insuficiente ? <p className="mt-1 text-xs font-semibold text-sell">{TEXTO_DADOS_INSUFICIENTES}</p> : null}
+      {insuficiente ? <AvisoPoucosDados className="mt-1" /> : null}
       <Fonte fonte={fonte} className="mt-1" />
     </div>
   );
@@ -77,7 +80,7 @@ function Linha({ rotulo, eurM2, comparaveis, insuficiente, fonte, renda }: { rot
 
 function ColunaEstimativa({ titulo, estimativa }: { titulo: string; estimativa: EstimativaZona }) {
   return (
-    <section aria-label={titulo} className="rounded-xl border border-line bg-background p-5">
+    <section aria-label={titulo} className="card">
       <h3 className="text-sm font-bold">{titulo}</h3>
       <Linha rotulo="Venda" eurM2={estimativa.venda_eur_m2} comparaveis={estimativa.comparaveis_venda} insuficiente={estimativa.dados_insuficientes_venda} fonte={estimativa.fonte_venda} />
       <Linha rotulo="Renda" renda eurM2={estimativa.renda_eur_m2} comparaveis={estimativa.comparaveis_renda} insuficiente={estimativa.dados_insuficientes_renda} fonte={estimativa.fonte_renda} />
@@ -145,11 +148,15 @@ export function ContribuirPagina() {
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold tracking-tight">Contribuir</h1>
-      <p className="mt-2 text-sm text-ink-2">Registe um preço de venda ou de renda que conheça. Ajuda a melhorar as estimativas da freguesia.</p>
-      <p className="mt-3 rounded-lg bg-surface px-4 py-3 text-xs leading-relaxed text-ink-2">
-        Os contributos são anónimos: não guardamos quem os registou. Só entram na estimativa de uma freguesia quando há 5 contributos válidos do mesmo tipo (venda ou renda) nessa freguesia; antes disso usamos a referência do INE.
-      </p>
+      <div className="flex items-center gap-2">
+        <h1 className="text-3xl font-extrabold tracking-tight">Contribuir</h1>
+        <Dica
+          nome="Como entram os contributos"
+          rotulo="Como entram os contributos"
+          texto={`Os contributos são anónimos: não guardamos quem os registou. Só entram na estimativa de uma freguesia quando há ${LIMIAR_CONTRIBUTOS} contributos válidos do mesmo tipo (venda ou renda) nessa freguesia; antes disso usamos a referência do INE.`}
+        />
+      </div>
+      <p className="mt-2 text-sm text-ink-2">Registe um preço de venda ou de renda que conheça, de forma anónima. Ajuda a melhorar as estimativas da freguesia.</p>
 
       <div className="mt-8">
         {resultado ? (
@@ -229,9 +236,15 @@ export function ContribuirPagina() {
                 {erroApi}
               </p>
             ) : null}
-            <button type="submit" disabled={aEnviar} className={CLASSE_BOTAO_PRIMARIO}>
-              {aEnviar ? "A registar…" : "Registar contributo"}
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" disabled={aEnviar} className={CLASSE_BOTAO_PRIMARIO}>
+                {aEnviar ? "A registar…" : "Registar contributo"}
+              </button>
+              {/* Contribuir é opcional: quem não quer, volta ao início sem preencher nada. */}
+              <Link href="/" className={CLASSE_BOTAO_SECUNDARIO}>
+                Agora não
+              </Link>
+            </div>
           </form>
         )}
       </div>

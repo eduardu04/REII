@@ -3,7 +3,8 @@ import { formatarEuros, formatarEurosMes, formatarNumero, formatarPercentagem } 
 import { avisosVisiveis, motivoRendaEquilibrio } from "@/lib/resultado";
 import type { ChaveTermo } from "@/lib/glossario";
 import type { Cenario, Estrategia, Resultado } from "@/lib/tipos";
-import { Termo } from "./termo";
+import { Icone } from "./icone";
+import { Dica, Termo } from "./termo";
 
 type Metrica = "valor_liquido" | "val" | "tir" | "cash_on_cash" | "dscr";
 
@@ -15,14 +16,20 @@ const METRICAS: { campo: Metrica; rotulo: string; termo: ChaveTermo; formatar: (
   { campo: "dscr", rotulo: "DSCR", termo: "dscr", formatar: formatarNumero },
 ];
 
-/** O valor de um indicador, ou «Não aplicável: <motivo>» quando a API o dá como nulo. */
+/** O valor de um indicador, ou «—» com o motivo num «i» quando a API o dá como nulo. */
 export function ValorIndicador({ estrategia, campo }: { estrategia: Estrategia; campo: Metrica }) {
   const valor = estrategia[campo];
   const def = METRICAS.find((m) => m.campo === campo)!;
   if (valor !== null) return <span className="text-sm font-bold text-ink">{def.formatar(valor)}</span>;
   const motivo = estrategia.nao_aplicavel[campo];
-  // O motivo da API já explica o «Não aplicável»; sem motivo, o «i» diz o que quer dizer.
-  return <span className="max-w-[60%] text-right text-xs text-ink-2">{motivo ? `Não aplicável: ${motivo}` : <Termo termo="nao_aplicavel">Não aplicável</Termo>}</span>;
+  // RF04: o indicador que não se aplica fica identificado («—») e justificado no «i» (o motivo da API ou o do glossário).
+  return (
+    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-3">
+      <span aria-hidden>—</span>
+      <span className="sr-only">Não aplicável</span>
+      {motivo ? <Dica nome={`${def.rotulo}: não se aplica`} etiqueta={`Porquê: ${def.rotulo} não se aplica`} texto={motivo} /> : <Termo termo="nao_aplicavel" />}
+    </span>
+  );
 }
 
 /** Os indicadores de uma estratégia (valor líquido, VAL, TIR, Cash-on-Cash, DSCR) numa lista. */
@@ -62,11 +69,11 @@ const NOMES_CENARIO: Record<Cenario["nome"], string> = { conservador: "Conservad
 /** VAL e TIR dos três cenários (conservador, central, otimista). */
 export function TabelaCenarios({ cenarios }: { cenarios: Cenario[] }) {
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
-      <h2 className="text-base font-bold">
+    <section className="card">
+      <h2 className="card-title">
         <Termo termo="cenarios">Cenários de arrendar</Termo>
       </h2>
-      <p className="mb-3 mt-1 text-xs text-ink-3">O conservador e o otimista mudam a valorização anual e a ocupação.</p>
+      <p className="help mb-3 mt-1">O conservador e o otimista mudam a valorização anual e a ocupação.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -99,19 +106,22 @@ export function TabelaCenarios({ cenarios }: { cenarios: Cenario[] }) {
 export function RendaEquilibrio({ resultado }: { resultado: Resultado }) {
   const motivo = motivoRendaEquilibrio(resultado);
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
-      <h2 className="text-base font-bold">
-        <Termo termo="renda_equilibrio">Renda de equilíbrio</Termo>
-      </h2>
-      {resultado.renda_equilibrio_mensal !== null ? (
-        <>
-          <p className="mt-2 text-2xl font-extrabold tracking-tight text-rent">{formatarEurosMes(resultado.renda_equilibrio_mensal)}</p>
-          <p className="mt-1 text-sm text-ink-2">Com estes pressupostos, se a renda ficar abaixo deste valor, vender compensa mais do que arrendar.</p>
-        </>
-      ) : (
-        <p className="mt-2 text-sm text-ink-2">{motivo ?? "Sem renda de equilíbrio para estes pressupostos."}</p>
-      )}
-    </section>
+    <aside className="notice">
+      <Icone nome="help" />
+      <div className="flex flex-col gap-1">
+        <strong className="t-h4">
+          <Termo termo="renda_equilibrio">Renda de equilíbrio</Termo>
+        </strong>
+        {resultado.renda_equilibrio_mensal !== null ? (
+          <>
+            <span className="n-m c-primary">{formatarEurosMes(resultado.renda_equilibrio_mensal)}</span>
+            <span>Com estes pressupostos, se a renda ficar abaixo deste valor, vender compensa mais do que arrendar.</span>
+          </>
+        ) : (
+          <span>{motivo ?? "Sem renda de equilíbrio para estes pressupostos."}</span>
+        )}
+      </div>
+    </aside>
   );
 }
 
@@ -120,9 +130,9 @@ export function ListaAvisos({ resultado, titulo = "Avisos" }: { resultado: Resul
   const avisos = avisosVisiveis(resultado);
   if (avisos.length === 0) return null;
   return (
-    <section className="rounded-xl border border-line bg-surface p-5">
-      <h2 className="text-base font-bold">{titulo}</h2>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-2">
+    <section className="notice neutral flex-col !gap-2">
+      <h2 className="t-h4">{titulo}</h2>
+      <ul className="m-0 list-disc space-y-1 pl-5">
         {avisos.map((a) => (
           <li key={a}>{a}</li>
         ))}

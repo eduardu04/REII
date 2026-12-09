@@ -20,7 +20,7 @@ export function ComAnalise({ children }: { children: (analise: Analise, imovel: 
 
   if (analise.erro instanceof ErroApi && analise.erro.status === 404) {
     return (
-      <section role="alert" className="rounded-xl border border-line bg-background p-6">
+      <section role="alert" className="card">
         <h1 className="text-xl font-extrabold tracking-tight">Análise não encontrada</h1>
         <p className="mt-2 text-sm text-ink-2">Esta análise não existe ou não é sua.</p>
         <Link href="/" className={`${CLASSE_BOTAO_SECUNDARIO} mt-4`}>

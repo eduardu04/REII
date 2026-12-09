@@ -111,7 +111,7 @@ function Relatorio({ analise, imovel, erroImovel }: { analise: Analise; imovel: 
         </Secao>
 
         <Secao titulo="Explicação da análise">
-          <section className="rounded-xl border border-line bg-background p-5">
+          <section className="card">
             {analise.explicacao ? (
               <>
                 <Explicacao texto={analise.explicacao} />
@@ -131,7 +131,7 @@ function Relatorio({ analise, imovel, erroImovel }: { analise: Analise; imovel: 
         <ListaAvisos resultado={analise.resultado} />
 
         <Secao titulo="Fontes e datas">
-          <section className="rounded-xl border border-line bg-background p-5">
+          <section className="card">
             <ul className="space-y-2">
               {fontes.map((f) => (
                 <li key={`${f.nome}|${f.periodo}|${f.url}`}>

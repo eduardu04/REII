@@ -1,6 +1,17 @@
 import { Fonte } from "./fonte";
-import { Termo } from "./termo";
+import { Icone } from "./icone";
+import { Dica, Termo } from "./termo";
 import { TEXTO_DADOS_INSUFICIENTES } from "@/lib/rotulos";
+
+/** RF03: o aviso de poucos dados vê-se sempre (triângulo + «Poucos dados»); o texto completo fica no aviso. */
+export function AvisoPoucosDados({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold text-sell ${className}`}>
+      <Dica aviso nome="Dados insuficientes" etiqueta="Porquê poucos dados" texto={TEXTO_DADOS_INSUFICIENTES} />
+      Poucos dados
+    </span>
+  );
+}
 import type { Fonte as FonteDados, Intervalo } from "@/lib/tipos";
 
 /** O cartão de uma estimativa de mercado (venda: terracota; arrendamento: verde-escuro). `compacto` é o dos Detalhes e do Relatório. */
@@ -17,45 +28,35 @@ export function CartaoEstimativa({ cor, titulo, rotulo, intervalo, medida, porM2
   fonte?: FonteDados;
   compacto?: boolean;
 }) {
-  const estilo = cor === "sell" ? "border-sell/20 bg-sell-soft text-sell" : "border-rent/20 bg-rent-soft text-rent";
+  const venda = cor === "sell";
   const Titulo = compacto ? "h3" : "h2";
   return (
-    <section className={`rounded-xl border ${compacto ? "p-4" : "p-5"} ${estilo}`}>
-      <Titulo className="text-sm font-bold">{titulo}</Titulo>
+    <section className={`scen ${venda ? "venda" : "arrendar"} ${compacto ? "!p-4" : ""}`}>
+      <Titulo className="scen-head">
+        <Icone nome={venda ? "home" : "coins"} tamanho={compacto ? 16 : 24} />
+        {titulo}
+      </Titulo>
       {intervalo ? (
         <>
           {rotulo ? (
-            <p className="mt-4 text-xs text-ink-2">
+            <span className="t-sm txt mt-2">
               <Termo termo="estimativa">{rotulo}</Termo>
-            </p>
+            </span>
           ) : null}
-          <p className={`${rotulo ? "mt-1" : "mt-2"} font-extrabold tracking-tight ${compacto ? "text-xl" : "text-2xl"}`}>{medida(intervalo.mediana)}</p>
-          {compacto ? (
-            <p className="mt-1 text-xs text-ink-2">
-              Entre {medida(intervalo.minimo)} e {medida(intervalo.maximo)} · <Termo termo="eur_m2">{porM2(intervalo.eur_m2)}</Termo>
-            </p>
-          ) : (
-            <>
-              <p className="mt-2 text-sm text-ink-2">
-                Entre {medida(intervalo.minimo)} e {medida(intervalo.maximo)}
-              </p>
-              <p className="mt-1 text-sm text-ink-2">
-                <Termo termo="eur_m2">{porM2(intervalo.eur_m2)}</Termo>
-              </p>
-            </>
-          )}
-          {compacto ? (
-            insuficiente ? <p className="mt-2 text-xs text-ink-2">{TEXTO_DADOS_INSUFICIENTES}</p> : null
-          ) : (
-            <p className="mt-4 rounded-lg bg-background/70 px-3 py-2 text-xs text-ink-2">
-              {insuficiente ? TEXTO_DADOS_INSUFICIENTES : `Com base em ${comparaveis} contributos da freguesia.`}
-            </p>
+          <span className={compacto ? "n-m" : "n-l"}>{medida(intervalo.mediana)}</span>
+          <span className="t-sm txt">
+            Entre {medida(intervalo.minimo)} e {medida(intervalo.maximo)} · <Termo termo="eur_m2">{porM2(intervalo.eur_m2)}</Termo>
+          </span>
+          {insuficiente ? (
+            <AvisoPoucosDados className="mt-1" />
+          ) : compacto ? null : (
+            <span className="badge outline mt-1 h-auto self-start !whitespace-normal bg-white py-1">Com base em {comparaveis} contributos da freguesia.</span>
           )}
         </>
       ) : (
-        <p className={`${compacto ? "mt-2" : "mt-4"} text-sm text-ink-2`}>{vazio}</p>
+        <p className="t-sm txt">{vazio}</p>
       )}
-      <Fonte fonte={fonte} className="mt-2" />
+      <Fonte fonte={fonte} className="mt-1" />
     </section>
   );
 }

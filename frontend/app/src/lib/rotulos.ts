@@ -24,3 +24,10 @@ export const TEXTO_DADOS_INSUFICIENTES = "Dados insuficientes: menos de 5 contri
 
 /** RF02/NF05: contributos válidos, do mesmo tipo e freguesia, precisos para a estimativa deixar de usar só o INE. */
 export const LIMIAR_CONTRIBUTOS = 5;
+
+/**
+ * O texto de uma origem para o ecrã. As análises gravadas antes de 09/12 têm a referência interna «(F30: …)» na manutenção;
+ * mostra-se como nas análises novas.
+ */
+export const textoOrigem = (origem: string): string =>
+  /^9 €\/m² por ano \(F30[^)]*\)$/.test(origem) ? "Valor por omissão do REII: 9 €/m² por ano" : origem;
