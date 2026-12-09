@@ -13,7 +13,7 @@ const semValor = <span className="text-ink-2">{NAO_ESTIMADO}</span>;
 export function TabelaFluxos({ resultado }: { resultado: Resultado }) {
   const anos = Math.max(resultado.vender.fluxos.length, resultado.arrendar.fluxos.length);
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
+    <section className="card">
       <h2 className="text-base font-bold">
         <Termo termo="fluxos_caixa">Fluxos de caixa por ano</Termo>
       </h2>
@@ -72,7 +72,7 @@ function BlocoMaisValia({ titulo, mv }: { titulo: string; mv: MaisValia | null }
 export function BlocoFiscal({ fiscal, resultado, semAvisos = false }: { fiscal: DetalheFiscal; resultado: Resultado; semAvisos?: boolean }) {
   const avisos = semAvisos ? [] : avisosVisiveis(resultado);
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
+    <section className="card">
       <h2 className="text-base font-bold">Impostos</h2>
       <ul className="mt-2">
         <Linha rotulo="IMI anual" termo="imi">{euros(fiscal.imi_anual)}</Linha>
@@ -112,7 +112,7 @@ const LINHAS_PRESSUPOSTOS: LinhaPressuposto[] = [
 /** Os pressupostos usados nas contas, cada um com a sua origem. */
 export function TabelaPressupostos({ pressupostos }: { pressupostos: Pressupostos }) {
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
+    <section className="card">
       <h2 className="text-base font-bold">Pressupostos utilizados</h2>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-sm">

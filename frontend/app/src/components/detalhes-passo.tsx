@@ -6,6 +6,7 @@ import { BlocoExplicacao } from "./bloco-explicacao";
 import { ListaAvisos, RendaEquilibrio, TabelaCenarios } from "./blocos-resultado";
 import { CLASSE_BOTAO_SECUNDARIO } from "./campos";
 import { ComAnalise } from "./com-analise";
+import { Icone } from "./icone";
 import { CartaoEstimativa } from "./cartao-estimativa";
 import { Perguntas } from "./perguntas";
 import { CartoesProjecao, GraficoProjecao, IndicadoresPrincipais } from "./projecao";
@@ -22,23 +23,27 @@ export function DetalhesPasso() {
         const est = analise.estimativa;
         return (
           <div>
-            <p className="text-xs font-semibold text-ink-3">Detalhes da análise</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Visão detalhada</h1>
-            <p className="mb-6 mt-2 text-sm text-ink-2">Análise aprofundada de vender ou arrendar. Analisado em {formatarData(analise.criado_em)}.</p>
-            {erroImovel ?? <ResumoImovel imovel={imovel} />}
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
+              <div className="flex flex-col gap-2">
+                <span className="badge arrendar self-start">Detalhes da análise</span>
+                <h1 className="t-h1">Visão detalhada</h1>
+                <p className="txt max-w-xl">Análise aprofundada do potencial de venda e arrendamento. Analisado em {formatarData(analise.criado_em)}.</p>
+              </div>
+            </div>
+            <div className="mb-6">{erroImovel ?? <ResumoImovel imovel={imovel} />}</div>
             <SeparadoresDetalhes analiseId={analise.id} atual="detalhes" />
-            <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-              <div className="space-y-6">
-                <section aria-labelledby="oportunidade" className="space-y-3">
-                  <h2 id="oportunidade" className="text-base font-bold">Oportunidade de investimento</h2>
+            <div className="layout">
+              <div className="l-main">
+                <section aria-labelledby="oportunidade" className="card flex flex-col gap-4">
+                  <h2 id="oportunidade" className="card-title">Oportunidade de investimento</h2>
                   <CartoesProjecao compacto pressupostos={analise.pressupostos} resultado={analise.resultado} />
                 </section>
                 <GraficoProjecao pressupostos={analise.pressupostos} resultado={analise.resultado} />
-                <section className="rounded-xl border border-line bg-background p-5">
-                  <h2 className="text-base font-bold">
+                <section className="card flex flex-col gap-4">
+                  <h2 className="card-title">
                     <Termo termo="estimativa" rotulo="Estimativa de mercado">Estimativa de mercado</Termo>
                   </h2>
-                  <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4 md:grid-cols-2">
                     <CartaoEstimativa compacto cor="sell" titulo="Venda" intervalo={est.venda} medida={formatarEuros} porM2={formatarEurosM2} insuficiente={est.dados_insuficientes_venda} vazio="Sem estimativa para esta freguesia." fonte={est.fonte_venda} />
                     <CartaoEstimativa compacto cor="rent" titulo="Arrendamento" intervalo={est.renda} medida={formatarEurosMes} porM2={formatarRendaM2} insuficiente={est.dados_insuficientes_renda} vazio="Sem estimativa para esta freguesia." fonte={est.fonte_renda} />
                   </div>
@@ -49,16 +54,18 @@ export function DetalhesPasso() {
                 <ListaAvisos resultado={analise.resultado} />
                 <BlocoExplicacao analise={analise} />
                 <AvisoInformativo />
-                <div className="flex flex-wrap gap-3">
+                <div className="actions">
                   <Link href={`/analises/${analise.id}`} className={CLASSE_BOTAO_SECUNDARIO}>
-                    ← Resultados
+                    <Icone nome="left" />
+                    Resultados
                   </Link>
                   <Link href={`/analises/${analise.id}/calculos`} className={CLASSE_BOTAO_SECUNDARIO}>
                     Ver cálculos
+                    <Icone nome="right" />
                   </Link>
                 </div>
               </div>
-              <aside className="lg:self-start">
+              <aside className="l-aside lg:max-w-[22rem]">
                 <Perguntas analise={analise} />
               </aside>
             </div>

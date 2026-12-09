@@ -112,7 +112,7 @@ export function PainelSimulacao({ analise, aoSimular }: { analise: Analise; aoSi
   }
 
   return (
-    <section aria-label="Simulação" className="rounded-xl border border-line bg-background p-5">
+    <section aria-label="Simulação" className="card">
       <h2 className="text-base font-bold">Simular outros valores</h2>
       <p className="mt-1 text-sm text-ink-2">Altere os valores para ver as contas refeitas. A simulação não se guarda e não gasta créditos.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">

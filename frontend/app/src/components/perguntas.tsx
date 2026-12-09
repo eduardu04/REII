@@ -52,7 +52,7 @@ export function Perguntas({ analise }: { analise: Analise }) {
   }
 
   return (
-    <section aria-label="Pergunte sobre esta análise" className="rounded-xl border border-line bg-background p-5 md:p-6">
+    <section aria-label="Pergunte sobre esta análise" className="card md:p-6">
       <h2 className="text-base font-bold">Pergunte sobre esta análise</h2>
       <p className="mt-1 text-sm text-ink-2">A IA responde com base nos números desta análise. Perguntar não gasta créditos.</p>
 

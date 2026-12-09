@@ -12,7 +12,7 @@ export function ContaPagina() {
     <div>
       <h1 className="text-3xl font-extrabold tracking-tight">Conta</h1>
 
-      <section className="mt-8 rounded-xl border border-line bg-background p-5">
+      <section className="mt-8 card">
         <h2 className="text-base font-bold">Respostas do início</h2>
         <p className="mt-1 text-sm text-ink-2">A sua situação e o que mais pesa na decisão. Pode mudá-las quando quiser.</p>
         <Link href="/onboarding" className={`${CLASSE_BOTAO_SECUNDARIO} mt-4`}>
@@ -22,7 +22,7 @@ export function ContaPagina() {
 
       {CLERK_ATIVO ? (
         <>
-          <section className="mt-6 rounded-xl border border-line bg-background p-5">
+          <section className="mt-6 card">
             <h2 className="text-base font-bold">Sessão</h2>
             <SignOutButton redirectUrl="/entrar">
               <button type="button" className={`${CLASSE_BOTAO_SECUNDARIO} mt-4`}>

@@ -7,6 +7,7 @@ import { CartaoEstimativa } from "@/components/cartao-estimativa";
 import { AvisoInformativo } from "@/components/aviso-informativo";
 import { CLASSE_BOTAO_PRIMARIO, CLASSE_BOTAO_SECUNDARIO } from "@/components/campos";
 import { Fonte } from "@/components/fonte";
+import { Icone, type NomeIcone } from "@/components/icone";
 import { GraficoSerie } from "@/components/grafico-serie";
 import { ProjecaoPressupostos } from "@/components/projecao";
 import { Passos } from "@/components/passos";
@@ -22,14 +23,15 @@ import { CUSTO_ANALISE, type Analise, type Creditos, type Estimativa, type Imove
 import { useApi, useDados } from "@/lib/use-api";
 import { fonteDaSerie } from "@/lib/zona";
 
-function Linha({ rotulo, termo, valor }: { rotulo: string; termo: ChaveTermo; valor: ReactNode }) {
+function Linha({ rotulo, termo, valor, icone }: { rotulo: string; termo: ChaveTermo; valor: ReactNode; icone: NomeIcone }) {
   return (
-    <li className="flex items-baseline justify-between gap-4 border-b border-line py-2 last:border-0">
-      <span className="text-sm text-ink-2">
+    <div>
+      <span className="flex items-center gap-2">
+        <Icone nome={icone} tamanho={16} />
         <Termo termo={termo}>{rotulo}</Termo>
       </span>
-      <span className="text-sm font-bold text-ink">{valor}</span>
-    </li>
+      <span>{valor}</span>
+    </div>
   );
 }
 
@@ -102,29 +104,48 @@ export function EstimativaPasso() {
   const erroPagina = estimativa.erro ?? imovel.erro ?? daApi.erro;
   const semDados = daApi.erro instanceof ErroApi && daApi.erro.status === 409;
 
+  const resumo = (
+    <div className="mb-6">
+      <ResumoImovel imovel={imovel.dados} />
+    </div>
+  );
   return (
     <div>
       <Passos atual={3} hrefs={[undefined, `/imoveis/${id}/pressupostos`]} />
-      <p className="text-xs font-semibold text-ink-3">Passo 3 de 4</p>
-      <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Estimativa de mercado</h1>
-      <p className="mb-6 mt-2 text-sm text-ink-2">Com base nos dados da freguesia, esta é a estimativa para o seu imóvel. Ver a estimativa não gasta créditos.</p>
-      <ResumoImovel imovel={imovel.dados} />
+      <div className="mb-6 flex flex-col gap-2">
+        <span className="badge outline self-start">Passo 3 de 4</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="t-h1">Estimativa de mercado</h1>
+          <span className="badge arrendar">Cenário central</span>
+        </div>
+        <p className="txt max-w-3xl">Com base nos dados da freguesia, esta é a estimativa para o seu imóvel. Ver a estimativa não gasta créditos.</p>
+      </div>
 
       {semDados ? (
-        <SemDadosDeMercado mensagem={(daApi.erro as ErroApi).message} />
+        <>
+          {resumo}
+          <SemDadosDeMercado mensagem={(daApi.erro as ErroApi).message} />
+        </>
       ) : erroPagina ? (
-        <p role="alert" className="rounded-lg border border-sell/30 bg-sell-soft px-4 py-3 text-sm text-sell">
-          {erroPagina.message}{" "}
-          <button type="button" onClick={() => { estimativa.recarregar(); imovel.recarregar(); daApi.recarregar(); }} className="font-semibold underline">
-            Tentar de novo
-          </button>
-        </p>
+        <>
+          {resumo}
+          <p role="alert" className="rounded-lg border border-sell/30 bg-sell-soft px-4 py-3 text-sm text-sell">
+            {erroPagina.message}{" "}
+            <button type="button" onClick={() => { estimativa.recarregar(); imovel.recarregar(); daApi.recarregar(); }} className="font-semibold underline">
+              Tentar de novo
+            </button>
+          </p>
+        </>
       ) : !est ? (
-        <div aria-hidden className="h-64 animate-pulse rounded-xl border border-line bg-surface" />
+        <>
+          {resumo}
+          <div aria-hidden className="h-64 animate-pulse rounded-xl border border-line bg-surface" />
+        </>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
-          <div className="space-y-6">
-            <div className="grid gap-4 sm:grid-cols-2">
+        <div className="layout">
+          <div className="l-main">
+            <ResumoImovel imovel={imovel.dados} />
+            <div className="grid gap-6 md:grid-cols-2">
               <CartaoEstimativa
                 cor="sell"
                 titulo="Venda"
@@ -152,13 +173,13 @@ export function EstimativaPasso() {
             {pressupostos ? <ProjecaoPressupostos pressupostos={pressupostos} /> : null}
 
             {est.serie_venda.length > 0 ? (
-              <section className="rounded-xl border border-line bg-background p-5">
-                <h2 className="text-base font-bold">
+              <section className="card flex flex-col gap-3">
+                <h2 className="card-title">
                   <Termo termo="serie_ine">Evolução do preço de venda na freguesia</Termo>
                 </h2>
-                <p className="mb-3 mt-1 text-xs text-ink-3">Euros por metro quadrado, por período.</p>
+                <p className="help">Euros por metro quadrado, por período.</p>
                 <GraficoSerie pontos={est.serie_venda} descricao="Gráfico da evolução do preço de venda por metro quadrado na freguesia" />
-                <Fonte fonte={fonteDaSerie(est)} className="mt-3" />
+                <Fonte fonte={fonteDaSerie(est)} />
               </section>
             ) : null}
 
@@ -169,43 +190,50 @@ export function EstimativaPasso() {
                 {erro}
               </p>
             ) : null}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="actions">
               <Link href={`/imoveis/${id}/pressupostos`} className={CLASSE_BOTAO_SECUNDARIO}>
-                ← Anterior
+                <Icone nome="left" />
+                Anterior
               </Link>
               <button type="button" onClick={calcular} disabled={aCalcular || !pressupostos} className={CLASSE_BOTAO_PRIMARIO}>
                 {aCalcular ? "A calcular…" : `Calcular análise (${CUSTO_ANALISE} créditos)`}
+                {aCalcular ? null : <Icone nome="right" />}
               </button>
             </div>
           </div>
 
-          <aside className="space-y-4 lg:self-start">
-            <section className="rounded-xl border border-line bg-background p-5">
-              <h2 className="text-base font-bold">Pressupostos utilizados</h2>
+          <aside className="l-aside">
+            <section className="card flex flex-col gap-2">
+              <h2 className="card-title">
+                <Icone nome="sliders" />
+                Pressupostos utilizados
+              </h2>
               {pressupostos ? (
-                <ul className="mt-2">
-                  <Linha rotulo="Horizonte" termo="horizonte" valor={`${pressupostos.horizonte_anos} anos`} />
-                  <Linha rotulo="Valorização anual" termo="valorizacao_anual" valor={formatarPercentagem(pressupostos.valorizacao_anual)} />
-                  <Linha rotulo="Taxa de ocupação" termo="ocupacao" valor={formatarPercentagem(pressupostos.ocupacao)} />
-                  <Linha rotulo="Manutenção anual" termo="manutencao_anual" valor={formatarEuros(pressupostos.manutencao_anual)} />
-                  <Linha rotulo="Taxa de desconto" termo="taxa_desconto" valor={formatarPercentagem(pressupostos.taxa_desconto)} />
-                </ul>
+                <div className="dl">
+                  <Linha icone="cal" rotulo="Horizonte" termo="horizonte" valor={`${pressupostos.horizonte_anos} anos`} />
+                  <Linha icone="up" rotulo="Valorização anual" termo="valorizacao_anual" valor={formatarPercentagem(pressupostos.valorizacao_anual)} />
+                  <Linha icone="chart" rotulo="Taxa de ocupação" termo="ocupacao" valor={formatarPercentagem(pressupostos.ocupacao)} />
+                  <Linha icone="wrench" rotulo="Manutenção anual" termo="manutencao_anual" valor={formatarEuros(pressupostos.manutencao_anual)} />
+                  <Linha icone="percent" rotulo="Taxa de desconto" termo="taxa_desconto" valor={formatarPercentagem(pressupostos.taxa_desconto)} />
+                </div>
               ) : (
-                <p className="mt-2 text-sm text-ink-2">A carregar…</p>
+                <p className="t-sm txt">A carregar…</p>
               )}
-              <Link href={`/imoveis/${id}/pressupostos`} className="mt-3 inline-block text-sm font-semibold text-rent underline-offset-2 hover:underline">
-                Rever pressupostos →
+              <Link href={`/imoveis/${id}/pressupostos`} className="btn btn-text sm self-start !px-0">
+                Rever pressupostos
+                <Icone nome="right" tamanho={16} />
               </Link>
             </section>
-            <section className="rounded-xl border border-line bg-background p-5">
-              <h2 className="text-base font-bold">Fontes e referências</h2>
-              <div className="mt-3 space-y-3">
-                <Fonte fonte={est.fonte_venda} />
-                <Fonte fonte={est.fonte_renda} />
-                <p className="text-xs text-ink-3">
-                  <Termo termo="contributos">Contributos da freguesia:</Termo> {est.comparaveis_venda} de venda e {est.comparaveis_renda} de renda.
-                </p>
-              </div>
+            <section className="card flex flex-col gap-3">
+              <h2 className="card-title">
+                <Icone nome="layers" />
+                Fontes e referências
+              </h2>
+              <Fonte fonte={est.fonte_venda} />
+              <Fonte fonte={est.fonte_renda} />
+              <p className="help">
+                <Termo termo="contributos">Contributos da freguesia:</Termo> {est.comparaveis_venda} de venda e {est.comparaveis_renda} de renda.
+              </p>
             </section>
           </aside>
         </div>

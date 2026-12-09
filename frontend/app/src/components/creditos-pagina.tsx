@@ -33,7 +33,7 @@ function voltarDoParametro(p: string | null): string | null {
 
 function CartaoPacote({ pacote, ocupado, aComprar, aoComprar }: { pacote: Pacote; ocupado: boolean; aComprar: boolean; aoComprar: () => void }) {
   return (
-    <li className="flex flex-col rounded-xl border border-line bg-background p-5">
+    <li className="flex flex-col card">
       <h3 className="text-base font-bold">{pacote.nome}</h3>
       <p className="mt-3 text-3xl font-extrabold tracking-tight">{formatarEuros(pacote.preco_eur)}</p>
       <p className="mt-1 text-sm text-ink-2">{formatarNumero(pacote.creditos)} créditos</p>
@@ -126,7 +126,7 @@ export function CreditosPagina() {
         </p>
       ) : null}
 
-      <section aria-label="Saldo" className="mt-6 rounded-xl border border-line bg-background p-5">
+      <section aria-label="Saldo" className="mt-6 card">
         <p className="text-sm text-ink-2">O seu saldo</p>
         <p className="mt-1 text-3xl font-extrabold tracking-tight">{saldo === null ? "…" : `${formatarNumero(saldo)} ${saldo === 1 ? "crédito" : "créditos"}`}</p>
       </section>

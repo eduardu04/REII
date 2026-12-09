@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { CLASSE_BOTAO_PRIMARIO } from "@/components/campos";
+import { Icone, type NomeIcone } from "@/components/icone";
 import { usePerfil } from "@/lib/perfil";
 import type { Perfil } from "@/lib/tipos";
 import { useApi } from "@/lib/use-api";
@@ -12,38 +13,42 @@ import { useApi } from "@/lib/use-api";
 interface Opcao {
   texto: string;
   detalhe?: string;
+  icone: NomeIcone;
 }
 
-const SITUACOES: Opcao[] = [{ texto: "Herdei uma casa" }, { texto: "Segunda habitação" }, { texto: "Imóvel vazio" }, { texto: "Sou investidor" }];
-
-const PRIORIDADES: Opcao[] = [
-  { texto: "Dinheiro agora", detalhe: "Receber um valor de uma vez" },
-  { texto: "Rendimento mensal", detalhe: "Ter uma renda regular" },
-  { texto: "Ainda não sei", detalhe: "Ver as duas opções primeiro" },
+const SITUACOES: Opcao[] = [
+  { texto: "Herdei uma casa", icone: "home" },
+  { texto: "Segunda habitação", icone: "building" },
+  { texto: "Imóvel vazio", icone: "key" },
+  { texto: "Sou investidor", icone: "chart" },
 ];
 
-function Selo({ ativo }: { ativo: boolean }) {
-  return (
-    <span aria-hidden className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${ativo ? "border-rent bg-rent text-white" : "border-line"}`}>
-      {ativo ? (
-        <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M2.5 6.5l2.5 2.5 4.5-5" />
-        </svg>
-      ) : null}
-    </span>
-  );
-}
+const PRIORIDADES: Opcao[] = [
+  { texto: "Dinheiro agora", detalhe: "Receber um valor de uma vez", icone: "coins" },
+  { texto: "Rendimento mensal", detalhe: "Ter uma renda regular", icone: "cal" },
+  { texto: "Ainda não sei", detalhe: "Ver as duas opções primeiro", icone: "compass" },
+];
 
-function Pergunta({ id, titulo, ajuda, opcoes, valor, aoEscolher, colunas }: { id: string; titulo: string; ajuda?: string; opcoes: Opcao[]; valor: string | null; aoEscolher: (v: string) => void; colunas: string }) {
+function Pergunta({ id, titulo, ajuda, opcoes, valor, aoEscolher, colunas, vertical = false }: { id: string; titulo: string; ajuda?: string; opcoes: Opcao[]; valor: string | null; aoEscolher: (v: string) => void; colunas: string; vertical?: boolean }) {
   return (
-    <fieldset>
-      <legend id={`${id}-titulo`} className="text-2xl font-extrabold tracking-tight">
+    <fieldset className="flex flex-col gap-4 border-0 p-0">
+      <legend id={`${id}-titulo`} className="t-h1 mb-2 p-0">
         {titulo}
       </legend>
-      {ajuda ? <p className="mt-2 text-xs text-ink-2">{ajuda}</p> : null}
-      <div role="radiogroup" aria-labelledby={`${id}-titulo`} className={`mt-4 grid gap-3 ${colunas}`}>
+      {ajuda ? <p className="t-sm muted -mt-1">{ajuda}</p> : null}
+      <div role="radiogroup" aria-labelledby={`${id}-titulo`} className={`grid gap-4 ${colunas}`}>
         {opcoes.map((o) => {
           const ativo = valor === o.texto;
+          const tile = (
+            <span className="tile">
+              <Icone nome={o.icone} tamanho={24} />
+            </span>
+          );
+          const tick = (
+            <span aria-hidden className="tick">
+              {ativo ? <Icone nome="check" tamanho={16} /> : null}
+            </span>
+          );
           return (
             <button
               key={o.texto}
@@ -51,15 +56,21 @@ function Pergunta({ id, titulo, ajuda, opcoes, valor, aoEscolher, colunas }: { i
               role="radio"
               aria-checked={ativo}
               onClick={() => aoEscolher(o.texto)}
-              className={`flex items-start justify-between gap-3 rounded-xl border bg-background p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rent ${
-                ativo ? "border-rent bg-rent-soft" : "border-line hover:border-ink-3"
-              }`}
+              className={`choice ${ativo ? "is-on" : ""} ${vertical ? "min-h-32 flex-col !items-start" : ""}`}
             >
-              <span>
-                <span className="block text-sm font-bold text-ink">{o.texto}</span>
-                {o.detalhe ? <span className="mt-1.5 block text-xs text-ink-2">{o.detalhe}</span> : null}
+              {vertical ? (
+                <span className="flex w-full items-center justify-between">
+                  {tile}
+                  {tick}
+                </span>
+              ) : (
+                tile
+              )}
+              <span className="flex flex-col gap-1">
+                <span>{o.texto}</span>
+                {o.detalhe ? <span className="t-sm muted font-normal">{o.detalhe}</span> : null}
               </span>
-              <Selo ativo={ativo} />
+              {vertical ? null : tick}
             </button>
           );
         })}
@@ -68,24 +79,30 @@ function Pergunta({ id, titulo, ajuda, opcoes, valor, aoEscolher, colunas }: { i
   );
 }
 
+const VISTOS = ["Estimativas com fonte e data", "Venda e arrendamento lado a lado", "A decisão é sempre sua"];
+
+/** O painel verde com a fachada, como no 01 do artefacto. */
 function Lateral(): ReactNode {
   return (
-    <aside className="flex flex-col gap-6 bg-rent px-6 py-8 text-white md:min-h-screen md:w-[26rem] md:shrink-0 md:justify-between md:px-10 md:py-12">
-      <Image src="/brand/reii-logo.svg" alt="REII" width={96} height={31} priority className="h-8 w-auto brightness-0 invert" />
-      <div className="hidden md:block">
-        <h2 className="text-3xl font-extrabold leading-tight tracking-tight">Decisões imobiliárias com dados.</h2>
-        <p className="mt-4 text-sm text-white/80">Analise, compare e perceba se compensa vender ou arrendar o seu imóvel.</p>
-        <ul className="mt-6 space-y-2 text-sm text-white/90">
-          {["Estimativas com fonte e data", "Venda e arrendamento lado a lado", "A decisão é sempre sua"].map((t) => (
-            <li key={t} className="flex items-center gap-2">
-              <Selo ativo />
-              {t}
-            </li>
-          ))}
-        </ul>
+    <section aria-label="Apresentação" className="relative isolate flex min-h-52 shrink-0 overflow-hidden bg-rent text-white md:min-h-screen md:w-5/12 lg:w-1/3">
+      <Image src="/imagens/fachada-onboarding.jpg" alt="Fachada de um prédio antigo com azulejo e varandas" fill priority sizes="(max-width: 768px) 100vw, 50vw" className="-z-20 object-cover object-bottom" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(10,56,51,0.55)] via-[rgba(10,56,51,0.15)] to-transparent" />
+      <div className="relative flex flex-col gap-6 px-6 py-8 md:px-14 md:py-12">
+        <Image src="/imagens/logo-branco.png" alt="REII" width={96} height={32} priority className="h-8 w-auto self-start" />
+        <div className="hidden flex-col gap-6 md:flex">
+          <h2 className="t-display mt-16 max-w-sm">Decisões imobiliárias com dados.</h2>
+          <p className="max-w-sm text-base text-[#d6e6e2]">Analise, compare e perceba se compensa vender ou arrendar o seu imóvel.</p>
+          <ul className="t-sm m-0 mt-2 flex list-none flex-col gap-3 p-0 text-[#e9f2ef]">
+            {VISTOS.map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <Icone nome="checkc" tamanho={16} />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <span aria-hidden className="hidden md:block" />
-    </aside>
+    </section>
   );
 }
 
@@ -117,11 +134,19 @@ export function Onboarding() {
   }
 
   return (
-    <div className="flex min-h-full flex-col md:min-h-screen md:flex-row">
+    <div className="flex min-h-full flex-col bg-page md:min-h-screen md:flex-row">
       <Lateral />
-      <div className="flex flex-1 flex-col justify-center bg-surface px-5 py-10 md:px-14">
-        <div className="mx-auto w-full max-w-3xl space-y-10">
-          <p className="text-right text-xs font-semibold text-ink-3">A seguir: o seu imóvel</p>
+      <main className="flex min-w-0 flex-1 justify-center bg-page">
+        <div className="flex w-full max-w-[840px] flex-col gap-8 px-5 py-10 md:px-12 md:py-16">
+          <div className="flex flex-col gap-2">
+            <div className="t-sm flex flex-wrap items-center justify-between gap-x-4">
+              <span className="font-semibold">Passo 1 de 2</span>
+              <span className="muted">A seguir: o seu imóvel</span>
+            </div>
+            <div className="progress" role="progressbar" aria-valuenow={1} aria-valuemin={0} aria-valuemax={2} aria-label="Progresso do onboarding">
+              <span style={{ width: "50%" }} />
+            </div>
+          </div>
           <Pergunta id="situacao" titulo="Qual é a sua situação?" opcoes={SITUACOES} valor={situacao} aoEscolher={setSituacao} colunas="sm:grid-cols-2" />
           <Pergunta
             id="prioridade"
@@ -131,22 +156,24 @@ export function Onboarding() {
             valor={prioridade}
             aoEscolher={setPrioridade}
             colunas="sm:grid-cols-3"
+            vertical
           />
           {erro ? (
             <p role="alert" className="rounded-lg border border-sell/30 bg-sell-soft px-4 py-3 text-sm text-sell">
               {erro}
             </p>
           ) : null}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <Link href="/analise/nova" onClick={dispensar} className="text-sm font-semibold text-rent underline-offset-4 hover:underline">
+          <div className="actions mt-2">
+            <Link href="/analise/nova" onClick={dispensar} className="btn btn-text">
               Saltar por agora
             </Link>
             <button type="button" onClick={continuar} disabled={aEnviar || (situacao === null && prioridade === null)} className={CLASSE_BOTAO_PRIMARIO}>
-              {aEnviar ? "A guardar…" : "Continuar →"}
+              {aEnviar ? "A guardar…" : "Continuar"}
+              {aEnviar ? null : <Icone nome="right" />}
             </button>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

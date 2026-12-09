@@ -35,7 +35,7 @@ const TEXTO_TIPO: Record<TipoContributo, string> = { venda: "Venda", renda: "Ren
 function Contagem({ titulo, n }: { titulo: string; n: number }) {
   const suficiente = n >= LIMIAR_CONTRIBUTOS;
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
+    <section className="card">
       <h2 className="text-sm font-bold text-ink-2">
         <Termo termo="contributos">{titulo}</Termo>
       </h2>
@@ -114,7 +114,7 @@ function DadosDoMercado({ imovel }: { imovel: Imovel }) {
         <Contagem titulo="Contributos de venda" n={venda} />
         <Contagem titulo="Contributos de renda" n={renda} />
       </div>
-      <section className="rounded-xl border border-line bg-background p-5">
+      <section className="card">
         <h2 className="text-base font-bold">Contributos da freguesia</h2>
         <p className="mb-3 mt-1 text-xs text-ink-3">
           {formatarNumero(por_origem.fonte_publica ?? 0)} de fontes públicas e {formatarNumero(por_origem.utilizador ?? 0)} de utilizadores. Só contam os válidos dos últimos 24 meses.

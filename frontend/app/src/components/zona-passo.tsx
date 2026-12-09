@@ -16,7 +16,7 @@ import { fonteDaSerie, type ZonaComEstimativa } from "@/lib/zona";
 
 function Indicador({ titulo, children }: { titulo: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
+    <section className="card">
       <h2 className="text-sm font-bold text-ink-2">{titulo}</h2>
       {children}
     </section>
@@ -58,7 +58,7 @@ function DadosDaZona({ imovel }: { imovel: Imovel }) {
         </Indicador>
       </div>
 
-      <section className="rounded-xl border border-line bg-background p-5">
+      <section className="card">
         <h2 className="text-base font-bold">Evolução do preço de venda na freguesia</h2>
         {est.serie_venda.length > 0 ? (
           <>

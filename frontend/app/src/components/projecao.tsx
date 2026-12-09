@@ -9,6 +9,7 @@ import { formatarEuros, formatarEurosMes, formatarPercentagem, formatarPercentag
 import { ganhoNoHorizonte, rendasLiquidasPorAno, rendasNoHorizonte, serieProjecao } from "@/lib/projecao";
 import type { ChaveTermo } from "@/lib/glossario";
 import type { Pressupostos, Resultado } from "@/lib/tipos";
+import { Icone } from "./icone";
 import { Termo } from "./termo";
 
 const VENDER = "#b4532a";
@@ -19,32 +20,39 @@ export const rotuloRendas = (p: Pressupostos) => `Rendas brutas em ${p.horizonte
 
 /** O ganho em chip: verde se sobe, vermelho se desce. */
 export function ChipVariacao({ ganho, fracao }: { ganho: number; fracao: number | null }) {
-  const cor = ganho < 0 ? "bg-[#fcebe9] text-[#b42318]" : "bg-[#e3f2e9] text-[#1e7b46]";
-  return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${cor}`}>{formatarVariacao(ganho, fracao)}</span>;
+  return (
+    <span className={`delta self-start ${ganho < 0 ? "neg" : "pos"}`}>
+      <Icone nome={ganho < 0 ? "arrowdown" : "arrowup"} tamanho={16} />
+      {formatarVariacao(ganho, fracao)}
+    </span>
+  );
 }
 
-/** Os dois cartões grandes: «Vender · Daqui a N anos» e «Arrendar · Renda estimada». */
+/** Os dois cartões grandes (`.scen`): «Vender · Daqui a N anos» e «Arrendar · Renda estimada». */
 export function CartoesProjecao({ pressupostos: p, resultado: r, compacto = false }: { pressupostos: Pressupostos; resultado: Resultado; compacto?: boolean }) {
   const { fim, ganho, fracao } = ganhoNoHorizonte(p);
-  const numero = compacto ? "text-xl" : "text-3xl";
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <section className={`rounded-xl border border-sell/20 bg-sell-soft ${compacto ? "p-4" : "p-5"}`}>
-        <h2 className="text-sm font-bold text-sell">Vender</h2>
-        <p className="mt-2 text-xs text-ink-2">Valor do imóvel daqui a {p.horizonte_anos} anos</p>
-        <p className={`${numero} font-extrabold tracking-tight`}>{formatarEuros(fim)}</p>
-        <div className="mt-2">
-          <ChipVariacao ganho={ganho} fracao={fracao} />
-        </div>
-        {!compacto ? <p className="mt-3 text-xs text-ink-2">Antes de custos de venda e impostos. Se vender hoje, recebe {formatarEuros(r.vender.valor_liquido)} líquidos.</p> : null}
+    <div className="grid gap-6 md:grid-cols-2">
+      <section className="scen venda" aria-label="Vender">
+        <h2 className="scen-head">
+          <Icone nome="home" />
+          Vender
+        </h2>
+        <span className="t-sm txt">Valor do imóvel daqui a {p.horizonte_anos} anos</span>
+        <span className="n-l">{formatarEuros(fim)}</span>
+        <ChipVariacao ganho={ganho} fracao={fracao} />
+        {!compacto ? <span className="t-sm txt">Antes de custos de venda e impostos. Se vender hoje, recebe {formatarEuros(r.vender.valor_liquido)} líquidos.</span> : null}
       </section>
-      <section className={`rounded-xl border border-rent/20 bg-rent-soft ${compacto ? "p-4" : "p-5"}`}>
-        <h2 className="text-sm font-bold text-rent">Arrendar</h2>
-        <p className="mt-2 text-xs text-ink-2">Renda estimada</p>
-        <p className={`${numero} font-extrabold tracking-tight`}>{formatarEurosMes(p.renda_mensal)}</p>
-        <p className="mt-2 text-xs text-ink-2">
-          {rotuloRendas(p)}: <span className="font-bold text-ink">{formatarEuros(rendasNoHorizonte(p))}</span>
-        </p>
+      <section className="scen arrendar" aria-label="Arrendar">
+        <h2 className="scen-head">
+          <Icone nome="coins" />
+          Arrendar
+        </h2>
+        <span className="t-sm txt">Renda estimada</span>
+        <span className="n-l">{formatarEurosMes(p.renda_mensal)}</span>
+        <span className="t-sm txt">
+          {rotuloRendas(p)}: <b className="num">{formatarEuros(rendasNoHorizonte(p))}</b>
+        </span>
       </section>
     </div>
   );
@@ -55,8 +63,8 @@ export function GraficoProjecao({ pressupostos, resultado }: { pressupostos: Pre
   const pontos = serieProjecao(pressupostos, resultado).map((p) => ({ ...p, rotulo: p.ano === 0 ? "Hoje" : `${p.ano}` }));
   const fim = pontos[pontos.length - 1];
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
-      <h2 className="text-base font-bold">Valor estimado ao longo do tempo</h2>
+    <section className="card">
+      <h2 className="card-title">Valor estimado ao longo do tempo</h2>
       <div
         role="img"
         aria-label={`Projeção a ${pressupostos.horizonte_anos} anos: vender chega a ${formatarEuros(fim?.vender)}; arrendar, com as rendas líquidas, a ${formatarEuros(fim?.arrendar)}.`}
@@ -84,8 +92,8 @@ export function GraficoProjecao({ pressupostos, resultado }: { pressupostos: Pre
 
 function Linha({ rotulo, valor, termo }: { rotulo: string; valor: ReactNode; termo?: ChaveTermo }) {
   return (
-    <li className="flex items-baseline justify-between gap-4 py-1.5 text-sm">
-      <span className="text-ink-2">
+    <div>
+      <span>
         {termo ? (
           <Termo termo={termo} rotulo={rotulo}>
             {rotulo}
@@ -94,34 +102,40 @@ function Linha({ rotulo, valor, termo }: { rotulo: string; valor: ReactNode; ter
           rotulo
         )}
       </span>
-      <span className="text-right font-bold text-ink">{valor}</span>
-    </li>
+      <span>{valor}</span>
+    </div>
   );
 }
 
-/** «Indicadores principais»: o resumo de venda e de arrendamento, como na coluna da direita do PDF. */
+/** «Indicadores principais»: o resumo de venda e de arrendamento, como na coluna da direita do artefacto. */
 export function IndicadoresPrincipais({ pressupostos: p, resultado: r }: { pressupostos: Pressupostos; resultado: Resultado }) {
   const { fim, ganho, fracao } = ganhoNoHorizonte(p);
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
-      <h2 className="text-base font-bold">Indicadores principais</h2>
-      <div className="mt-3 rounded-lg bg-sell-soft p-4">
-        <h3 className="text-sm font-bold text-sell">Venda</h3>
-        <ul className="mt-1">
+    <section className="card flex flex-col gap-4">
+      <h2 className="card-title">Indicadores principais</h2>
+      <div className="scen venda !p-4">
+        <h3 className="scen-head">
+          <Icone nome="home" tamanho={16} />
+          Venda
+        </h3>
+        <div className="dl">
           <Linha rotulo={`Valor daqui a ${p.horizonte_anos} anos`} valor={formatarEuros(fim)} />
           <Linha rotulo="Ganho estimado" valor={formatarVariacao(ganho, null)} />
           <Linha rotulo="Valorização" valor={fracao == null ? "—" : formatarPercentagemSinal(fracao)} />
           <Linha rotulo="Horizonte" termo="horizonte" valor={`${p.horizonte_anos} anos`} />
-        </ul>
+        </div>
       </div>
-      <div className="mt-3 rounded-lg bg-rent-soft p-4">
-        <h3 className="text-sm font-bold text-rent">Arrendamento</h3>
-        <ul className="mt-1">
+      <div className="scen arrendar !p-4">
+        <h3 className="scen-head">
+          <Icone nome="coins" tamanho={16} />
+          Arrendamento
+        </h3>
+        <div className="dl">
           <Linha rotulo="Renda mensal" termo="renda_mensal" valor={formatarEurosMes(p.renda_mensal)} />
           <Linha rotulo={`Rendas brutas (${p.horizonte_anos} anos)`} termo="ocupacao" valor={formatarEuros(rendasNoHorizonte(p))} />
           <Linha rotulo="TIR" termo="tir" valor={r.arrendar.tir == null ? "—" : `${formatarPercentagem(r.arrendar.tir)} ao ano`} />
           <Linha rotulo="VAL" termo="val" valor={formatarEuros(r.arrendar.val)} />
-        </ul>
+        </div>
       </div>
     </section>
   );
@@ -136,13 +150,13 @@ export function MosaicosIndicadores({ resultado: r, pressupostos: p }: { resulta
     { rotulo: "Cash-on-Cash", termo: "cash_on_cash" as ChaveTermo, valor: formatarPercentagem(a.cash_on_cash), nota: a.cash_on_cash == null ? a.nao_aplicavel.cash_on_cash : "Fluxo do 1.º ano sobre o valor líquido de hoje" },
   ];
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid gap-6 sm:grid-cols-3">
       {mosaicos.map((m) => (
-        <section key={m.rotulo} className="rounded-xl border border-line bg-background p-5">
-          <h2 className="text-sm font-bold text-ink-2">
+        <section key={m.rotulo} className="card">
+          <h2 className="kpi-label !font-semibold">
             <Termo termo={m.termo}>{m.rotulo}</Termo>
           </h2>
-          <p className="mt-1 text-2xl font-extrabold tracking-tight text-rent">{m.valor}</p>
+          <p className="n-m mt-1 c-primary">{m.valor}</p>
           {m.nota ? <p className="mt-1 text-xs text-ink-3">{m.nota}</p> : null}
         </section>
       ))}
@@ -154,8 +168,8 @@ export function MosaicosIndicadores({ resultado: r, pressupostos: p }: { resulta
 export function GraficoFluxos({ resultado }: { resultado: Resultado }) {
   const pontos = rendasLiquidasPorAno(resultado).map((valor, i) => ({ ano: `Ano ${i + 1}`, valor }));
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
-      <h2 className="text-base font-bold">Fluxo de caixa anual de arrendar</h2>
+    <section className="card">
+      <h2 className="card-title">Fluxo de caixa anual de arrendar</h2>
       <p className="mt-1 text-xs text-ink-3">Rendas recebidas menos despesas, IMI, Selo e IRS. A venda no fim do horizonte está na tabela abaixo.</p>
       <div role="img" aria-label={`Fluxo de caixa anual de arrendar: ${pontos.map((p) => `${p.ano} ${formatarEuros(p.valor)}`).join("; ")}.`} className="mt-3 h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
@@ -172,27 +186,31 @@ export function GraficoFluxos({ resultado }: { resultado: Resultado }) {
   );
 }
 
-/** Na Estimativa (PDF p. 5), antes de haver análise: o valor e as rendas no horizonte, só com os pressupostos. */
+/** Na Estimativa, antes de haver análise: o valor e as rendas no horizonte, só com os pressupostos. */
 export function ProjecaoPressupostos({ pressupostos: p }: { pressupostos: Pressupostos }) {
   const { fim, ganho, fracao } = ganhoNoHorizonte(p);
   return (
-    <section className="rounded-xl border border-line bg-background p-5">
-      <h2 className="text-base font-bold">Projeção a {p.horizonte_anos} anos (cenário central)</h2>
-      <div className="mt-3 grid gap-4 sm:grid-cols-2">
-        <div>
-          <p className="text-xs font-bold text-sell">Venda daqui a {p.horizonte_anos} anos</p>
-          <p className="mt-1 text-xl font-extrabold">{formatarEuros(fim)}</p>
-          <div className="mt-1">
-            <ChipVariacao ganho={ganho} fracao={fracao} />
-          </div>
+    <section className="card flex flex-col gap-4">
+      <h2 className="card-title">Projeção a {p.horizonte_anos} anos (cenário central)</h2>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="scen venda !p-4">
+          <span className="scen-head">
+            <Icone nome="home" tamanho={16} />
+            Venda daqui a {p.horizonte_anos} anos
+          </span>
+          <span className="n-m">{formatarEuros(fim)}</span>
+          <ChipVariacao ganho={ganho} fracao={fracao} />
         </div>
-        <div>
-          <p className="text-xs font-bold text-rent">{rotuloRendas(p)}</p>
-          <p className="mt-1 text-xl font-extrabold">{formatarEuros(rendasNoHorizonte(p))}</p>
-          <p className="mt-1 text-xs text-ink-2">A {formatarEurosMes(p.renda_mensal)}, antes de despesas e impostos.</p>
+        <div className="scen arrendar !p-4">
+          <span className="scen-head">
+            <Icone nome="coins" tamanho={16} />
+            {rotuloRendas(p)}
+          </span>
+          <span className="n-m">{formatarEuros(rendasNoHorizonte(p))}</span>
+          <span className="t-sm txt">A {formatarEurosMes(p.renda_mensal)}, antes de despesas e impostos.</span>
         </div>
       </div>
-      <p className="mt-3 text-xs text-ink-3">Com os pressupostos do passo ②: valor de {formatarEuros(p.valor_venda)} e valorização de {formatarPercentagem(p.valorizacao_anual)} ao ano.</p>
+      <p className="help">Com os pressupostos do passo ②: valor de {formatarEuros(p.valor_venda)} e valorização de {formatarPercentagem(p.valorizacao_anual)} ao ano.</p>
     </section>
   );
 }

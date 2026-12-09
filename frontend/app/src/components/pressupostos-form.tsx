@@ -7,6 +7,7 @@ import type { ChaveTermo } from "@/lib/glossario";
 import { HORIZONTES, REGIMES_IRS } from "@/lib/rotulos";
 import type { Pressupostos, RegimeIRS } from "@/lib/tipos";
 import { soErros, validarNumero, type Erros } from "@/lib/validacao";
+import { Icone } from "./icone";
 import { Termo } from "./termo";
 
 export const ORIGEM_UTILIZADOR = "Indicado por si";
@@ -134,7 +135,7 @@ export function PressupostosForm({
   return (
     <form onSubmit={submeter} noValidate className="space-y-6">
       <Cartao titulo="Valores da análise" descricao="Partimos dos valores do mercado da freguesia. Pode alterar qualquer um; o que alterar passa a constar como «Indicado por si».">
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           {CAMPOS.map((d) => (
             <Campo key={d.campo} id={d.campo} etiqueta={d.etiqueta} termo={d.termo} erro={erros[d.campo]} origem={origemDe(d)}>
               <EntradaNumero id={d.campo} valor={e.numeros[d.campo]} aoMudar={(v) => mudarNumero(d.campo, v)} sufixo={d.unidade} erro={erros[d.campo]} />
@@ -167,12 +168,13 @@ export function PressupostosForm({
           <legend className="sr-only">Regime de IRS</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             {REGIMES_IRS.map((r) => (
-              <label key={r.valor} className={`cursor-pointer rounded-lg border p-4 text-sm ${e.regime === r.valor ? "border-rent bg-rent-soft" : "border-line hover:bg-surface"}`}>
-                <span className="flex items-center gap-2 font-semibold text-ink">
-                  <input type="radio" name="regime_irs" value={r.valor} checked={e.regime === r.valor} onChange={() => setE((a) => ({ ...a, regime: r.valor }))} className="accent-rent" />
-                  {r.texto}
+              <label key={r.valor} className={`radio-card has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-rent ${e.regime === r.valor ? "is-on" : ""}`}>
+                <input type="radio" name="regime_irs" value={r.valor} checked={e.regime === r.valor} onChange={() => setE((a) => ({ ...a, regime: r.valor }))} className="sr-only" />
+                <span aria-hidden className="dot" />
+                <span className="flex flex-col gap-1">
+                  <span className="font-semibold text-ink">{r.texto}</span>
+                  <span className="text-xs text-muted">{r.ajuda}</span>
                 </span>
-                <span className="mt-1.5 block text-xs text-ink-2">{r.ajuda}</span>
               </label>
             ))}
           </div>
@@ -186,13 +188,16 @@ export function PressupostosForm({
       </Cartao>
 
       {Object.values(erros).some(Boolean) ? (
-        <p role="alert" className="text-sm font-semibold text-sell">
+        <p role="alert" className="err text-sm">
           Corrija os campos assinalados para continuar.
         </p>
       ) : null}
-      <button type="submit" className={CLASSE_BOTAO_PRIMARIO}>
-        {textoBotao}
-      </button>
+      <div className="actions justify-end">
+        <button type="submit" className={CLASSE_BOTAO_PRIMARIO}>
+          {textoBotao}
+          <Icone nome="right" />
+        </button>
+      </div>
     </form>
   );
 }

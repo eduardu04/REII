@@ -77,7 +77,7 @@ function Linha({ rotulo, eurM2, comparaveis, insuficiente, fonte, renda }: { rot
 
 function ColunaEstimativa({ titulo, estimativa }: { titulo: string; estimativa: EstimativaZona }) {
   return (
-    <section aria-label={titulo} className="rounded-xl border border-line bg-background p-5">
+    <section aria-label={titulo} className="card">
       <h3 className="text-sm font-bold">{titulo}</h3>
       <Linha rotulo="Venda" eurM2={estimativa.venda_eur_m2} comparaveis={estimativa.comparaveis_venda} insuficiente={estimativa.dados_insuficientes_venda} fonte={estimativa.fonte_venda} />
       <Linha rotulo="Renda" renda eurM2={estimativa.renda_eur_m2} comparaveis={estimativa.comparaveis_renda} insuficiente={estimativa.dados_insuficientes_renda} fonte={estimativa.fonte_renda} />
