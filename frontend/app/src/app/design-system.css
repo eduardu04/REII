@@ -134,6 +134,10 @@
   .delta.neg { background: var(--neg-bg); color: var(--neg); }
   .delta.neu { background: var(--sunken); color: var(--text); }
   .scen { border-radius: var(--r-m); padding: 24px; display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 1px solid transparent; }
+  /* Os números grandes encolhem com a largura do cartão (não do ecrã): nunca saem do cartão em tablet nem com a barra lateral. */
+  .scen { container-type: inline-size; }
+  .scen .n-l { font-size: clamp(20px, 12cqi, 32px); line-height: 1.25; }
+  .scen .n-m { font-size: clamp(18px, 10cqi, 24px); line-height: 1.3; }
   .scen.venda { background: var(--accent-50); border-color: var(--accent-100); }
   .scen.arrendar { background: var(--primary-50); border-color: var(--primary-100); }
   .scen-head { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 700; }

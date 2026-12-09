@@ -150,7 +150,8 @@ export function MosaicosIndicadores({ resultado: r, pressupostos: p }: { resulta
     { rotulo: "Cash-on-Cash", termo: "cash_on_cash" as ChaveTermo, valor: formatarPercentagem(a.cash_on_cash), nota: a.cash_on_cash == null ? a.nao_aplicavel.cash_on_cash : "Fluxo do 1.º ano sobre o valor líquido de hoje" },
   ];
   return (
-    <div className="grid gap-6 sm:grid-cols-3">
+    // Mosaicos com 11rem no mínimo: passam a 2 ou 1 colunas quando o espaço não chega (tablet), em vez de a etiqueta sair do cartão.
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-6">
       {mosaicos.map((m) => (
         <section key={m.rotulo} className="card">
           <h2 className="kpi-label !font-semibold">
