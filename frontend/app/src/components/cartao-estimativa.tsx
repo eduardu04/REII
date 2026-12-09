@@ -7,7 +7,7 @@ import { TEXTO_DADOS_INSUFICIENTES } from "@/lib/rotulos";
 export function AvisoPoucosDados({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 text-xs font-semibold text-sell ${className}`}>
-      <Dica aviso nome="Dados insuficientes" rotulo="Dados insuficientes" texto={TEXTO_DADOS_INSUFICIENTES} />
+      <Dica aviso nome="Dados insuficientes" etiqueta="Porquê poucos dados" texto={TEXTO_DADOS_INSUFICIENTES} />
       Poucos dados
     </span>
   );

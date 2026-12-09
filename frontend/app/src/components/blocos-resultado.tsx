@@ -27,7 +27,7 @@ export function ValorIndicador({ estrategia, campo }: { estrategia: Estrategia; 
     <span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-3">
       <span aria-hidden>—</span>
       <span className="sr-only">Não aplicável</span>
-      {motivo ? <Dica nome={`${def.rotulo}: não se aplica`} rotulo={`${def.rotulo} não se aplica`} texto={motivo} /> : <Termo termo="nao_aplicavel" />}
+      {motivo ? <Dica nome={`${def.rotulo}: não se aplica`} etiqueta={`Porquê: ${def.rotulo} não se aplica`} texto={motivo} /> : <Termo termo="nao_aplicavel" />}
     </span>
   );
 }

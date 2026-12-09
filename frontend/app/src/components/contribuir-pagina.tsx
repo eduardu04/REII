@@ -8,7 +8,7 @@ import { Fonte } from "@/components/fonte";
 import { Dica } from "@/components/termo";
 import { formatarEurosM2, formatarNumero, formatarRendaM2, hojeISO } from "@/lib/formato";
 import { lerNumero } from "@/lib/numeros";
-import { TIPOLOGIAS } from "@/lib/rotulos";
+import { LIMIAR_CONTRIBUTOS, TIPOLOGIAS } from "@/lib/rotulos";
 import type { ContributoCriado, ContributoIn, EstimativaZona, Fonte as FonteDados, Origem, Tipologia, TipoContributo } from "@/lib/tipos";
 import { useApi, useDados } from "@/lib/use-api";
 import { inicioValidade, soErros, validarData, validarNumero, type Erros } from "@/lib/validacao";
@@ -148,15 +148,15 @@ export function ContribuirPagina() {
 
   return (
     <div>
-      <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight">
-        Contribuir
+      <div className="flex items-center gap-2">
+        <h1 className="text-3xl font-extrabold tracking-tight">Contribuir</h1>
         <Dica
           nome="Como entram os contributos"
           rotulo="Como entram os contributos"
-          texto="Os contributos são anónimos: não guardamos quem os registou. Só entram na estimativa de uma freguesia quando há 5 contributos válidos do mesmo tipo (venda ou renda) nessa freguesia; antes disso usamos a referência do INE."
+          texto={`Os contributos são anónimos: não guardamos quem os registou. Só entram na estimativa de uma freguesia quando há ${LIMIAR_CONTRIBUTOS} contributos válidos do mesmo tipo (venda ou renda) nessa freguesia; antes disso usamos a referência do INE.`}
         />
-      </h1>
-      <p className="mt-2 text-sm text-ink-2">Registe um preço de venda ou de renda que conheça. Ajuda a melhorar as estimativas da freguesia.</p>
+      </div>
+      <p className="mt-2 text-sm text-ink-2">Registe um preço de venda ou de renda que conheça, de forma anónima. Ajuda a melhorar as estimativas da freguesia.</p>
 
       <div className="mt-8">
         {resultado ? (

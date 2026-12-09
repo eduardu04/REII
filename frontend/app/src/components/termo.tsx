@@ -33,7 +33,7 @@ export function Termo({ termo, rotulo, children }: { termo: ChaveTermo; rotulo?:
  * O mesmo «i» do `Termo`, com um texto que não vem do glossário (ex.: o motivo de um indicador não se aplicar).
  * `aviso`: em vez do «i», um triângulo de aviso (ex.: dados insuficientes), com o texto completo ao abrir.
  */
-export function Dica({ nome, texto, rotulo, aviso = false, children }: { nome: string; texto: string; rotulo?: string; aviso?: boolean; children?: ReactNode }) {
+export function Dica({ nome, texto, rotulo, aviso = false, etiqueta, children }: { nome: string; texto: string; rotulo?: string; aviso?: boolean; /** O nome do botão para leitores de ecrã, quando «O que é …?» não serve. */ etiqueta?: string; children?: ReactNode }) {
   const idDica = useId();
   const botao = useRef<HTMLButtonElement>(null);
   const caixa = useRef<HTMLSpanElement>(null);
@@ -127,7 +127,7 @@ export function Dica({ nome, texto, rotulo, aviso = false, children }: { nome: s
       <button
         ref={botao}
         type="button"
-        aria-label={aviso ? `Aviso: ${rotulo ?? nome}` : `O que é ${rotulo ?? nome}?`}
+        aria-label={etiqueta ?? (aviso ? `Aviso: ${rotulo ?? nome}` : `O que é ${rotulo ?? nome}?`)}
         aria-expanded={aberto}
         aria-describedby={aberto ? idDica : undefined}
         onClick={() => {
