@@ -90,7 +90,8 @@ def test_explicar_envia_so_o_resultado_do_motor(cliente, repo):
     assert ia.explicar(a.resultado, a.pressupostos, a.estimativa, falso) == "Texto da explicação."
     (pedido,) = falso.pedidos
     assert pedido["model"] == "claude-sonnet-5-5"
-    assert pedido["max_tokens"] == 700
+    # Em produção (09/12) a explicação real pedia ~1160 tokens e era cortada a 700 («explicação indisponível»).
+    assert pedido["max_tokens"] == 1000
     assert pedido["thinking"] == {"type": "between_tools"}
     assert pedido["output_config"] == {"effort": "low"}
     assert pedido["system"] == ia.PROMPT_SISTEMA
@@ -364,3 +365,8 @@ def test_explicacao_ja_guardada_responde_com_o_teto_cheio_sem_chamar_a_ia(client
 
 def test_prompt_pede_texto_simples_sem_markdown():
     assert "Responde em texto simples, sem Markdown." in ia.PROMPT_SISTEMA
+
+
+def test_prompt_limita_a_explicacao_a_150_palavras():
+    """Sem limite, a explicação de uma análise real tinha ~510 palavras: longa para ler e acima do max_tokens."""
+    assert "No máximo 150 palavras" in ia.PROMPT_SISTEMA
