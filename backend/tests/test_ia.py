@@ -118,6 +118,8 @@ def test_responder_envia_pergunta_e_analise_sem_ids(cliente, repo):
     corpo = pedido["messages"][0]["content"]
     assert "Porque é que o VAL é negativo?" in corpo
     assert "Texto da explicação." in corpo  # a explicação já dada vai como contexto
+    # No chat, a resposta é curta (pedido do Edu a 09/12: as respostas de ~250 palavras eram longas de mais).
+    assert "no máximo 60 palavras" in corpo
     assert str(a.resultado.vender.valor_liquido) in corpo
     for proibido in (UTILIZADOR, analise["id"], analise["imovel_id"], str(a.estimativa.zona_id)):
         assert proibido not in corpo

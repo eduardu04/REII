@@ -16,6 +16,11 @@ log = logging.getLogger(__name__)
 
 MODELO = "claude-sonnet-5-5"
 MAX_TOKENS = 1000  # ~2,5× os ~400 tokens de uma explicação de 150 palavras; cabe nos 15 s (a 700 era cortada, 09/12)
+# No chat a resposta é curta: vai direta ao que se perguntou, sem repetir a explicação (pedido do Edu, 09/12).
+INSTRUCAO_RESPOSTA = (
+    "Responde só ao que foi perguntado, em no máximo 60 palavras (2 a 4 frases curtas), sem repetir a explicação "
+    "já dada; depois, numa linha à parte, o aviso final."
+)
 
 PROMPT_SISTEMA = (
     "És o agente Explicação do REII. Explicas, em português de Portugal e em linguagem simples, "
@@ -103,6 +108,8 @@ def responder(pergunta: str, analise: Analise, cliente=None) -> str | None:
             + json.dumps(dados, ensure_ascii=False)
             + "\n\nPergunta do proprietário:\n"
             + pergunta
+            + "\n\n"
+            + INSTRUCAO_RESPOSTA
         )
         return _pedir(cliente, conteudo)
     except Exception as erro:  # noqa: BLE001  (NF10: a IA nunca deita abaixo o pedido)

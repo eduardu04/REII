@@ -67,6 +67,8 @@ export function EntradaNumero({
   sufixo,
   erro,
   placeholder,
+  aoConfirmar,
+  acao,
 }: {
   id: string;
   valor: string;
@@ -74,9 +76,13 @@ export function EntradaNumero({
   sufixo?: string;
   erro?: string;
   placeholder?: string;
+  /** Enter no campo (ex.: aplicar o valor na simulação). */
+  aoConfirmar?: () => void;
+  /** Um botão ao lado do campo (ex.: o ✓ de aplicar). */
+  acao?: ReactNode;
 }) {
-  return (
-    <div className="input-wrap">
+  const entrada = (
+    <div className="input-wrap min-w-0 flex-1">
       <input
         id={id}
         type="text"
@@ -87,9 +93,26 @@ export function EntradaNumero({
         onChange={(e) => aoMudar(e.target.value)}
         aria-invalid={erro ? true : undefined}
         aria-describedby={erro ? `${id}-erro` : undefined}
+        onKeyDown={
+          aoConfirmar
+            ? (e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  aoConfirmar();
+                }
+              }
+            : undefined
+        }
         className={sufixo ? `${CLASSE_ENTRADA} pr-16` : CLASSE_ENTRADA}
       />
       {sufixo ? <span className="suffix">{sufixo}</span> : null}
+    </div>
+  );
+  if (acao === undefined) return entrada;
+  return (
+    <div className="flex items-center gap-2">
+      {entrada}
+      {acao}
     </div>
   );
 }
